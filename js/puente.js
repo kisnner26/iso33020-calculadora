@@ -64,3 +64,5 @@ export const asistente = {
 export const agente = (cuerpo) => pedir('/agente', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...cuerpo, proveedor: proveedor() }) }, 180_000);
 export const resolverAccion = (id, aprobar) => pedir('/accion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aprobar ? { id, aprobar: true } : { id, rechazar: true }) }, 120_000);
 export const registroAgente = () => pedir('/agente/registro').then((d) => d.registro || []).catch(() => []);
+
+export const reiniciarPuente = () => pedir('/reiniciar', { method: 'POST' }, 4000);

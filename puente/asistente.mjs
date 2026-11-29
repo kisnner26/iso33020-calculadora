@@ -368,6 +368,7 @@ http.createServer(async (req, res) => {
       if (def && def.riesgo !== 'lectura' && c.aprobar !== true && c.rechazar !== true) return json(403, { error: 'Esta acción necesita aprobación' });
       return json(200, await resolverAccion(c.id, c.rechazar ? false : true));
     }
+    if (req.method === 'POST' && url.pathname === '/reiniciar') { json(200, { ok: true }); setTimeout(() => process.exit(0), 150); return; } // el servicio de arranque lo vuelve a levantar
     if (req.method === 'GET' && url.pathname === '/agente/registro') return json(200, { registro: ultimoRegistro() });
     if (req.method === 'GET' && url.pathname === '/personas') return json(200, { personas: await miembros() });
     if (req.method === 'POST' && url.pathname === '/preguntar') {

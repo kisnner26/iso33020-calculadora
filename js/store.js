@@ -14,6 +14,7 @@ export const inicial = () => ({
   resultados: {},
   acciones: {},
   cmmi: { manual: {}, juicios: {}, alcance: {} },
+  historia: [],
   ajustes: { sonido: false },
   seleccion: '1.1',
 });
@@ -33,7 +34,18 @@ export function crearStore(almacen = globalThis.localStorage) {
 
   const foto = () => clon(Object.fromEntries(CAMPOS_HISTORIA.map((c) => [c, estado[c]])));
   const guardar = () => { try { almacen?.setItem(CLAVE, JSON.stringify(estado)); } catch { /* cuota llena */ } };
-  const avisar = () => { guardar(); oyentes.forEach((f) => f(estado)); };
+  const CLAVE_RESP = CLAVE + ':respaldos';
+  let tResp = null, ultimaHuella = '';
+  const respaldos = () => { try { return JSON.parse(almacen?.getItem(CLAVE_RESP)) || []; } catch { return []; } };
+  /** Copia automática del trabajo: como máximo cada 8 s y solo si algo cambió; se conservan las últimas 8. */
+  const respaldar = () => {
+    const huella = JSON.stringify([estado.ratings, estado.justificaciones, estado.cmmi, estado.resultados, estado.pareja]);
+    if (huella === ultimaHuella || !Object.keys(estado.ratings).length && !Object.keys(estado.cmmi?.juicios || {}).length) return;
+    ultimaHuella = huella;
+    const l = respaldos(); l.unshift({ t: Date.now(), n: Object.keys(estado.ratings).length, estado: JSON.parse(JSON.stringify(estado)) });
+    try { almacen?.setItem(CLAVE_RESP, JSON.stringify(l.slice(0, 8))); } catch { /* cuota llena */ }
+  };
+  const avisar = () => { guardar(); oyentes.forEach((f) => f(estado)); clearTimeout(tResp); tResp = setTimeout(respaldar, 8000); };
 
   return {
     get: () => estado,
@@ -54,6 +66,8 @@ export function crearStore(almacen = globalThis.localStorage) {
       if (!futuro.length) return false;
       pasado.push(foto()); Object.assign(estado, futuro.pop()); avisar(); return true;
     },
+    respaldos, respaldarAhora: respaldar,
+    restaurar(i) { const r = respaldos()[i]; if (!r) return false; pasado.push(foto()); futuro = []; estado = { ...inicial(), ...r.estado }; avisar(); return true; },
     reiniciar() { pasado = []; futuro = []; estado = inicial(); avisar(); },
     exportar: () => JSON.stringify(estado, null, 2),
     importar(texto) {

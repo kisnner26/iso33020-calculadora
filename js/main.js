@@ -9,6 +9,7 @@ import { iniciarVivo, hace } from './ui/vivo.js';
 import { abrirAjustes } from './ui/ajustes.js';
 import { abrirPaleta } from './ui/paleta.js';
 import { abrirPiloto } from './ui/piloto.js';
+import { leerEnlace } from './compartir.js';
 import { asistente, recogerToken } from './puente.js';
 import { aplicarApariencia, leerApariencia, guardarApariencia } from './apariencia.js';
 
@@ -162,3 +163,12 @@ github.iniciar(); clickup.iniciar(); asistente.iniciar();
 addEventListener('hashchange', () => { github.cancelar(); github.refrescar(); });
 addEventListener('hashchange', enrutar);
 enrutar();
+// Evaluación compartida por enlace: se pide confirmación antes de reemplazar la actual.
+leerEnlace().then((ev) => {
+  if (!ev || ev.version !== 1 || typeof ev.ratings !== 'object') return;
+  const d = document.createElement('dialog'); d.className = 'ajustes';
+  d.innerHTML = `<h2>Evaluación compartida</h2><p>Este enlace trae una evaluación (${Object.keys(ev.ratings).length}/9 atributos calificados). Si la abres, reemplaza la que tienes ahora; podrás deshacerlo con <kbd>⌘Z</kbd>.</p><div class="acciones"><button class="btn" type="button" id="cp-no">Cancelar</button><button class="btn primario" type="button" id="cp-si">Abrir</button></div>`;
+  document.getElementById('ventana').append(d); d.showModal();
+  d.querySelector('#cp-no').onclick = () => { d.close(); d.remove(); };
+  d.querySelector('#cp-si').onclick = () => { store.importar(JSON.stringify(ev)); d.close(); d.remove(); toast('Evaluación importada'); };
+});

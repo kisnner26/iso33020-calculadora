@@ -4,11 +4,13 @@ import { nivelAlcanzado, brechas } from '../calculo.js';
 import { accionDe } from '../acciones.js';
 import { construirMarkdown, AVISO } from '../exportar.js';
 import { radarSVG } from '../ui/radar.js';
+import { lineaEvolucion } from '../ui/graficos.js';
 import { sieteSegmentos } from '../ui/lcd.js';
 import { NIVELES_CMMI, nivelDeclarado } from '../cmmi.js';
 import { equivalenteCmmi } from '../modelo.js';
 import { toast } from '../ui/toast.js';
 import { descargar } from '../ui/descarga.js';
+import { crearEnlace } from '../compartir.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ESTADO_RES = { cumplido: 'Cumplido', parcial: 'Parcial', no: 'No cumplido' };
@@ -20,7 +22,7 @@ function documento(e) {
   return `
   <section class="pag portada"><p class="uni">Universidad Americana · UAM</p><p class="curso">Ingeniería de Software II</p>
     <h1>Autoevaluación ISO/IEC 33020</h1><p class="sub-p">Proceso de Verificación (pruebas) · ${esc(PROCESO.repo)}</p>
-    <dl class="firma"><dt>Pareja</dt><dd>${esc(pareja)}</dd><dt>Fecha</dt><dd>${esc(e.fecha)}</dd><dt>Nivel alcanzado</dt><dd class="mono">${nivel} · ${NIVELES[nivel].nombre}</dd></dl>
+    <dl class="firma"><dt>Pareja</dt><dd>${esc(pareja)}</dd><dt>Fecha</dt><dd>${esc(e.fecha)}</dd><dt>Nivel ISO 33020</dt><dd class="mono">${nivel} · ${NIVELES[nivel].nombre}</dd>${Object.keys(e.cmmi?.juicios || {}).length ? `<dt>Nivel CMMI</dt><dd class="mono">${nivelDeclarado(e.cmmi.juicios)} · ${esc(equivalenteCmmi(nivelDeclarado(e.cmmi.juicios)).nombre)}</dd>` : ''}</dl>
     <p class="aviso-p">${AVISO}</p></section>
   <section class="pag"><h2>1. Proceso y propósito</h2>
     <p><b>${PROCESO.nombre}</b> (${PROCESO.norma}), delimitado a ${esc(PROCESO.alcance)}.</p><p>${PROCESO.proposito}</p>
@@ -77,6 +79,7 @@ function tablero(e) {
       <section class="panel-i"><h2>Resultados esperados</h2><div class="res-chips">${RESULTADOS.map((r) => `<div class="res-chip"><b>${r.id}</b><span>${esc(r.texto)}</span><i data-e="${e.resultados[r.id] || ''}">${ESTADO_RES[e.resultados[r.id]] || 'sin valorar'}</i></div>`).join('')}</div></section>
       <section class="panel-i"><h2>Atributos, letra y justificación</h2>${ATRIBUTOS.map((a, i) => { const l = e.ratings[a.id], ev = e.evidencias[a.id] || [];
         return `<div class="pa-fila" style="--k:${i}"><span class="pa-id">${a.id}</span><div class="pa-nom">${esc(a.nombre)}<small>${esc(e.justificaciones[a.id]) || 'Sin justificación todavía.'}</small>${ev.length ? `<div class="pa-ev">${ev.map((x) => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.texto)}</a>` : `<a>${esc(x.texto)}</a>`).join('')}</div>` : ''}</div>${medidor(l)}</div>`; }).join('')}</section>
+      <section class="panel-i"><h2>Evolución del nivel</h2>${lineaEvolucion(e.historia)}</section>
       <section class="panel-i"><h2>Brechas por impacto y esfuerzo</h2>${bs.length ? matriz(bs, e.acciones) : '<p>Todos los atributos están en F.</p>'}
         <p class="matriz-nota">Arriba a la izquierda están las acciones de mayor impacto y menor esfuerzo: conviene empezar por ahí.</p></section>
     </div></div>`;
@@ -88,7 +91,7 @@ export async function montar(el) {
     <div class="barra-i" role="toolbar" aria-label="Acciones del informe">
     <div class="vista-sel" role="group" aria-label="Vista"><button type="button" class="btn" data-modo="tab" aria-pressed="${modo === 'tab'}">Tablero</button><button type="button" class="btn" data-modo="doc" aria-pressed="${modo === 'doc'}">Documento</button></div>
     <span class="espacio"></span><button type="button" class="btn primario" id="i-imprimir">Imprimir o guardar PDF</button><button type="button" class="btn" id="i-md">Exportar Markdown</button>
-    <button type="button" class="btn" id="i-json">Exportar JSON</button><button type="button" class="btn" id="i-imp">Importar JSON</button>
+    <button type="button" class="btn" id="i-json">Exportar JSON</button><button type="button" class="btn" id="i-enlace">Copiar enlace para compartir</button><button type="button" class="btn" id="i-imp">Importar JSON</button>
     <input type="file" id="i-archivo" accept="application/json,.json" hidden></div><div id="tab-i"></div><div class="hojas" id="hojas"></div></div>`;
   const hojas = el.querySelector('#hojas'), tabEl = el.querySelector('#tab-i'), raiz = el.querySelector('.informe');
   const pintar = () => { tabEl.innerHTML = tablero(store.get()); hojas.innerHTML = documento(store.get()); };
@@ -98,6 +101,7 @@ export async function montar(el) {
   const nombre = () => 'iso33020-verificacion-' + store.get().fecha;
   el.querySelector('#i-imprimir').onclick = () => { const previo = raiz.dataset.modo; raiz.dataset.modo = 'doc'; window.print(); raiz.dataset.modo = previo; };
   el.querySelector('#i-md').onclick = () => descargar(nombre() + '.md', construirMarkdown(store.get()), 'text/markdown');
+  el.querySelector('#i-enlace').onclick = async () => { try { await navigator.clipboard.writeText(await crearEnlace(store.get())); toast('Enlace copiado: ábrelo en otro equipo para importar'); } catch { toast('No se pudo copiar el enlace'); } };
   el.querySelector('#i-json').onclick = () => descargar(nombre() + '.json', store.exportar(), 'application/json');
   const archivo = el.querySelector('#i-archivo');
   el.querySelector('#i-imp').onclick = () => archivo.click();

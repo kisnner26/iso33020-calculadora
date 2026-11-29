@@ -1,0 +1,92 @@
+<!doctype html><meta charset="utf-8"><title>arnés de pruebas de interfaz</title>
+<iframe id="app" style="width:1400px;height:900px;border:0"></iframe><pre id="res">pendiente</pre>
+<script type="module">
+const R = { errores: [], vistas: {}, a11y: {}, flujos: {} };
+const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
+const esperar = async (f, ms = 20000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { const v = f(); if (v) return v; } catch { /* aún no */ } await dormir(100); } return null; };
+const fin = () => { document.getElementById('res').textContent = JSON.stringify(R); };
+try {
+  localStorage.clear();
+  localStorage.setItem('iso33020:v1', JSON.stringify({ version: 1, pareja: { a: 'ana', b: 'luis' }, fecha: '2026-11-29', ratings: {}, justificaciones: {}, evidencias: {}, resultados: {}, acciones: {}, cmmi: { manual: {}, juicios: {}, alcance: {} }, historia: [], ajustes: { sonido: false }, seleccion: '1.1' }));
+  sessionStorage.setItem('iso33020:lcd', '1'); sessionStorage.setItem('iso33020:arranque', '1');
+  const fr = document.getElementById('app'); fr.src = '/index.html#/proceso';
+  await new Promise((r) => (fr.onload = r));
+  const w = fr.contentWindow, d = fr.contentDocument;
+  w.addEventListener('error', (e) => R.errores.push(String(e.message)));
+  w.addEventListener('unhandledrejection', (e) => R.errores.push('promesa: ' + String(e.reason?.message || e.reason)));
+  await dormir(800);
+
+  const nombre = (e) => (e.getAttribute('aria-label') || (e.getAttribute('aria-labelledby') && d.getElementById(e.getAttribute('aria-labelledby'))?.textContent) || e.getAttribute('title') || e.labels?.[0]?.textContent || e.textContent || e.querySelector('svg title')?.textContent || '').trim();
+  const rgb = (c) => { const m = c.match(/rgba?\(([^)]+)\)/); if (!m) return null; const [r, g, b, a = 1] = m[1].split(/[,\s/]+/).filter(Boolean).map(Number); return { r, g, b, a }; };
+  const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+  const fondoDe = (e) => { for (let n = e; n && n.nodeType === 1; n = n.parentElement) { const cs = w.getComputedStyle(n); if (cs.backgroundImage !== 'none') return null; const c = rgb(cs.backgroundColor); if (c && c.a > .95) return c; } return rgb(w.getComputedStyle(d.body).backgroundColor); };
+  const contraste = () => {
+    const fallos = [];
+    for (const e of d.querySelectorAll('.vista *')) {
+      const t = [...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent.trim()).join(' ').trim();
+      if (!t || e.closest('[aria-hidden="true"], svg, .sr, option') || e.offsetWidth === 0) continue;
+      const cs = w.getComputedStyle(e); if (+cs.opacity < 1 || cs.visibility === 'hidden') continue;
+      const fg = rgb(cs.color), bg = fondoDe(e); if (!fg || !bg) continue;
+      const a = fg.a, mezcla = { r: fg.r * a + bg.r * (1 - a), g: fg.g * a + bg.g * (1 - a), b: fg.b * a + bg.b * (1 - a) };
+      const L1 = lum(mezcla), L2 = lum(bg), ratio = (Math.max(L1, L2) + .05) / (Math.min(L1, L2) + .05);
+      const px = parseFloat(cs.fontSize), grande = px >= 24 || (px >= 18.66 && +cs.fontWeight >= 700);
+      if (ratio < (grande ? 3 : 4.5)) fallos.push({ el: e.tagName.toLowerCase() + (e.className && typeof e.className === 'string' ? '.' + e.className.split(' ')[0] : ''), texto: t.slice(0, 30), ratio: +ratio.toFixed(2) });
+    }
+    return fallos;
+  };
+  const auditar = (v) => {
+    const sinNombre = [...d.querySelectorAll('.vista button, .vista a[href], .vista input:not([type=hidden]), .vista select, .vista textarea, .dock button, .dock a')].filter((e) => !nombre(e)).map((e) => e.outerHTML.slice(0, 80));
+    const ids = [...d.querySelectorAll('[id]')].map((e) => e.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
+    const c = contraste();
+    R.a11y[v] = { sinNombre, h1: d.querySelectorAll('.vista h1').length, idsDuplicados: [...new Set(dup)], contraste: c.length, ejemplos: c.slice(0, 6) };
+  };
+
+  for (const v of ['proceso', 'calculadora', 'evidencia', 'brechas', 'informe', 'cmmi', 'asistente']) {
+    w.location.hash = '#/' + v;
+    const ok = await esperar(() => d.querySelector(`.vista[data-vista="${v}"]`)?.children.length > 0);
+    await dormir(1200);
+    const txt = d.querySelector('.vista')?.textContent || '';
+    R.vistas[v] = { cargo: !!ok, fallo: /No se pudo cargar/.test(txt) };
+    auditar(v);
+  }
+
+  // Flujo A: piloto automático de punta a punta
+  w.location.hash = '#/proceso'; await dormir(800);
+  d.querySelector('#btn-piloto').click(); await esperar(() => d.querySelector('#pil-ir'));
+  d.querySelector('#pil-ir').click();
+  const listo = await esperar(() => d.querySelector('.pil-lcd small')?.textContent === 'RESULTADO', 60000);
+  const est = JSON.parse(localStorage.getItem('iso33020:v1'));
+  R.flujos.piloto = { terminado: !!listo, atributos: Object.keys(est.ratings).length, resultados: Object.keys(est.resultados).length, juicios: Object.keys(est.cmmi?.juicios || {}).length, historia: (est.historia || []).length };
+  d.querySelector('#pil-deshacer')?.click(); await dormir(300);
+  R.flujos.piloto.trasDeshacer = Object.keys(JSON.parse(localStorage.getItem('iso33020:v1')).ratings).length;
+  d.getElementById('piloto')?.close?.();
+
+  // Flujo B: calificar solo con teclado y calcular
+  const { store } = await w.eval("import('/js/store.js')");
+  store.reiniciar(); w.location.hash = '#/calculadora'; await dormir(1500);
+  const tecla = (k) => w.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }));
+  for (const k of ['1', 'f', '2', 'l', '3', 'l']) { tecla(k); await dormir(60); }
+  store.mutar((s) => { for (const id of ['1.1', '2.1', '2.2']) s.justificaciones[id] = 'Justificación de prueba con más de cuarenta caracteres seguidos.'; });
+  tecla('Enter'); await dormir(2600);
+  R.flujos.teclado = { nivel: d.getElementById('est-nivel')?.textContent, atributos: d.getElementById('est-attr')?.textContent, hitos: store.get().historia.length };
+
+  // Flujo C: compartir por enlace
+  const c = await w.eval("import('/js/compartir.js')");
+  const enlace = await c.crearEnlace(store.get()); w.location.hash = '#' + enlace.split('#')[1];
+  const ev = await c.leerEnlace(); R.flujos.compartir = { longitud: enlace.length, igual: ev?.ratings?.['1.1'] === 'F' && ev?.ratings?.['2.1'] === 'L' };
+
+  // Flujo D: respaldos
+  store.respaldarAhora(); R.flujos.respaldo = { copias: store.respaldos().length };
+
+  // Flujo E: ajustes, apariencia, paleta y tutorial
+  w.location.hash = '#/proceso'; await dormir(600);
+  d.getElementById('btn-ajustes').click(); await dormir(300);
+  d.querySelector('[data-tab="apariencia"]').click(); d.querySelector('[data-g="acento"][data-v="azul"]').click(); await dormir(200);
+  R.flujos.ajustes = { abierto: !!d.getElementById('ajustes')?.open, acento: w.getComputedStyle(d.documentElement).getPropertyValue('--shift').trim() };
+  d.getElementById('ajustes').close();
+  w.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'k', metaKey: true, bubbles: true })); await dormir(300);
+  R.flujos.paleta = { abierta: !!d.querySelector('.paleta'), opciones: d.querySelectorAll('.paleta li').length };
+  d.querySelector('#pal-q')?.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+} catch (e) { R.errores.push('arnés: ' + (e?.stack || e)); }
+fin();
+</script>

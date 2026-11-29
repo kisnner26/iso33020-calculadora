@@ -77,3 +77,15 @@ export function barrasDocPrac(filas) {
   };
   return `<svg viewBox="0 0 ${w} ${filas.length * (alto * 2 + 14)}" width="100%" role="img" aria-label="Documentos frente a práctica por nivel">${filas.map(fila).join('')}</svg>`;
 }
+
+/** Evolución en el tiempo de los niveles ISO (0-5) y CMMI (1-5). hitos: [{ t, iso, cmmi }] */
+export function lineaEvolucion(hitos) {
+  if (!hitos?.length) return '<div class="sin-datos">Aún no hay historial: calcula el nivel o usa el piloto automático.</div>';
+  const w = 520, h = 190, izq = 28, der = 14, arr = 14, abj = 28;
+  const X = (i) => izq + (hitos.length === 1 ? (w - izq - der) / 2 : (i * (w - izq - der)) / (hitos.length - 1));
+  const Y = (v) => h - abj - (v / 5) * (h - abj - arr);
+  const serie = (k, col) => { const pts = hitos.map((x, i) => `${X(i).toFixed(1)},${Y(x[k]).toFixed(1)}`).join(' '); return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" class="ev-linea"/>${hitos.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x[k])}" r="4" fill="${col}"><title>${k === 'iso' ? 'ISO' : 'CMMI'} ${x[k]}</title></circle>`).join('')}`; };
+  const rejilla = [0, 1, 2, 3, 4, 5].map((v) => `<line x1="${izq}" x2="${w - der}" y1="${Y(v)}" y2="${Y(v)}" stroke="rgba(0,0,0,.1)"/><text x="6" y="${Y(v) + 4}" class="t-eje">${v}</text>`).join('');
+  const fechas = hitos.map((x, i) => (i === 0 || i === hitos.length - 1 || hitos.length < 6 ? `<text x="${X(i)}" y="${h - 8}" text-anchor="middle" class="t-eje">${new Date(x.t).toLocaleDateString('es', { day: '2-digit', month: '2-digit' })}</text>` : '')).join('');
+  return `<svg viewBox="0 0 ${w} ${h}" width="100%" role="img" aria-label="Evolución del nivel ISO y CMMI">${rejilla}${serie('iso', '#25307a')}${serie('cmmi', '#e8577e')}${fechas}</svg><p class="leyenda-doc"><span style="color:#25307a">■</span> ISO 33020 <span style="color:#e8577e">■</span> CMMI declarado</p>`;
+}

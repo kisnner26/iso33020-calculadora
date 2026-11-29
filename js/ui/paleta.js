@@ -7,6 +7,7 @@ import { toast } from './toast.js';
 import { abrirTutorial } from './tutorial.js';
 import { abrirAutocompletar } from './auto.js';
 import { abrirPiloto } from './piloto.js';
+import { iniciarRecorrido } from './recorrido.js';
 
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 let abierta = false;
@@ -30,7 +31,7 @@ export function abrirPaleta(api) {
     for (const a of ATRIBUTOS) c.push({ t: `Atributo PA ${a.id} ${a.nombre}`, k: a.id, f: () => { store.mutar((s) => { s.seleccion = a.id; }, { historia: false }); api.ir('calculadora'); } });
     for (const [p, n] of [['left','izquierda'],['right','derecha'],['top','arriba'],['bottom','abajo']]) c.push({ t: `Mover la barra a ${n}`, f: () => api.mover(p) });
     c.push({ t: 'Cambiar fondo grafito o papel', f: api.tema }, { t: 'Modo presentación', k: '⌘⇧P', f: api.presentacion }, { t: 'Pantalla completa', f: api.pantallaCompleta },
-      { t: 'Ocultar o mostrar la barra', k: '⌘\\', f: api.lateral }, { t: 'Ajustes', f: api.ajustes }, { t: 'Piloto automático: resolver la actividad paso por paso', f: abrirPiloto }, { t: 'Abrir tutorial', f: () => abrirTutorial() }, { t: 'Autocompletar calificaciones con datos en vivo', f: abrirAutocompletar },
+      { t: 'Ocultar o mostrar la barra', k: '⌘\\', f: api.lateral }, { t: 'Ajustes', f: api.ajustes }, { t: 'Piloto automático: resolver la actividad paso por paso', f: abrirPiloto }, { t: 'Recorrido de presentación', f: iniciarRecorrido }, { t: 'Abrir tutorial', f: () => abrirTutorial() }, { t: 'Autocompletar calificaciones con datos en vivo', f: abrirAutocompletar },
       { t: 'Deshacer', k: '⌘Z', f: () => toast(store.deshacer() ? 'Deshecho' : 'Nada que deshacer') }, { t: 'Rehacer', k: '⌘⇧Z', f: () => toast(store.rehacer() ? 'Rehecho' : 'Nada que rehacer') },
       { t: 'Exportar informe en Markdown', f: () => descargar(`iso33020-verificacion-${store.get().fecha}.md`, construirMarkdown(store.get()), 'text/markdown') },
       { t: 'Exportar evaluación en JSON', f: () => descargar(`iso33020-verificacion-${store.get().fecha}.json`, store.exportar(), 'application/json') });

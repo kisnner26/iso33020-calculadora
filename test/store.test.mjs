@@ -78,3 +78,12 @@ test('el informe cmmi tiene su propio contenido', () => {
   assert.match(md, /CI verde por cambio/);
   assert.doesNotMatch(md, /Autoevaluación ISO\/IEC 33020/);
 });
+
+test('respaldos automáticos: se crean, se limitan a 8 y se restauran', () => {
+  const s = crearStore(falso());
+  for (let i = 1; i <= 10; i++) { s.mutar((e) => { e.ratings['1.1'] = ['N', 'P', 'L', 'F'][i % 4]; e.justificaciones['1.1'] = 'x' + i; }); s.respaldarAhora(); }
+  assert.equal(s.respaldos().length, 8);
+  s.mutar((e) => { e.ratings['1.1'] = 'N'; });
+  assert.ok(s.restaurar(0));
+  assert.equal(s.get().justificaciones['1.1'], 'x10');
+});

@@ -9,6 +9,7 @@ import { clic } from '../ui/sonido.js';
 import { ir } from '../main.js';
 import { datosLcd, evidenciaDe, sugerencia } from '../evidencia.js';
 import { abrirAutocompletar } from '../ui/auto.js';
+import { registrarHito } from '../hitos.js';
 import { estadoPuente, preguntar } from '../puente.js';
 import { abrirAjustes } from '../ui/ajustes.js';
 
@@ -151,7 +152,7 @@ export async function montar(el) {
     const { nivel, razon } = nivelAlcanzado(e.ratings);
     await lcd.calcular(nivel, nivel > nivelPrevio);
     if (razon) lcd.mensaje(razon, 5000);
-    nivelPrevio = nivel;
+    nivelPrevio = nivel; registrarHito('calculo');
   }
 
   function manejar(accion, mods = {}) {

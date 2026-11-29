@@ -31,7 +31,7 @@ case "$(uname)" in
   <key>Label</key><string>io.iso33020.puente</string>
   <key>ProgramArguments</key><array><string>$NODE</string><string>$DIR/asistente.mjs</string></array>
   <key>EnvironmentVariables</key><dict><key>PATH</key><string>$RUTA</string><key>ASISTENTE_CMD</key><string>$CLI</string></dict>
-  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/>
+  <key>RunAtLoad</key><true/><key>KeepAlive</key><true/><key>ThrottleInterval</key><integer>5</integer>
   <key>StandardOutPath</key><string>$DIR/puente.log</string><key>StandardErrorPath</key><string>$DIR/puente.log</string>
 </dict></plist>
 EOF

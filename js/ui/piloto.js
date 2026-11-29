@@ -12,8 +12,11 @@ import { personas } from '../personas.js';
 import { iconos } from './iconos.js';
 import { ir } from '../main.js';
 import { toast } from './toast.js';
+import { registrarHito } from '../hitos.js';
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, document.documentElement.dataset.anim === 'ninguna' ? 0 : ms));
+const vozOk = typeof speechSynthesis !== 'undefined';
+const hablar = (t) => { if (!vozOk || localStorage.getItem('iso33020:piloto-voz') !== '1') return; try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.05; speechSynthesis.speak(u); } catch { /* sin voz */ } };
 const delLetra = (l) => (l === 'L' || l === 'F' ? 'alcanzado' : l === 'P' ? 'parcial' : l === 'N' ? 'no' : null);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -84,15 +87,32 @@ export function abrirPiloto() {
     d.querySelector('#pil-cancelar')?.addEventListener('click', () => { cancelar = true; });
     d.querySelector('#pil-deshacer')?.addEventListener('click', () => { for (let i = 0; i < mutaciones; i++) store.deshacer(); mutaciones = 0; toast('Deshecho'); d.close(); });
   };
-  d.addEventListener('close', () => d.remove());
-  d.showModal(); pintar(false);
-  (async () => {
+  d.addEventListener('close', () => { try { if (vozOk) speechSynthesis.cancel(); } catch { /* sin voz */ } d.remove(); });
+  async function iniciar() {
+    hablar('Empiezo a resolver la actividad paso por paso.');
     for (let i = 0; i < PASOS.length && !cancelar; i++) {
-      estado[i].s = 'corriendo'; pintar(false); await pausa(650);
+      estado[i].s = 'corriendo'; pintar(false); hablar(`${PASOS[i].t}. ${PASOS[i].d}.`); await pausa(650);
       let r; try { r = await PASOS[i].run(); } catch (err) { r = { ok: false, detalle: 'Error: ' + err.message, revisar: ['Falló este paso'] }; }
-      estado[i] = { s: r.revisar?.length ? 'revisar' : 'hecho', detalle: r.detalle || '', revisar: r.revisar || [], ir: r.ir }; pintar(false); await pausa(380);
+      estado[i] = { s: r.revisar?.length ? 'revisar' : 'hecho', detalle: r.detalle || '', revisar: r.revisar || [], ir: r.ir }; pintar(false); hablar(r.detalle || ''); await pausa(380);
     }
-    pintar(true);
+    registrarHito('piloto'); pintar(true);
+    const rev = estado.reduce((n, x) => n + x.revisar.length, 0);
+    hablar(rev ? `Terminé. Es un borrador y tienes ${rev} puntos por revisar.` : 'Terminé. Todo quedó resuelto.');
     if (cancelar) toast('Piloto detenido; lo hecho hasta aquí se conserva');
-  })();
+  }
+  /** Vista previa: qué va a cambiar antes de tocar nada. */
+  function previa() {
+    const e = store.get(), prop = autoPropuesta().filter((p) => p.letra && !e.ratings[p.id]).length;
+    const res = RESULTADOS.filter((r) => !e.resultados[r.id] && resultadoSugerido(r.id).estado !== 'sin').length;
+    const jui = NIVELES_CMMI.filter((n) => !e.cmmi?.juicios?.[n.nivel]?.est).length;
+    const filas = [['Datos', 'Se leen GitHub y ClickUp (no se escribe nada en ellos)'], ['Pareja', e.pareja.a && e.pareja.b ? 'Ya está registrada' : 'No la decido yo: te la dejo marcada para revisar'], ['Resultados a–f', `${res} se marcarán con la evidencia sugerida`], ['Atributos ISO', `${prop} sin calificar recibirán letra, justificación y evidencia`], ['CMMI', `${jui} niveles recibirán una valoración con los datos`], ['Brechas e informes', 'Se prepararán; no se entrega nada']];
+    d.innerHTML = `<div class="pil previa"><section class="pil-cuerpo"><small class="mono pil-k">VISTA PREVIA</small><h2>Esto es lo que voy a hacer</h2><p class="pil-nota">Solo rellena un borrador. Lo ya calificado no se toca y todo se puede deshacer.</p>
+      <ul class="pil-prev">${filas.map(([t, x]) => `<li><b>${t}</b><span>${esc(x)}</span></li>`).join('')}</ul>
+      ${vozOk ? `<label class="pil-voz"><input type="checkbox" id="pil-voz" ${localStorage.getItem('iso33020:piloto-voz') === '1' ? 'checked' : ''}> Narrar con voz mientras trabajo</label>` : ''}
+      <div class="pil-acc"><button type="button" class="btn primario" id="pil-ir">Empezar</button><button type="button" class="btn" id="pil-no">Cancelar</button></div></section></div>`;
+    d.querySelector('#pil-voz')?.addEventListener('change', (ev) => localStorage.setItem('iso33020:piloto-voz', ev.target.checked ? '1' : '0'));
+    d.querySelector('#pil-no').onclick = () => d.close();
+    d.querySelector('#pil-ir').onclick = () => { pintar(false); iniciar(); };
+  }
+  d.showModal(); previa();
 }

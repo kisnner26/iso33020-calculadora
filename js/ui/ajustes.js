@@ -1,9 +1,10 @@
 import { store } from '../store.js';
 import { token, github } from '../github.js';
-import { asistente, proveedor, fijarProveedor, emparejarLocal, urlEmparejar, olvidarToken, servidaPorPuente } from '../puente.js';
+import { asistente, proveedor, fijarProveedor, emparejarLocal, urlEmparejar, olvidarToken, servidaPorPuente, reiniciarPuente } from '../puente.js';
 import { presentacion } from '../main.js';
 import { toast } from './toast.js';
 import { abrirTutorial } from './tutorial.js';
+import { iniciarRecorrido } from './recorrido.js';
 import { tokenCu, miembrosClickUp } from '../clickup-api.js';
 import { OPCIONES, DEFECTO, leerApariencia, guardarApariencia, aplicarApariencia } from '../apariencia.js';
 
@@ -16,7 +17,7 @@ function bloqueAsistente() {
   let estado = '', accion = '';
   if (!d) { estado = '<i class="punto" data-e="error"></i> Sin conexión con el puente'; accion = '<a class="btn primario" href="http://127.0.0.1:8787/app/#/asistente">Abrir con el asistente</a> <a class="btn" href="https://github.com/kisnner26/iso33020-calculadora#asistente-opcional-con-tu-propia-cuenta" target="_blank" rel="noopener">Cómo instalarlo</a>'; }
   else if (!d.emparejado) { estado = '<i class="punto" data-e="cache"></i> Puente activo, falta conectar tu cuenta'; accion = '<button type="button" class="btn primario" id="aj-conectar">Conectar mi cuenta</button>'; }
-  else { estado = `<i class="punto" data-e="vivo"></i> Conectado · ${d.archivos} archivos de contexto`; accion = '<button type="button" class="btn" id="aj-desconectar">Desconectar</button>'; }
+  else { estado = `<i class="punto" data-e="vivo"></i> Conectado · ${d.archivos} archivos de contexto`; accion = '<button type="button" class="btn" id="aj-desconectar">Desconectar</button> <button type="button" class="btn" id="aj-reiniciar">Reiniciar puente</button>'; }
   const disp = d?.proveedores || {};
   return `<div class="aj-estado">${estado}</div>
     <div class="aj-prov" role="radiogroup" aria-label="Herramienta del asistente">${Object.entries(PROV).map(([k, n]) => `<button type="button" role="radio" aria-checked="${prov === k}" data-prov="${k}" class="op ${prov === k ? 'sel' : ''}">${n}${d && disp[k] === false ? '<small>no encontrado</small>' : ''}</button>`).join('')}</div>
@@ -62,6 +63,8 @@ export function abrirAjustes(tab) {
         <label class="aj-fila"><span>Pasar al siguiente atributo tras calificar</span><input type="checkbox" id="aj-avance"></label>
         <label class="aj-fila"><span>Sonido de clic en las teclas y en el cálculo</span><input type="checkbox" id="aj-sonido"></label>
         <div class="aj-fila"><span>Oculta la barra y agranda la calculadora para el proyector.</span><button type="button" class="btn" id="aj-pres">Modo presentación</button></div>
+        <div class="ap-grupo"><h4>Respaldos automáticos</h4><div id="aj-resp" class="resp-lista"></div></div>
+        <div class="aj-fila"><span>Recorre las pestañas con subtítulos para exponer en clase (flechas para avanzar).</span><button type="button" class="btn" id="aj-rec">Recorrido de presentación</button></div>
         <div class="aj-fila"><span>Qué hace cada pestaña y cómo usarla, paso a paso.</span><button type="button" class="btn primario" id="aj-tuto">Abrir tutorial</button></div></section>
       <div class="acciones"><button class="btn" id="aj-cerrar" type="button">Cerrar</button><button class="btn primario" id="aj-guardar" type="button">Guardar</button></div>`;
     document.getElementById('ventana').append(d);
@@ -70,6 +73,7 @@ export function abrirAjustes(tab) {
     d.querySelectorAll('[data-tab]').forEach((b) => (b.onclick = () => mostrar(b.dataset.tab)));
     d.querySelector('#aj-cerrar').onclick = () => d.close();
     d.querySelector('#aj-pres').onclick = () => { d.close(); presentacion(); };
+    d.querySelector('#aj-rec').onclick = () => { d.close(); iniciarRecorrido(); };
     d.querySelector('#aj-tuto').onclick = () => { d.close(); abrirTutorial(); };
     d.querySelector('#aj-cu-probar').onclick = async () => { tokenCu.set(d.querySelector('#aj-cu').value, d.querySelector('#aj-cu-rec').checked); const r = await miembrosClickUp(); toast(r.personas.length ? `ClickUp conectado: ${r.personas.length} personas` : `ClickUp: ${r.error || 'sin personas'}`); };
     d.querySelector('#aj-guardar').onclick = () => {
@@ -84,6 +88,7 @@ export function abrirAjustes(tab) {
       if (b.dataset.prov) { fijarProveedor(b.dataset.prov); pintarAsist(); }
       else if (b.id === 'aj-conectar') { if (servidaPorPuente()) { try { await emparejarLocal(); await asistente.refrescar(); } catch (e) { toast(e.message); } } else location.href = urlEmparejar(); }
       else if (b.id === 'aj-desconectar') { olvidarToken(); await asistente.refrescar(); }
+      else if (b.id === 'aj-reiniciar') { try { await reiniciarPuente(); toast('Reiniciando el puente…'); setTimeout(() => asistente.refrescar(), 3500); } catch { toast('No se pudo reiniciar el puente'); } }
     });
     // Apariencia: cada cambio se aplica y se guarda al instante
     const apar = d.querySelector('#aj-apar');
@@ -94,12 +99,15 @@ export function abrirAjustes(tab) {
     });
     apar.addEventListener('input', (ev) => { if (ev.target.id === 'ap-custom') { const a = leerApariencia(); a.acento = 'custom'; a.acentoCustom = ev.target.value; guardarApariencia(a); aplicarApariencia(a); } });
     apar.addEventListener('change', (ev) => { if (ev.target.id === 'ap-custom') pintarApar(); if (ev.target.id === 'ap-puntos') cambiar((a) => { a.puntos = ev.target.checked; }); });
+    const pintarResp = () => { const l = store.respaldos(); d.querySelector('#aj-resp').innerHTML = l.length ? l.map((r, i) => `<div class="resp-fila"><span class="mono">${new Date(r.t).toLocaleString('es', { dateStyle: 'short', timeStyle: 'short' })}</span><span>${r.n}/9 atributos</span><button type="button" class="btn" data-resp="${i}">Restaurar</button></div>`).join('') : '<small class="aj-nota">Se crean solos cada vez que calificas algo.</small>'; };
+    d.querySelector('#aj-resp').addEventListener('click', (ev) => { const b = ev.target.closest('[data-resp]'); if (b && store.restaurar(+b.dataset.resp)) { toast('Versión restaurada; ⌘Z la deshace'); d.close(); } });
+    d._resp = pintarResp;
     const pintarAsist = () => { d.querySelector('#aj-asist').innerHTML = bloqueAsistente(); };
     const pintarApar = () => { apar.innerHTML = bloqueApariencia(); };
     d._pintar = () => { pintarAsist(); pintarApar(); };
     asistente.suscribir(() => { if (d.open) pintarAsist(); });
   }
-  d._pintar(); d._mostrar(tabActual); asistente.refrescar();
+  d._pintar(); d._resp(); d._mostrar(tabActual); asistente.refrescar();
   d.querySelector('#aj-sonido').checked = !!store.get().ajustes.sonido;
   d.querySelector('#aj-avance').checked = store.get().ajustes.autoAvance !== false;
   d.querySelector('#aj-agauto').checked = !!store.get().ajustes.agenteAuto;
