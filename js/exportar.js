@@ -2,6 +2,8 @@
 import { ATRIBUTOS, ESCALA, NIVELES, PROCESO, RESULTADOS } from './modelo.js';
 import { nivelAlcanzado, brechas } from './calculo.js';
 import { accionDe } from './acciones.js';
+import { NIVELES_CMMI, nivelDeclarado } from './cmmi.js';
+import { equivalenteCmmi } from './modelo.js';
 
 export const AVISO = 'Autoevaluación académica simplificada. No equivale a una evaluación de conformidad ISO/IEC 33002 ni a una certificación.';
 const ESTADO_RES = { cumplido: 'Cumplido', parcial: 'Parcial', no: 'No cumplido' };
@@ -28,6 +30,12 @@ export function construirMarkdown(e) {
   else {
     L.push('| PA | De | A | Acción | Responsable | Esfuerzo | Impacto |', '|---|---|---|---|---|---|---|');
     for (const b of bs) { const a = accionDe(b.id, e.acciones[b.id]); L.push(`| ${b.id} | ${b.actual || '–'} | F | ${celda(a.accion)} | ${a.rol} | ${a.esfuerzo} | ${a.impacto} |`); }
+  }
+  const ju = e.cmmi?.juicios || {};
+  if (Object.keys(ju).length) {
+    const nd = nivelDeclarado(ju);
+    L.push('', '## Referencia CMMI', '', `Nivel declarado: **${nd}** (${equivalenteCmmi(nd).nombre}). Equivalencia aproximada: ISO/IEC 33020 mide la capacidad de un proceso y CMMI la madurez de la organización.`, '', '| Nivel | Valoración | Justificación |', '|---|---|---|');
+    for (const n of NIVELES_CMMI) L.push(`| ${n.nivel} ${n.nombre} | ${ju[n.nivel]?.est || 'sin valorar'} | ${celda(ju[n.nivel]?.just)} |`);
   }
   L.push('', '---', '', `_${AVISO}_`, '');
   return L.join('\n');

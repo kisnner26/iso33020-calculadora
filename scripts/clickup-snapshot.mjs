@@ -42,6 +42,8 @@ const cerrada = (t) => t.status?.type === 'closed' || NOMBRES_CERRADO.includes((
 const fechaCierre = (t) => Number(t.date_closed || t.date_done || (cerrada(t) ? t.date_updated : 0)) || null;
 const dia = (ms) => new Date(ms).toISOString().slice(0, 10);
 const RE_PRUEBAS = /test|prueba|qa|bug/i;
+// Conteos por área de CMMI según el nombre de la tarea; solo se guarda el número, nunca el título.
+const AREAS = { req: /requisit|historia|\bHU\b|user stor/i, dis: /uml|diagrama|dise[nñ]o|arquitect/i, pru: RE_PRUEBAS, ges: /gesti|sprint|planific|reuni|retro|seguimiento|document/i };
 
 const ahora = Date.now();
 function agregar(tareas) {
@@ -59,6 +61,7 @@ function agregar(tareas) {
     cerradas_7d: cerradas.filter((t) => fechaCierre(t) && ahora - fechaCierre(t) < 7 * DIA).length,
     tiempo_medio_cierre_h: duraciones.length ? Math.round(duraciones.reduce((a, b) => a + b, 0) / duraciones.length * 10) / 10 : null,
     relacionadas_con_pruebas: tareas.filter((t) => RE_PRUEBAS.test(t.name || '')).length,
+    areas: Object.fromEntries(Object.entries(AREAS).map(([k, re]) => [k, tareas.filter((t) => re.test(t.name || '')).length])),
   };
 }
 

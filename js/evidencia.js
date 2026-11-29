@@ -83,3 +83,22 @@ export function resultadoSugerido(id) {
 }
 
 export { estadoDe };
+
+/** Mide cada clave de la guía CMMI con datos en vivo. Devuelve { valores: {clave: pct|null}, textos: {clave: texto}, urls }. */
+export function medirCmmi() {
+  const d = github.datos, c = clickup.datos, sp = c?.sprint03, valores = {}, textos = {}, urls = {};
+  const grado = (n) => (n >= 2 ? 100 : n === 1 ? 60 : 0);
+  const ponr = (k, pct, t, u) => { valores[k] = pct; textos[k] = t; if (u) urls[k] = u; };
+  for (const k of ['ci.tasa', 'pr.revision', 'pr.testingok', 'repo.flujo', 'repo.plantillaPr', 'repo.pruebas', 'clickup.fecha']) {
+    const e = evidenciaDe(k);
+    ponr(k, e ? e.pct : null, e ? e.texto : 'Sin datos', e?.url);
+  }
+  for (const a of ['req', 'dis']) {
+    const n = d?.repo?.areas?.[a]; ponr('repo.area.' + a, n === undefined ? null : grado(n), n === undefined ? 'Sin datos' : `${n} archivos`, `${REPO_URL}/tree/main/docs`);
+    const m = c?.resumen?.areas?.[a]; ponr('clickup.area.' + a, m === undefined ? null : grado(m), m === undefined ? 'Sin datos' : `${m} tareas`);
+  }
+  if (sp) ponr('clickup.cierre', sp.total ? (100 * sp.cerradas) / sp.total : null, `${sp.cerradas}/${sp.total} cerradas`); else ponr('clickup.cierre', null, 'Sin datos');
+  const tiempo = c?.listas ? Object.values(c.listas).map((l) => l.tiempo_medio_cierre_h).filter((x) => x != null) : null;
+  ponr('clickup.tiempo', tiempo ? (tiempo.length ? 100 : 0) : null, tiempo?.length ? `${Math.round(tiempo.reduce((a, b) => a + b, 0) / tiempo.length)} h de cierre medio` : 'Sin datos');
+  return { valores, textos, urls };
+}

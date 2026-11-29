@@ -102,6 +102,8 @@ function calcRepo(arbol) {
   const rutas = (arbol?.tree || []).filter((t) => t.type === 'blob').map((t) => t.path);
   const r = { pruebas: rutas.filter((p) => p.startsWith('docs/pruebas/')).length, evidencias: rutas.filter((p) => p.startsWith('docs/evidencias/')).length, migraciones: rutas.filter((p) => p.startsWith('database/migrations/')).length };
   for (const [k, re] of Object.entries(RUTAS)) r[k] = rutas.some((p) => re.test(p));
+  const AREAS = { req: /(requisit|requirement|historias?[-_ ]|user[-_]?stor|(^|\/)hu[-_])/i, dis: /(uml|diagram|dise[nñ]o|arquitectura|\.puml|\.drawio|\.mmd)/i, pru: /(^docs\/pruebas\/|(^|\/)tests?\/|\.(test|spec)\.)/i, ges: /(^docs\/equipos\/|codeowners|pull_request_template|contributing)/i };
+  r.areas = Object.fromEntries(Object.entries(AREAS).map(([k, re]) => [k, rutas.filter((p) => re.test(p)).length]));
   r.truncado = !!arbol?.truncated;
   return r;
 }

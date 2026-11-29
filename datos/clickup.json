@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-29T18:42:52.423Z",
+ "generado": "2026-11-29T19:38:25.619Z",
  "fuente": "ClickUp, folder Desarrollo del producto. Solo agregados: sin nombres de personas ni títulos de tareas.",
  "resumen": {
   "total": 555,
@@ -19,7 +19,13 @@
   "cerradas": 335,
   "cerradas_7d": 319,
   "tiempo_medio_cierre_h": 180.2,
-  "relacionadas_con_pruebas": 146
+  "relacionadas_con_pruebas": 146,
+  "areas": {
+   "req": 4,
+   "dis": 8,
+   "pru": 146,
+   "ges": 53
+  }
  },
  "listas": {
   "901422672539": {
@@ -36,7 +42,13 @@
    "cerradas": 14,
    "cerradas_7d": 3,
    "tiempo_medio_cierre_h": 438.3,
-   "relacionadas_con_pruebas": 2
+   "relacionadas_con_pruebas": 2,
+   "areas": {
+    "req": 1,
+    "dis": 2,
+    "pru": 2,
+    "ges": 0
+   }
   },
   "901422672485": {
    "nombre": "Backlog",
@@ -49,7 +61,13 @@
    "cerradas": 0,
    "cerradas_7d": 0,
    "tiempo_medio_cierre_h": null,
-   "relacionadas_con_pruebas": 0
+   "relacionadas_con_pruebas": 0,
+   "areas": {
+    "req": 0,
+    "dis": 0,
+    "pru": 0,
+    "ges": 0
+   }
   },
   "901422672550": {
    "nombre": "Bugs",
@@ -66,7 +84,13 @@
    "cerradas": 1,
    "cerradas_7d": 0,
    "tiempo_medio_cierre_h": 101,
-   "relacionadas_con_pruebas": 7
+   "relacionadas_con_pruebas": 7,
+   "areas": {
+    "req": 0,
+    "dis": 0,
+    "pru": 7,
+    "ges": 0
+   }
   },
   "1800450000001291": {
    "nombre": "Sprint 02 - BFA",
@@ -84,7 +108,13 @@
    "cerradas": 90,
    "cerradas_7d": 86,
    "tiempo_medio_cierre_h": 546.9,
-   "relacionadas_con_pruebas": 22
+   "relacionadas_con_pruebas": 22,
+   "areas": {
+    "req": 1,
+    "dis": 1,
+    "pru": 22,
+    "ges": 5
+   }
   },
   "901422673349": {
    "nombre": "Sprint 02 - Weill",
@@ -103,7 +133,13 @@
    "cerradas": 9,
    "cerradas_7d": 9,
    "tiempo_medio_cierre_h": 76.1,
-   "relacionadas_con_pruebas": 3
+   "relacionadas_con_pruebas": 3,
+   "areas": {
+    "req": 2,
+    "dis": 2,
+    "pru": 3,
+    "ges": 3
+   }
   },
   "1800450000002285": {
    "nombre": "Sprint 03 - Entrega BFA",
@@ -124,7 +160,13 @@
    "cerradas": 221,
    "cerradas_7d": 221,
    "tiempo_medio_cierre_h": 19.1,
-   "relacionadas_con_pruebas": 112
+   "relacionadas_con_pruebas": 112,
+   "areas": {
+    "req": 0,
+    "dis": 3,
+    "pru": 112,
+    "ges": 45
+   }
   }
  },
  "sprint03": {

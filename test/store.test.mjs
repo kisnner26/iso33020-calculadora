@@ -46,3 +46,25 @@ test('equivalencia aproximada con CMMI', () => {
   assert.match(equivalenteCmmi(3).nombre, /Definido/);
   assert.equal(equivalenteCmmi(9).iso, 5);
 });
+
+import { analizar, nivelDeclarado, juiciosSinTexto } from '../js/cmmi.js';
+test('cmmi: sin datos el nivel sugerido es 1', () => assert.equal(analizar({}, {}).sugerido, 1));
+test('cmmi: sube de nivel solo si cada nivel previo supera 50 %', () => {
+  const v = { 'repo.area.req': 100, 'clickup.area.req': 100, 'clickup.fecha': 90, 'clickup.cierre': 80, 'pr.revision': 80, 'ci.tasa': 70 };
+  assert.equal(analizar(v, {}).sugerido, 2);
+  const v3 = { ...v, 'repo.flujo': 100, 'repo.plantillaPr': 100, 'repo.pruebas': 100, 'repo.area.dis': 100, 'clickup.area.dis': 100, 'pr.testingok': 100 };
+  assert.equal(analizar(v3, {}).sugerido, 3);
+  assert.equal(analizar({ ...v3, 'ci.tasa': 0, 'pr.revision': 0, 'clickup.fecha': 0, 'clickup.cierre': 0 }, {}).sugerido, 1);
+});
+test('cmmi: avisa cuando hay más documentos que práctica', () => {
+  const r = analizar({ 'repo.flujo': 100, 'repo.plantillaPr': 100, 'repo.pruebas': 100, 'ci.tasa': 10, 'pr.revision': 0, 'clickup.fecha': 10 }, {});
+  assert.equal(r.soloDocumentos, true);
+});
+test('cmmi: las áreas fuera del alcance no cuentan', () => {
+  const r = analizar({ 'repo.area.req': 100 }, {}, { req: false });
+  assert.ok(!r.preguntas.some((x) => x.area === 'req'));
+});
+test('cmmi: nivel declarado y justificación mínima', () => {
+  assert.equal(nivelDeclarado({ 2: { est: 'alcanzado' }, 3: { est: 'parcial' }, 4: { est: 'alcanzado' } }), 2);
+  assert.deepEqual(juiciosSinTexto({ 2: { est: 'alcanzado', just: 'corta' } }), [2]);
+});

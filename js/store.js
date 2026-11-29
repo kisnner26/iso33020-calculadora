@@ -2,7 +2,7 @@
 const CLAVE = 'iso33020:v1';
 const MAX = 50;
 // Parte del estado que participa en deshacer/rehacer.
-const CAMPOS_HISTORIA = ['ratings', 'justificaciones', 'evidencias'];
+const CAMPOS_HISTORIA = ['ratings', 'justificaciones', 'evidencias', 'cmmi'];
 
 export const inicial = () => ({
   version: 1,
@@ -13,6 +13,7 @@ export const inicial = () => ({
   evidencias: {},
   resultados: {},
   acciones: {},
+  cmmi: { manual: {}, juicios: {}, alcance: {} },
   ajustes: { sonido: false },
   seleccion: '1.1',
 });

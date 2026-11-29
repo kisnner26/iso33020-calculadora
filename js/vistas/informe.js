@@ -5,6 +5,8 @@ import { accionDe } from '../acciones.js';
 import { construirMarkdown, AVISO } from '../exportar.js';
 import { radarSVG } from '../ui/radar.js';
 import { sieteSegmentos } from '../ui/lcd.js';
+import { NIVELES_CMMI, nivelDeclarado } from '../cmmi.js';
+import { equivalenteCmmi } from '../modelo.js';
 import { toast } from '../ui/toast.js';
 import { descargar } from '../ui/descarga.js';
 
@@ -35,6 +37,7 @@ function documento(e) {
     <h2>4. Brechas y acciones de mejora</h2>
     ${bs.length ? `<table class="tabla-a"><thead><tr><th>PA</th><th>De a F</th><th>Acción</th><th>Responsable</th><th>Esf.</th><th>Impacto</th></tr></thead><tbody>
     ${bs.map((b) => { const a = accionDe(b.id, e.acciones[b.id]); return `<tr><td class="mono">${b.id}</td><td class="mono">${b.actual || '–'}</td><td>${esc(a.accion)}</td><td>${a.rol}</td><td class="mono">${a.esfuerzo}</td><td>${a.impacto}</td></tr>`; }).join('')}</tbody></table>` : '<p>Todos los atributos están en F.</p>'}
+    ${Object.keys(e.cmmi?.juicios || {}).length ? `<h2>5. Referencia CMMI</h2><p>Nivel declarado: <b>${nivelDeclarado(e.cmmi.juicios)}</b> (${esc(equivalenteCmmi(nivelDeclarado(e.cmmi.juicios)).nombre)}). Equivalencia aproximada, no una evaluación de conformidad.</p><table class="tabla-a"><thead><tr><th>Nivel</th><th>Valoración</th><th>Justificación</th></tr></thead><tbody>${NIVELES_CMMI.map((n) => `<tr><td>${n.nivel} ${n.nombre}</td><td>${e.cmmi.juicios[n.nivel]?.est || 'sin valorar'}</td><td>${esc(e.cmmi.juicios[n.nivel]?.just || '')}</td></tr>`).join('')}</tbody></table>` : ''}
     <p class="aviso-p fin">${AVISO}</p></section>`;
 }
 
@@ -55,6 +58,11 @@ function matriz(bs, acciones) {
   const filas = IMP.map((im, i) => `<div class="eje">impacto<br>${im}</div>${celdas.slice(i * 3, i * 3 + 3).join('')}`).join('');
   return `<div class="matriz" role="img" aria-label="Matriz de impacto contra esfuerzo de las acciones de mejora">${filas}<div></div>${ESF.map((x) => `<div class="eje">esfuerzo ${x}</div>`).join('')}</div>`;
 }
+function cmmiTablero(e) {
+  const ju = e.cmmi?.juicios || {}, nd = nivelDeclarado(ju);
+  if (!Object.keys(ju).length) return '<p class="razon-i">Sin valorar. Completa la pestaña CMMI.</p>';
+  return `<div class="cm-i"><b class="mono">${nd}</b><span>${esc(equivalenteCmmi(nd).nombre)}</span></div><div class="cm-bar">${NIVELES_CMMI.map((n) => `<i data-e="${ju[n.nivel]?.est || ''}" title="Nivel ${n.nivel}"><em>${n.nivel}</em></i>`).join('')}</div>`;
+}
 function tablero(e) {
   const { nivel, razon } = nivelAlcanzado(e.ratings), bs = brechas(e.ratings);
   const pareja = [e.pareja.a, e.pareja.b].filter(Boolean).join(' y ') || 'Pareja sin registrar';
@@ -62,6 +70,7 @@ function tablero(e) {
       <section class="panel-i"><h2>Nivel alcanzado</h2><div class="nivel-lcd"><span>${sieteSegmentos(String(nivel), { alto: 90, ancho: 50 })}</span><div><small>NIVEL</small><b>${NIVELES[nivel].nombre}</b></div></div>
         ${razon ? `<p class="razon-i">${esc(razon)}.</p>` : ''}</section>
       <section class="panel-i"><h2>Perfil de atributos</h2><div class="radar-c">${radarSVG(e.ratings, { tam: 280, punteado: false, tinta: '#25307a', rejilla: 'rgba(37,48,122,.22)' })}</div></section>
+      <section class="panel-i"><h2>CMMI</h2>${cmmiTablero(e)}</section>
       <section class="panel-i"><h2>Ficha</h2><dl class="firma-i"><dt>Pareja</dt><dd>${esc(pareja)}</dd><dt>Fecha</dt><dd>${esc(e.fecha)}</dd><dt>Proceso</dt><dd>${PROCESO.nombre} 6.4.9</dd><dt>Curso</dt><dd>Ingeniería de Software II · UAM</dd></dl></section>
     </aside>
     <div class="col-i">
