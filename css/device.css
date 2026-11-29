@@ -132,3 +132,7 @@ dialog.ayuda dd { margin: 0; color: var(--texto-2); }
 .ctx-cab .pa { white-space: nowrap; }
 .ctx-cab h2 { flex: 1; min-width: 0; }
 .ctx-cab .nv { white-space: nowrap; }
+.sub { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--texto-2); letter-spacing: .04em; text-transform: uppercase; }
+.vacio-txt { margin: 0; font-size: 12.5px; color: var(--texto-2); }
+.evid-lista > div { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--linea); padding: 4px 0; }
+.sugerida .btn { margin-left: auto; }

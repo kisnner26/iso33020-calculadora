@@ -3,10 +3,11 @@ import { ATRIBUTOS, ESCALA, NIVELES, atributo, idsAtributos, letraInfo } from '.
 import { nivelAlcanzado, sinJustificacion, MIN_JUSTIFICACION } from '../calculo.js';
 import '../ui/lcd.js';
 import '../ui/teclado.js';
+import { estadoDe } from '../evidencia.js';
 import { toast } from '../ui/toast.js';
 import { clic } from '../ui/sonido.js';
 import { ir } from '../main.js';
-import { datosLcd } from '../evidencia.js';
+import { datosLcd, evidenciaDe, sugerencia } from '../evidencia.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -62,7 +63,34 @@ export async function montar(el) {
     cuenta();
     ta.addEventListener('input', () => { cuenta(); ta.classList.remove('invalida'); store.mutar((s) => { s.justificaciones[a.id] = ta.value; }, { historia: false }); });
     ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') ta.blur(); });
-    el.dispatchEvent(new CustomEvent('panel', { detail: { id: a.id, ctx }, bubbles: true }));
+    pintarVivo();
+  }
+
+  function pintarVivo() {
+    const e = store.get(), id = e.seleccion;
+    ctx.querySelectorAll('.evid-slot').forEach((slot) => {
+      const ev = evidenciaDe(slot.dataset.metrica);
+      if (!slot.dataset.metrica) { slot.innerHTML = '<div class="vivo-dato"><span class="sin">Evidencia manual: descríbela en la justificación.</span></div>'; return; }
+      if (!ev) { slot.innerHTML = '<div class="vivo-dato"><span class="sin">Esperando datos en vivo…</span></div>'; return; }
+      const cls = estadoDe(ev.pct);
+      slot.innerHTML = `<div class="vivo-dato"><span class="${cls}">${esc(ev.texto)}</span>${ev.url ? `<a href="${esc(ev.url)}" target="_blank" rel="noopener">abrir</a>` : ''}<button type="button" class="btn" data-usar>usar como evidencia</button></div>`;
+      slot.querySelector('[data-usar]').onclick = () => {
+        store.mutar((s) => { const l = (s.evidencias[id] ||= []); if (!l.some((x) => x.texto === ev.texto)) l.push({ texto: ev.texto, url: ev.url || null, fecha: new Date().toISOString() }); });
+        toast('Evidencia adjuntada');
+      };
+    });
+    const sg = sugerencia(id), slotS = ctx.querySelector('.sugerida-slot');
+    if (slotS) {
+      slotS.innerHTML = sg ? `<div class="sugerida"><span class="letra-actual" data-l="${sg.letra}">${sg.letra}</span><span>Sugerida por los datos: <b>${letraInfo(sg.letra).nombre}</b>. ${esc(sg.porque)}</span><button type="button" class="btn" data-aplicar>usar</button></div>` : '';
+      slotS.querySelector('[data-aplicar]')?.addEventListener('click', () => { store.mutar((s) => { s.ratings[id] = sg.letra; }); toast(`PA ${id} calificado ${sg.letra}; recuerda justificarlo`); });
+    }
+    pintarAdjuntas();
+  }
+  function pintarAdjuntas() {
+    const id = store.get().seleccion, lista = store.get().evidencias[id] || [], z = ctx.querySelector('#evid-adjuntas');
+    if (!z) return;
+    z.innerHTML = lista.length ? `<h3 class="sub">Evidencia adjunta (${lista.length})</h3><div class="evid-lista">${lista.map((x, i) => `<div>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.texto)}</a>` : esc(x.texto)} <button type="button" class="btn" data-quitar="${i}" aria-label="Quitar evidencia">quitar</button></div>`).join('')}</div>` : '<h3 class="sub">Evidencia adjunta</h3><p class="vacio-txt">Ninguna todavía. Usa el botón de cada pregunta.</p>';
+    z.querySelectorAll('[data-quitar]').forEach((b) => (b.onclick = () => store.mutar((s) => { s.evidencias[id].splice(+b.dataset.quitar, 1); })));
   }
 
   function seleccionar(id) {
@@ -148,11 +176,12 @@ export async function montar(el) {
       const e = store.get(), l = e.ratings[sel] || '';
       const ins = ctx.querySelector('.letra-actual');
       if (ins) { ins.dataset.l = l; ins.textContent = l || '·'; ins.setAttribute('aria-label', l ? letraInfo(l).nombre : 'Sin calificar'); }
+      pintarAdjuntas();
       const ta = ctx.querySelector('#just');
       if (ta && document.activeElement !== ta && ta.value !== (e.justificaciones[sel] || '')) { ta.value = e.justificaciones[sel] || ''; ta.dispatchEvent(new Event('keyup')); }
     }
   });
-  const refrescoVivo = () => actualizarLcd();
+  const refrescoVivo = () => { actualizarLcd(); pintarVivo(); };
   addEventListener('vivo', refrescoVivo);
 
   ultimaSel = store.get().seleccion;
