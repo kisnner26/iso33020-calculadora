@@ -6,6 +6,7 @@ import '../ui/teclado.js';
 import { toast } from '../ui/toast.js';
 import { clic } from '../ui/sonido.js';
 import { ir } from '../main.js';
+import { datosLcd } from '../evidencia.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -30,7 +31,7 @@ export async function montar(el) {
   let ultimaSel = null;
   let offArmado = 0;
 
-  const vivos = () => (window.__vivos ? window.__vivos() : {});
+  const vivos = () => datosLcd();
 
   function actualizarLcd() {
     const e = store.get();

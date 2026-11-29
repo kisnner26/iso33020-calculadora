@@ -2,6 +2,9 @@ import { iconos } from './ui/iconos.js';
 import { iniciarTooltips } from './ui/tooltip.js';
 import { toast } from './ui/toast.js';
 import { store } from './store.js';
+import { github } from './github.js';
+import { iniciarVivo, hace } from './ui/vivo.js';
+import { abrirAjustes } from './ui/ajustes.js';
 import { nivelAlcanzado, contarCalificados } from './calculo.js';
 
 export const vistas = [
@@ -44,6 +47,7 @@ function construir() {
         ${vistas.map((v, i) => `<a href="#/${v.id}" data-vista="${v.id}">${iconos[v.icono]}<span class="etq">${v.nombre}</span><span class="atajo">⌘${i + 1}</span></a>`).join('')}
         <div class="espacio"></div>
         <div class="pie-lateral">
+          <button class="item" id="btn-ajustes" data-tip="Ajustes">${iconos.ajustes}<span class="etq">Ajustes</span></button>
           <button class="item" id="btn-tema" data-tip="Cambiar tema">${iconos.tema}<span class="etq">Tema</span></button>
           <button class="item" id="btn-lateral" data-tip="Colapsar barra (⌘\\)">${iconos.colapsar}<span class="etq">Colapsar</span></button>
         </div>
@@ -59,6 +63,7 @@ function construir() {
     <div class="toast-zona"></div>
   </div>`;
   document.getElementById('btn-tema').onclick = alternarTema;
+  document.getElementById('btn-ajustes').onclick = abrirAjustes;
   document.getElementById('btn-lateral').onclick = alternarLateral;
   document.getElementById('btn-max').onclick = pantallaCompleta;
   if (primeraVez) sessionStorage.setItem('iso33020:arranque', '1');
@@ -111,5 +116,16 @@ iniciarTooltips();
 atajosGlobales();
 pintarEstado();
 store.suscribir(pintarEstado);
+const hora = (ms) => new Date(ms).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' });
+const dlGithub = () => {
+  const s = github.estado, d = github.datos, u = d?.ci?.ultimo;
+  return `<h4>GitHub</h4><dl><dt>Último run de CI</dt><dd>${u ? `<a href="${u.url}" target="_blank" rel="noopener">${u.conclusion}</a> · ${hace(new Date(u.fecha).getTime())}` : '–'}</dd>
+    <dt>Límite restante</dt><dd>${s.restante ?? '–'}/${s.limite ?? '–'}</dd><dt>Reinicia</dt><dd>${s.reinicio ? hora(s.reinicio) : '–'}</dd>
+    <dt>Estado</dt><dd>${s.estado}${s.error ? ' · ' + s.error : ''}</dd></dl>`;
+};
+export const fuentesVivas = [{ id: 'github', nombre: 'GitHub', fuente: github, detalle: dlGithub }];
+iniciarVivo(document.getElementById('est-vivos'), fuentesVivas);
+github.iniciar();
+addEventListener('hashchange', () => { github.cancelar(); github.refrescar(); });
 addEventListener('hashchange', enrutar);
 enrutar();

@@ -9,5 +9,6 @@ export const iconos = {
   paleta: base('<circle cx="9" cy="9" r="5.5"/><path d="M13.2 13.2 17 17"/>'),
   colapsar: base('<rect x="3" y="3.5" width="14" height="13" rx="2.5"/><path d="M8 3.5v13"/>'),
   tema: base('<circle cx="10" cy="10" r="3.2"/><path d="M10 2.8v1.6M10 15.6v1.6M2.8 10h1.6M15.6 10h1.6M4.9 4.9l1.1 1.1M14 14l1.1 1.1M15.1 4.9 14 6M6 14l-1.1 1.1"/>'),
+  ajustes: base('<path d="M3 6h8M15 6h2M3 14h2M9 14h8"/><circle cx="13" cy="6" r="2"/><circle cx="7" cy="14" r="2"/>'),
   externo: base('<path d="M8 4H5a1.5 1.5 0 0 0-1.5 1.5v9A1.5 1.5 0 0 0 5 16h9a1.5 1.5 0 0 0 1.5-1.5V12M11 3.5h5.5V9M16.5 3.5 9 11"/>'),
 };
