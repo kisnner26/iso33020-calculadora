@@ -3,6 +3,7 @@ import { iniciarTooltips } from './ui/tooltip.js';
 import { toast } from './ui/toast.js';
 import { store } from './store.js';
 import { github } from './github.js';
+import { clickup } from './clickup.js';
 import { iniciarVivo, hace } from './ui/vivo.js';
 import { abrirAjustes } from './ui/ajustes.js';
 import { nivelAlcanzado, contarCalificados } from './calculo.js';
@@ -123,9 +124,19 @@ const dlGithub = () => {
     <dt>Límite restante</dt><dd>${s.restante ?? '–'}/${s.limite ?? '–'}</dd><dt>Reinicia</dt><dd>${s.reinicio ? hora(s.reinicio) : '–'}</dd>
     <dt>Estado</dt><dd>${s.estado}${s.error ? ' · ' + s.error : ''}</dd></dl>`;
 };
-export const fuentesVivas = [{ id: 'github', nombre: 'GitHub', fuente: github, detalle: dlGithub }];
+const dlClickup = () => {
+  const s = clickup.estado, d = clickup.datos;
+  return `<h4>ClickUp</h4><dl><dt>Snapshot generado</dt><dd>${s.ultima ? hora(s.ultima) + ' · ' + hace(s.ultima) : '–'}</dd>
+    <dt>Tareas (6 listas)</dt><dd>${d?.resumen?.total ?? '–'}</dd><dt>Revisado</dt><dd>${s.revisado ? hace(s.revisado) : '–'}</dd>
+    <dt>Estado</dt><dd>${s.estado}${s.error ? ' · ' + s.error : ''}</dd></dl>`;
+};
+export const fuentesVivas = [
+  { id: 'github', nombre: 'GitHub', fuente: github, detalle: dlGithub },
+  { id: 'clickup', nombre: 'ClickUp', fuente: clickup, detalle: dlClickup },
+];
 iniciarVivo(document.getElementById('est-vivos'), fuentesVivas);
 github.iniciar();
+clickup.iniciar();
 addEventListener('hashchange', () => { github.cancelar(); github.refrescar(); });
 addEventListener('hashchange', enrutar);
 enrutar();

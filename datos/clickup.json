@@ -1,0 +1,167 @@
+{
+ "generado": "2026-11-29T18:42:52.423Z",
+ "fuente": "ClickUp, folder Desarrollo del producto. Solo agregados: sin nombres de personas ni títulos de tareas.",
+ "resumen": {
+  "total": 555,
+  "por_estado": {
+   "completed": 245,
+   "Closed": 90,
+   "in review": 91,
+   "Open": 75,
+   "in progress": 30,
+   "blocked": 14,
+   "pending": 10
+  },
+  "con_fecha_limite_pct": 97.7,
+  "con_asignado_pct": 96.6,
+  "abiertas": 220,
+  "vencidas_abiertas": 208,
+  "cerradas": 335,
+  "cerradas_7d": 319,
+  "tiempo_medio_cierre_h": 180.2,
+  "relacionadas_con_pruebas": 146
+ },
+ "listas": {
+  "901422672539": {
+   "nombre": "Sprint 01 - BFA",
+   "total": 14,
+   "por_estado": {
+    "completed": 12,
+    "Closed": 2
+   },
+   "con_fecha_limite_pct": 85.7,
+   "con_asignado_pct": 71.4,
+   "abiertas": 0,
+   "vencidas_abiertas": 0,
+   "cerradas": 14,
+   "cerradas_7d": 3,
+   "tiempo_medio_cierre_h": 438.3,
+   "relacionadas_con_pruebas": 2
+  },
+  "901422672485": {
+   "nombre": "Backlog",
+   "total": 0,
+   "por_estado": {},
+   "con_fecha_limite_pct": 0,
+   "con_asignado_pct": 0,
+   "abiertas": 0,
+   "vencidas_abiertas": 0,
+   "cerradas": 0,
+   "cerradas_7d": 0,
+   "tiempo_medio_cierre_h": null,
+   "relacionadas_con_pruebas": 0
+  },
+  "901422672550": {
+   "nombre": "Bugs",
+   "total": 7,
+   "por_estado": {
+    "in review": 5,
+    "Open": 1,
+    "completed": 1
+   },
+   "con_fecha_limite_pct": 0,
+   "con_asignado_pct": 71.4,
+   "abiertas": 6,
+   "vencidas_abiertas": 0,
+   "cerradas": 1,
+   "cerradas_7d": 0,
+   "tiempo_medio_cierre_h": 101,
+   "relacionadas_con_pruebas": 7
+  },
+  "1800450000001291": {
+   "nombre": "Sprint 02 - BFA",
+   "total": 93,
+   "por_estado": {
+    "Closed": 83,
+    "completed": 7,
+    "in review": 2,
+    "Open": 1
+   },
+   "con_fecha_limite_pct": 97.8,
+   "con_asignado_pct": 95.7,
+   "abiertas": 3,
+   "vencidas_abiertas": 2,
+   "cerradas": 90,
+   "cerradas_7d": 86,
+   "tiempo_medio_cierre_h": 546.9,
+   "relacionadas_con_pruebas": 22
+  },
+  "901422673349": {
+   "nombre": "Sprint 02 - Weill",
+   "total": 44,
+   "por_estado": {
+    "completed": 9,
+    "in progress": 8,
+    "Open": 14,
+    "in review": 11,
+    "blocked": 2
+   },
+   "con_fecha_limite_pct": 100,
+   "con_asignado_pct": 84.1,
+   "abiertas": 35,
+   "vencidas_abiertas": 32,
+   "cerradas": 9,
+   "cerradas_7d": 9,
+   "tiempo_medio_cierre_h": 76.1,
+   "relacionadas_con_pruebas": 3
+  },
+  "1800450000002285": {
+   "nombre": "Sprint 03 - Entrega BFA",
+   "total": 397,
+   "por_estado": {
+    "in progress": 22,
+    "in review": 73,
+    "completed": 216,
+    "Open": 59,
+    "blocked": 12,
+    "Closed": 5,
+    "pending": 10
+   },
+   "con_fecha_limite_pct": 99.5,
+   "con_asignado_pct": 99.5,
+   "abiertas": 176,
+   "vencidas_abiertas": 174,
+   "cerradas": 221,
+   "cerradas_7d": 221,
+   "tiempo_medio_cierre_h": 19.1,
+   "relacionadas_con_pruebas": 112
+  }
+ },
+ "sprint03": {
+  "lista": "1800450000002285",
+  "total": 397,
+  "cerradas": 221,
+  "serie": [
+   {
+    "d": "2026-11-24",
+    "n": 40,
+    "alcance": 165
+   },
+   {
+    "d": "2026-11-25",
+    "n": 88,
+    "alcance": 218
+   },
+   {
+    "d": "2026-11-26",
+    "n": 128,
+    "alcance": 263
+   },
+   {
+    "d": "2026-11-27",
+    "n": 211,
+    "alcance": 365
+   },
+   {
+    "d": "2026-11-28",
+    "n": 220,
+    "alcance": 397
+   },
+   {
+    "d": "2026-11-29",
+    "n": 221,
+    "alcance": 397
+   }
+  ]
+ }
+}
