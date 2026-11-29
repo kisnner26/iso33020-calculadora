@@ -185,6 +185,7 @@ export async function montar(el) {
     lcd.modificadores = tec.modificadores;
   }
 
+  lcd.addEventListener('tic', () => clic(store.get().ajustes.sonido));
   tec.addEventListener('tecla', (ev) => { clic(store.get().ajustes.sonido); manejar(ev.detail.accion, ev.detail); });
 
   const MAPA = { Enter: 'igual', Backspace: 'del', Escape: 'ac', ArrowLeft: 'prev', ArrowRight: 'next', m: 'modo', '?': 'ayuda', j: 'just', e: 'evid' };

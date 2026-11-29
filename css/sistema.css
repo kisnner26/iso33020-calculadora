@@ -70,3 +70,14 @@
 .cmmi-hero .panel-i > h2 { margin: 0; }
 .dos-col .medidas { grid-template-columns: repeat(3, 1fr); gap: var(--e3); }
 .dos-col .medida { padding: 9px 12px 8px; } .dos-col .medida b { font-size: 30px; }
+
+/* Vistas de altura fija: el contenido se ajusta al espacio real, sin depender del viewport */
+.vista[data-vista='asistente'] { overflow: hidden; }
+.hoja.asist { height: 100%; display: flex; flex-direction: column; padding-bottom: 32px; }
+.hoja.asist .tab-cab { flex: none; margin-bottom: var(--e5); }
+.hoja.asist .chat { flex: 1; height: auto; min-height: 0; }
+.hoja.asist .chat-lado { overflow: auto; }
+/* La pestañita de la barra asoma sobre el contenido: se reserva su alto */
+.app[data-dock='bottom'] .calc-layout { padding-bottom: 46px; } .app[data-dock='top'] .calc-layout { padding-top: 46px; }
+.app[data-dock='bottom'] .hoja.asist { padding-bottom: 46px; }
+.app[data-dock='left'] .tab-cab, .app[data-dock='right'] .tab-cab { }

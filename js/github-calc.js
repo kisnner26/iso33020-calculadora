@@ -58,12 +58,13 @@ export function calcRepo(arbol) {
 
 
 /** Arma el objeto de datos a partir de las respuestas crudas. reviewsDe(n) devuelve cuántas revisiones tuvo el PR n. */
-export async function armarDatos({ runs, pulls, checks, arbol, bugs }, reviewsDe) {
+export async function armarDatos({ runs, pulls, checks, arbol, bugs, contribs }, reviewsDe) {
   const cr = checks?.check_runs || [];
   const estadoCheck = (n) => cr.find((c) => c.name === n)?.conclusion || null;
   return {
     ci: calcCi(runs?.workflow_runs || []), pr: await calcPr(pulls || [], reviewsDe),
     main: { ciOk: estadoCheck('ci-ok'), testingOk: estadoCheck('testing-ok'), nombres: cr.map((c) => c.name) },
     repo: calcRepo(arbol), bugs: (bugs || []).filter((i) => !i.pull_request).length,
+    contribuyentes: (contribs || []).filter((c) => c.type !== 'Bot').map((c) => ({ login: c.login, avatar: c.avatar_url, n: c.contributions })),
   };
 }

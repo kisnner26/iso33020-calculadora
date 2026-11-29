@@ -13,15 +13,15 @@ const api = async (ruta) => {
   return r.json();
 };
 
-const [runs, pulls, checks, arbol, bugs] = await Promise.all([
+const [runs, pulls, checks, arbol, bugs, contribs] = await Promise.all([
   api('/actions/workflows/ci.yml/runs?per_page=30'), api('/pulls?state=all&per_page=50'),
-  api('/commits/main/check-runs'), api('/git/trees/main?recursive=1'), api('/issues?labels=bug&state=all&per_page=100'),
+  api('/commits/main/check-runs'), api('/git/trees/main?recursive=1'), api('/issues?labels=bug&state=all&per_page=100'), api('/contributors?per_page=50'),
 ]);
 const revisiones = async (n) => {
   const r = (await api(`/pulls/${n}/reviews?per_page=30`)) || [];
   return r.filter((x) => ['APPROVED', 'CHANGES_REQUESTED', 'COMMENTED'].includes(x.state)).length;
 };
-const datos = await armarDatos({ runs, pulls, checks, arbol, bugs }, revisiones);
+const datos = await armarDatos({ runs, pulls, checks, arbol, bugs, contribs }, revisiones);
 mkdirSync(new URL('../datos/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../datos/github.json', import.meta.url), JSON.stringify({ generado: new Date().toISOString(), fuente: `GitHub ${REPO}, datos públicos agregados`, datos }, null, 1) + '\n');
 console.log(`datos/github.json actualizado: ${datos.ci.total} runs, ${datos.pr.fusionados} PR fusionados.`);

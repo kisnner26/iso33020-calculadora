@@ -48,7 +48,7 @@ const SUGERENCIAS = [
 ];
 
 export async function montar(el) {
-  el.innerHTML = `<div class="hoja"><header class="tab-cab"><div><span class="marca-k">Opcional · tu cuenta</span><h1>Asistente</h1></div><p>Pregunta sin tener que dar contexto: usa los archivos del hilo, el estado de la calculadora y los datos en vivo. Nunca califica por sí solo.</p></header>
+  el.innerHTML = `<div class="hoja asist"><header class="tab-cab"><div><span class="marca-k">Opcional · tu cuenta</span><h1>Asistente</h1></div><p>Pregunta sin tener que dar contexto: usa los archivos del hilo, el estado de la calculadora y los datos en vivo. Nunca califica por sí solo.</p></header>
     <div class="chat"><aside class="chat-lado">
       <div class="panel-i"><h2>Conexión</h2><div class="estado-asist" id="as-estado"><i class="punto" data-e="cargando"></i><span>Buscando puente…</span></div>
         <p class="ayuda-asist" id="as-ayuda" style="margin-top:10px"></p></div>

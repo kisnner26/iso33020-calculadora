@@ -1,7 +1,8 @@
 import { store } from '../store.js';
 import { PROCESO, RESULTADOS } from '../modelo.js';
 import { resultadoSugerido } from '../evidencia.js';
-import { personas } from '../personas.js';
+import { personas, personasRapido, estadoPersonas } from '../personas.js';
+import { abrirAjustes } from '../ui/ajustes.js';
 import { toast } from '../ui/toast.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -26,8 +27,11 @@ export async function montar(el) {
     <div class="resultados" id="resultados"></div></div>`;
 
   // Autocompletado de integrantes
-  let gente = [];
-  personas().then((l) => { gente = l; });
+  let gente = personasRapido();
+  const cargar = () => personas().then((l) => { gente = l; });
+  cargar();
+  const alVivo = () => { if (!gente.length || !estadoPersonas().fuentes.length) cargar(); };
+  addEventListener('vivo', alVivo);
   for (const k of ['a', 'b']) {
     const inp = el.querySelector('#pa-' + k), lista = el.querySelector('#sug-' + k);
     let sel = 0, visibles = [];
@@ -35,9 +39,11 @@ export async function montar(el) {
       const q = norm(inp.value.trim()), otro = norm(store.get().pareja[k === 'a' ? 'b' : 'a'] || '');
       visibles = gente.filter((p) => norm(p.nombre) !== otro && (!q || norm(p.nombre).includes(q))).slice(0, 30);
       sel = Math.min(sel, Math.max(0, visibles.length - 1));
-      lista.innerHTML = visibles.length
+      const sinCu = !estadoPersonas().fuentes.includes('ClickUp');
+      lista.innerHTML = (visibles.length
         ? `<div class="cab">${gente.length} personas del proyecto</div>` + visibles.map((p, i) => `<button type="button" role="option" data-i="${i}" class="${i === sel ? 'sel' : ''}">${p.avatar ? `<img src="${esc(p.avatar)}&s=48" alt="">` : `<span class="av">${esc(p.nombre.slice(0, 2).toUpperCase())}</span>`}<span>${esc(p.nombre)}</span><small>${esc(p.origen)}${p.extra ? ' · ' + esc(p.extra) : ''}</small></button>`).join('')
-        : `<div class="cab">${gente.length ? 'Sin coincidencias; puedes escribir el nombre' : 'Cargando personas o sin datos; escribe el nombre'}</div>`;
+        : `<div class="cab">${gente.length ? 'Sin coincidencias; puedes escribir el nombre' : 'Cargando personas… puedes escribir el nombre'}</div>`)
+        + (sinCu ? '<button type="button" class="conectar-cu" data-conectar>Conectar ClickUp para ver a todo el equipo</button>' : '');
       lista.hidden = false; inp.setAttribute('aria-expanded', 'true');
     };
     const cerrar = () => { lista.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
@@ -51,7 +57,7 @@ export async function montar(el) {
       else if (ev.key === 'Enter' && !lista.hidden && visibles[sel]) { ev.preventDefault(); elegir(visibles[sel]); }
       else if (ev.key === 'Escape') cerrar();
     });
-    lista.addEventListener('pointerdown', (ev) => { const b = ev.target.closest('[data-i]'); if (b) { ev.preventDefault(); elegir(visibles[+b.dataset.i]); } });
+    lista.addEventListener('pointerdown', (ev) => { if (ev.target.closest('[data-conectar]')) { ev.preventDefault(); cerrar(); abrirAjustes(); return; } const b = ev.target.closest('[data-i]'); if (b) { ev.preventDefault(); elegir(visibles[+b.dataset.i]); } });
     inp.addEventListener('blur', () => setTimeout(cerrar, 120));
   }
   el.querySelector('#pa-fecha').addEventListener('input', (ev) => store.mutar((s) => { s.fecha = ev.target.value; }, { historia: false }));
@@ -72,5 +78,5 @@ export async function montar(el) {
   pintar();
   const baja = store.suscribir(pintar);
   addEventListener('vivo', pintar);
-  return () => { baja(); removeEventListener('vivo', pintar); };
+  return () => { baja(); removeEventListener('vivo', pintar); removeEventListener('vivo', alVivo); };
 }

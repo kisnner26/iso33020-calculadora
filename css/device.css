@@ -2,7 +2,7 @@
 .calc-layout { display: grid; grid-template-columns: minmax(440px, clamp(440px, 36vw, 640px)) 1fr; gap: 22px; padding: 22px 26px 24px; height: 100%; min-height: 0; }
 .presentacion .calc-layout { grid-template-columns: minmax(560px, 52vw) 1fr; }
 .chasis {
-  background: linear-gradient(180deg, #f6f5f1, var(--chasis)); border-radius: 26px; padding: 18px 18px 20px; min-height: 0;
+  background: linear-gradient(180deg, var(--papel-top), var(--chasis)); border-radius: 26px; padding: 18px 18px 20px; min-height: 0;
   display: flex; flex-direction: column; gap: 14px; color: #232427;
   box-shadow: var(--sombra-chasis); animation: entra-vista .4s cubic-bezier(.2,.8,.2,1) both;
 }
@@ -10,7 +10,7 @@
 
 lcd-pantalla { display: block; position: relative; }
 .lcd-marco {
-  position: relative; background: linear-gradient(160deg, #e7ecde, var(--lcd-fondo) 55%, #d4dbca); border-radius: 12px;
+  position: relative; background: linear-gradient(160deg, var(--lcd-claro), var(--lcd-fondo) 55%, var(--lcd-oscuro)); border-radius: 12px;
   height: clamp(230px, 31vh, 340px); padding: 10px 14px 8px; color: var(--lcd-tinta); overflow: hidden;
   box-shadow: inset 0 3px 8px rgba(30,40,20,.35), inset 0 0 0 2px #1c1d20, 0 0 0 5px #232427, 0 1px 0 6px rgba(255,255,255,.7);
 }
@@ -91,7 +91,7 @@ teclado-iso { display: flex; flex-direction: column; gap: 10px; flex: 1; min-hei
 .titulo-iso span::after { content: ''; display: block; border-top: 0; }
 
 /* Panel derecho: otro chasis, con tarjetas hundidas */
-.contexto { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 24px; border-radius: 26px; background: linear-gradient(180deg, #f6f5f1, var(--chasis)); box-shadow: var(--sombra-chasis); color: var(--tinta); animation: entra-vista .4s .08s cubic-bezier(.2,.8,.2,1) both; }
+.contexto { min-width: 0; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 24px; border-radius: 26px; background: linear-gradient(180deg, var(--papel-top), var(--chasis)); box-shadow: var(--sombra-chasis); color: var(--tinta); animation: entra-vista .4s .08s cubic-bezier(.2,.8,.2,1) both; }
 .contexto { --texto: var(--tinta); --texto-2: var(--tinta-2); --linea: rgba(0,0,0,.13); --ventana: #fff; --ventana-2: var(--papel-2); }
 .ctx-cab { display: flex; align-items: center; gap: 14px; border-bottom: 2px solid var(--tinta); padding-bottom: 12px; }
 .ctx-cab .pa { font-family: var(--fuente-mono); font-size: 13px; font-weight: 700; color: #fff; background: var(--tecla-oscura); padding: 6px 10px; border-radius: 8px; border-bottom: 3px solid #000; white-space: nowrap; }
@@ -132,3 +132,17 @@ teclado-iso { display: flex; flex-direction: column; gap: 10px; flex: 1; min-hei
 .ia-mini .btn { width: 100%; }
 .ia-mini .ia-res { background: var(--lcd-fondo); color: var(--lcd-tinta); font-family: var(--fuente-mono); font-size: 12px; line-height: 1.55; padding: 12px 14px; border-radius: 10px; box-shadow: inset 0 2px 6px rgba(30,40,20,.28); }
 .ia-mini .accion { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+
+/* Cálculo animado */
+.lcd-calc { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0 2px; }
+.calc-cinta { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 13px; border-bottom: 1.5px solid rgba(37,48,122,.3); overflow: hidden; direction: rtl; text-align: left; }
+.calc-cinta .sig { font-weight: 700; opacity: .7; direction: ltr; flex: none; } .calc-cinta .cinta-txt { direction: ltr; white-space: nowrap; margin-left: auto; letter-spacing: .08em; animation: cinta .18s ease-out; }
+@keyframes cinta { from { transform: translateX(10px); opacity: .3; } to { transform: none; opacity: 1; } }
+.calc-suma { display: flex; align-items: center; justify-content: center; gap: 22px; flex: 1; } .calc-suma .siete { animation: pulso-d .15s ease-out; }
+@keyframes pulso-d { from { transform: scale(1.06); filter: brightness(1.3); } to { transform: none; } }
+.calc-act { min-width: 110px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; } .calc-act b { font-size: 22px; letter-spacing: 0; background: var(--lcd-tinta); color: var(--lcd-fondo); border-radius: 5px; padding: 0 9px; }
+lcd-pantalla.calculando .lcd-marco { animation: calc-glow .5s ease-in-out infinite alternate; }
+@keyframes calc-glow { to { box-shadow: inset 0 3px 8px rgba(30,40,20,.35), inset 0 0 0 2px #1c1d20, 0 0 0 5px #232427, 0 0 22px rgba(240,163,58,.55), 0 1px 0 6px rgba(255,255,255,.7); } }
+lcd-pantalla.calculando .ind.on:first-child { animation: parpadeo .3s steps(2) infinite; }
+.seg9.hecho { animation: encender-s .25s ease-out; } @keyframes encender-s { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+.seg9.sel { box-shadow: 0 0 0 1.5px var(--lcd-tinta); }

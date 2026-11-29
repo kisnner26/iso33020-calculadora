@@ -9,6 +9,7 @@ import { iniciarVivo, hace } from './ui/vivo.js';
 import { abrirAjustes } from './ui/ajustes.js';
 import { abrirPaleta } from './ui/paleta.js';
 import { asistente, recogerToken } from './puente.js';
+import { aplicarApariencia, leerApariencia, guardarApariencia } from './apariencia.js';
 
 export const vistas = [
   { id: 'proceso', nombre: 'Proceso', icono: 'proceso', modulo: './vistas/proceso.js' },
@@ -29,8 +30,8 @@ const dockGuardado = (() => { try { return JSON.parse(localStorage.getItem('iso3
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function ir(id) { location.hash = '#/' + id; }
 
-export function aplicarTema(t) { document.documentElement.dataset.tema = t; localStorage.setItem('iso33020:tema', t); }
-export function alternarTema() { aplicarTema(document.documentElement.dataset.tema === 'papel' ? 'grafito' : 'papel'); }
+export function aplicarTema() { aplicarApariencia(); }
+export function alternarTema() { const a = leerApariencia(); a.fondo = a.fondo === 'papel' ? 'grafito' : 'papel'; guardarApariencia(a); aplicarApariencia(a); }
 
 const raiz = () => document.getElementById('ventana');
 function guardarDock() { localStorage.setItem('iso33020:dock', JSON.stringify({ pos: raiz().dataset.dock, oculto: raiz().dataset.oculto === 'true' })); }
@@ -60,7 +61,7 @@ function construir() {
         </div>
         <div class="dock-grupo herr">
           ${herr('btn-paleta', 'paleta', 'Paleta de comandos (⌘K)', 6)}
-          ${herr('btn-max', 'pantalla', 'Pantalla completa', 8)}${herr('btn-tema', 'tema', 'Cambiar fondo', 9)}${herr('btn-ajustes', 'ajustes', 'Ajustes', 10)}
+          ${herr('btn-max', 'pantalla', 'Pantalla completa', 8)}${herr('btn-tema', 'tema', 'Cambiar entre fondo oscuro y claro', 9)}${herr('btn-ajustes', 'ajustes', 'Ajustes', 10)}
         </div>
       </div>
       <div class="pestana" role="group" aria-label="Barra de navegación">
@@ -151,8 +152,7 @@ export const fuentesVivas = [
 ];
 
 recogerToken();
-const tema = localStorage.getItem('iso33020:tema');
-aplicarTema(tema === 'papel' ? 'papel' : 'grafito');
+aplicarApariencia();
 construir(); pintarMenuPos();
 iniciarTooltips(); atajosGlobales();
 pintarEstado(); store.suscribir(pintarEstado);

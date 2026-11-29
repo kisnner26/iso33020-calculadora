@@ -82,14 +82,23 @@ export class LcdPantalla extends HTMLElement {
     await new Promise((r) => setTimeout(r, 260));
     this.sombra = null; this.render();
   }
-  /** Cálculo: los dígitos ruedan 600 ms y el nivel aterriza. */
+  /** Cálculo estilo calculadora: se van sumando los 9 atributos (N=0, P=1, L=2, F=3), la cinta muestra la operación y al final cae el nivel. */
   async calcular(nivel, subio) {
     this.modo = 0; this.classList.add('calculando');
-    const fin = Date.now() + 600;
-    while (Date.now() < fin) { this.sombra = String(Math.floor(Math.random() * 10)); this.render(); await new Promise((r) => setTimeout(r, 60)); }
-    this.sombra = null; this.classList.remove('calculando'); this.render();
+    const PTS = { N: 0, P: 1, L: 2, F: 3 }, ratings = this.d.ratings || {};
+    const reducido = document.documentElement.dataset.anim === 'ninguna' || matchMedia('(prefers-reduced-motion: reduce)').matches, paso = reducido ? 0 : 150;
+    const hechos = []; let suma = 0;
+    for (const a of ATRIBUTOS) {
+      const l = ratings[a.id] || null, v = PTS[l] ?? 0; suma += v; hechos.push({ id: a.id, l, v });
+      this.anim = { hechos: [...hechos], suma, id: a.id, l, v, igual: false }; this.render();
+      this.dispatchEvent(new CustomEvent('tic', { detail: { v } }));
+      if (paso) await new Promise((r) => setTimeout(r, paso));
+    }
+    this.anim = { hechos, suma, id: null, igual: true }; this.render();
+    if (paso) await new Promise((r) => setTimeout(r, 420));
+    this.anim = null; this.classList.remove('calculando'); this.render();
     const dig = this.querySelector('.nivel-num');
-    dig?.animate?.([{ transform: 'translateY(-14px)' }, { transform: 'translateY(4px)' }, { transform: 'translateY(0)' }], { duration: 420, easing: 'ease-out' });
+    dig?.animate?.([{ transform: 'translateY(-16px) scale(.9)', opacity: .2 }, { transform: 'translateY(5px)', opacity: 1 }, { transform: 'translateY(0)' }], { duration: 460, easing: 'cubic-bezier(.2,.9,.3,1.3)' });
     if (subio) { this.classList.add('barrido'); setTimeout(() => this.classList.remove('barrido'), 900); }
     this.anunciar(`Nivel ${nivel}: ${NIVELES[nivel].nombre}`);
   }
@@ -104,7 +113,12 @@ export class LcdPantalla extends HTMLElement {
     const { ratings = {}, nivel = 0, seleccion } = this.d;
     const modo = MODOS[this.modo];
     let centro = '';
-    if (this._err) {
+    if (this.anim) {
+      const an = this.anim, cinta = an.hechos.map((h) => h.v).join(' + ');
+      centro = `<div class="lcd-calc"><div class="calc-cinta mono" aria-hidden="true"><span class="sig">Σ</span><span class="cinta-txt">${cinta}${an.igual ? ' =' : ' +'}</span></div>
+        <div class="calc-suma"><span>${sieteSegmentos(String(an.suma).padStart(2, ' '), { alto: 90, ancho: 50 })}</span><div class="calc-act mono">${an.igual ? 'RESULTADO' : `PA ${an.id}<b data-l="${an.l || ''}">${an.l || '·'}</b>`}</div></div>
+        <div class="barra9">${ATRIBUTOS.map((a, i) => { const h = an.hechos[i]; return `<span class="seg9 ${h ? 'hecho' : ''} ${an.id === a.id ? 'sel' : ''}" data-l="${h?.l || ''}"><i>${h ? (h.l || '·') : ''}</i><small>${a.id}</small></span>`; }).join('')}</div></div>`;
+    } else if (this._err) {
       centro = `<div class="lcd-centro">${sieteSegmentos('Err J', { alto: 70, ancho: 38 })}<p class="lcd-nota">falta justificación en PA ${this.errId || seleccion}</p></div>`;
     } else if (modo === 'NIVEL') {
       const dig = this.sombra ?? String(nivel);
@@ -124,7 +138,7 @@ export class LcdPantalla extends HTMLElement {
       centro = `<div class="lcd-ci"><div class="ci-num">${sieteSegmentos(val.replace('/', '-').padStart(2, ' '), { alto: 56, ancho: 30, sep: 8 })}</div>
         <div class="ci-graf">${burnup(s)}<small>burnup de Sprint 03 · tareas cerradas</small></div></div>`;
     }
-    const ind = MODOS.map((m) => `<span class="ind ${m === modo ? 'on' : ''}">${m}</span>`).join('');
+    const ind = (this.anim ? ['CALC'] : MODOS).map((m) => `<span class="ind ${m === modo || this.anim ? 'on' : ''}">${m}</span>`).join('');
     if (!this.zona) return;
     this.zona.innerHTML = `<div class="lcd-cabecera"><span class="ind on">PA ${seleccion || ''}</span>${this.mods ? `<span class="ind on">${this.mods}</span>` : ''}<span class="lcd-sep"></span>${ind}</div>
       ${centro}

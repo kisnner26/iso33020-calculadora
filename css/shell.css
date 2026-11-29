@@ -195,3 +195,18 @@ dialog.tuto-d { width: min(880px, 94vw); padding: 0; overflow: hidden; }
 .tuto-cuerpo .acciones { justify-content: flex-end; margin-top: auto; }
 .tuto-cuerpo .btn:disabled { opacity: .4; cursor: default; }
 @media (max-width: 760px) { .tuto { grid-template-columns: 1fr; } .tuto-rail { grid-template-columns: repeat(3, 1fr); } .tuto-rail span { display: none; } }
+
+html[data-anim='reducida'] *, html[data-anim='reducida'] *::before, html[data-anim='reducida'] *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
+html[data-anim='ninguna'] *, html[data-anim='ninguna'] *::before, html[data-anim='ninguna'] *::after { animation: none !important; transition: none !important; }
+.aj-tabs { display: flex; gap: 6px; margin: 0 0 14px; }
+.aj-tabs button { flex: 1; border: 1px solid var(--papel-borde); border-bottom-width: 3px; background: var(--papel-2); color: var(--tinta-2); border-radius: 10px; padding: 7px 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.aj-tabs button[aria-selected='true'] { background: var(--tecla-oscura); color: #fff; border-color: #000; transform: translateY(2px); border-bottom-width: 1px; }
+dialog.ajustes .aj-sec { border-top: 0; padding-top: 4px; min-height: 280px; }
+.ap-grupo { margin-bottom: 16px; } .ap-grupo h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--tinta-2); }
+.swatches { display: flex; flex-wrap: wrap; gap: 8px; }
+.swatch { position: relative; display: grid; gap: 5px; justify-items: center; width: 68px; padding: 8px 4px 6px; border: 1px solid var(--papel-borde); border-bottom-width: 3px; border-radius: 12px; background: var(--papel-2); color: var(--tinta); font: inherit; font-size: 11px; cursor: pointer; transition: transform 90ms; }
+.swatch i { width: 30px; height: 30px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(0,0,0,.15); display: grid; place-items: center; font-style: normal; } .swatch i.lcd-mini { border-radius: 8px; font-family: var(--fuente-mono); font-weight: 700; font-size: 16px; }
+.swatch.sel { border-color: var(--shift); box-shadow: 0 0 0 2px var(--shift); transform: translateY(1px); } .swatch:hover { background: #fff; }
+.swatch.custom input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.ap-fila { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: end; } .ap-fila .grupo { display: flex; gap: 4px; } .ap-fila .op { flex: 1; padding: 6px 0; font-size: 12px; }
+.ap-puntos { margin-bottom: 16px; }

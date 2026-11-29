@@ -70,12 +70,12 @@ async function ciclo() {
   if (Date.now() < estado.pausaHasta) { if (!datos) await cargarSnapshot(); estado.estado = datos ? 'cache' : 'pausa'; avisar(); return; }
   estado.estado = datos ? estado.estado : 'cargando';
   try {
-    const [runs, pulls, checks, arbol, bugs] = await Promise.all([
+    const [runs, pulls, checks, arbol, bugs, contribs] = await Promise.all([
       get('/actions/workflows/ci.yml/runs?per_page=30'), get('/pulls?state=all&per_page=50'),
-      get('/commits/main/check-runs'), get('/git/trees/main?recursive=1'), get('/issues?labels=bug&state=all&per_page=100'),
+      get('/commits/main/check-runs'), get('/git/trees/main?recursive=1'), get('/issues?labels=bug&state=all&per_page=100'), get('/contributors?per_page=50'),
     ]);
-    datos = await armarDatos({ runs: runs.cuerpo, pulls: pulls.cuerpo, checks: checks.cuerpo, arbol: arbol.cuerpo, bugs: bugs.cuerpo }, (n) => reviewsDe(n).catch((e) => { if (e.limite) throw e; return null; }));
-    const todoCache = [runs, pulls, checks, arbol, bugs].every((x) => x.desdeCache);
+    datos = await armarDatos({ runs: runs.cuerpo, pulls: pulls.cuerpo, checks: checks.cuerpo, arbol: arbol.cuerpo, bugs: bugs.cuerpo, contribs: contribs.cuerpo }, (n) => reviewsDe(n).catch((e) => { if (e.limite) throw e; return null; }));
+    const todoCache = [runs, pulls, checks, arbol, bugs, contribs].every((x) => x.desdeCache);
     estado.estado = 'vivo'; estado.error = null; estado.ultima = Date.now(); estado.cacheado = todoCache; estado.origen = 'api';
   } catch (e) {
     if (e.name === 'AbortError') return;
