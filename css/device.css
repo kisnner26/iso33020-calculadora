@@ -14,7 +14,7 @@ lcd-pantalla { display: block; position: relative; }
   height: 268px; padding: 10px 14px 8px; color: var(--lcd-tinta); overflow: hidden;
   box-shadow: inset 0 3px 8px rgba(30,40,20,.35), inset 0 0 0 2px #1c1d20, 0 0 0 5px #232427, 0 1px 0 6px rgba(255,255,255,.7);
 }
-.presentacion .lcd-marco { height: 340px; }
+.presentacion .lcd-marco { height: clamp(220px, 36vh, 340px); }
 .lcd-rejilla { position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(rgba(37,48,122,.13) 1px, transparent 1.2px); background-size: 6px 6px; }
 .lcd-zona { position: relative; height: 100%; display: flex; flex-direction: column; }
 .lcd-brillo { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, rgba(255,255,255,.28) 0, rgba(255,255,255,0) 38%); }
@@ -136,3 +136,5 @@ dialog.ayuda dd { margin: 0; color: var(--texto-2); }
 .vacio-txt { margin: 0; font-size: 12.5px; color: var(--texto-2); }
 .evid-lista > div { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; border-bottom: 1px solid var(--linea); padding: 4px 0; }
 .sugerida .btn { margin-left: auto; }
+
+@media (max-height: 820px) { .tecla.attr { padding-top: 9px; font-size: 14px; } .mini { top: 2px; font-size: 9px; padding: 1px 3px; } .presentacion .lcd-marco { height: 230px; } }

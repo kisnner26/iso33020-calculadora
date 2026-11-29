@@ -6,6 +6,7 @@ import { github } from './github.js';
 import { clickup } from './clickup.js';
 import { iniciarVivo, hace } from './ui/vivo.js';
 import { abrirAjustes } from './ui/ajustes.js';
+import { abrirPaleta } from './ui/paleta.js';
 import { nivelAlcanzado, contarCalificados } from './calculo.js';
 
 export const vistas = [
@@ -61,14 +62,23 @@ function construir() {
       <span class="aviso">${AVISO}</span>
       <span class="vivos" id="est-vivos"></span>
     </footer>
+    <button type="button" class="btn salir-pres" id="btn-salir-pres">Salir de presentación</button>
     <div class="toast-zona"></div>
   </div>`;
   document.getElementById('btn-tema').onclick = alternarTema;
   document.getElementById('btn-ajustes').onclick = abrirAjustes;
+  document.getElementById('btn-paleta').onclick = paleta;
+  document.getElementById('btn-salir-pres').onclick = presentacion;
   document.getElementById('btn-lateral').onclick = alternarLateral;
   document.getElementById('btn-max').onclick = pantallaCompleta;
   if (primeraVez) sessionStorage.setItem('iso33020:arranque', '1');
 }
+
+export function presentacion() {
+  const on = document.getElementById('ventana').classList.toggle('presentacion');
+  toast(on ? 'Modo presentación activado' : 'Modo presentación desactivado');
+}
+export function paleta() { abrirPaleta({ vistas, ir, tema: alternarTema, presentacion, pantallaCompleta, lateral: alternarLateral, ajustes: abrirAjustes }); }
 
 export function alternarLateral() { document.getElementById('ventana').classList.toggle('lateral-min'); }
 export function pantallaCompleta() {
@@ -99,6 +109,8 @@ function atajosGlobales() {
   addEventListener('keydown', (e) => {
     const meta = e.metaKey || e.ctrlKey;
     if (!meta) return;
+    if (e.key.toLowerCase() === 'k') { e.preventDefault(); paleta(); return; }
+    if (e.shiftKey && e.key.toLowerCase() === 'p') { e.preventDefault(); presentacion(); return; }
     if (/^[1-5]$/.test(e.key)) { e.preventDefault(); ir(vistas[+e.key - 1].id); }
     else if (e.key === '\\') { e.preventDefault(); alternarLateral(); }
     else if (e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); if (e.shiftKey ? store.rehacer() : store.deshacer()) toast(e.shiftKey ? 'Rehecho' : 'Deshecho'); }

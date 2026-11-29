@@ -5,15 +5,10 @@ import { accionDe } from '../acciones.js';
 import { construirMarkdown, AVISO } from '../exportar.js';
 import { radarSVG } from '../ui/radar.js';
 import { toast } from '../ui/toast.js';
+import { descargar } from '../ui/descarga.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ESTADO_RES = { cumplido: 'Cumplido', parcial: 'Parcial', no: 'No cumplido' };
-
-function descargar(nombre, texto, tipo) {
-  const url = URL.createObjectURL(new Blob([texto], { type: tipo }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: nombre });
-  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function documento(e) {
   const { nivel, razon } = nivelAlcanzado(e.ratings);
