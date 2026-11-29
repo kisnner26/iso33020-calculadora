@@ -68,3 +68,13 @@ test('cmmi: nivel declarado y justificación mínima', () => {
   assert.equal(nivelDeclarado({ 2: { est: 'alcanzado' }, 3: { est: 'parcial' }, 4: { est: 'alcanzado' } }), 2);
   assert.deepEqual(juiciosSinTexto({ 2: { est: 'alcanzado', just: 'corta' } }), [2]);
 });
+
+import { construirMarkdownCmmi } from '../js/exportar.js';
+test('el informe cmmi tiene su propio contenido', () => {
+  const e = inicial(); e.cmmi = { manual: {}, juicios: { 2: { est: 'alcanzado', just: 'x'.repeat(45) } }, alcance: {} };
+  const md = construirMarkdownCmmi(e, analizar({ 'ci.tasa': 80 }, {}), { 'ci.tasa': 'CI: 8/10' });
+  assert.match(md, /# Autoevaluación CMMI/);
+  assert.match(md, /Nivel declarado: \*\*2\*\*/);
+  assert.match(md, /CI verde por cambio/);
+  assert.doesNotMatch(md, /Autoevaluación ISO\/IEC 33020/);
+});

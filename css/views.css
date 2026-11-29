@@ -305,3 +305,10 @@ i[data-t='S'], i[data-t='alto'] { background: #cdeadf; } i[data-t='L'], i[data-t
 .cm-i { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; } .cm-i b { font-size: 32px; color: var(--lcd-tinta); } .cm-i span { font-weight: 600; }
 .cm-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .cm-bar i { height: 26px; border-radius: 7px; background: #e2e0d8; display: grid; place-items: center; font-style: normal; } .cm-bar em { font-style: normal; font-family: var(--fuente-mono); font-size: 11px; font-weight: 700; }
 .cm-bar i[data-e='alcanzado'] { background: var(--f); color: #fff; } .cm-bar i[data-e='parcial'] { background: var(--p); color: #3a2605; } .cm-bar i[data-e='no'] { background: var(--n); color: #fff; }
+.cmmi-v .solo-informe { display: none; } .cmmi-v[data-modo='informe'] .solo-informe { display: inline-flex; gap: 8px; }
+.cmmi-v[data-modo='informe'] .cmmi-analisis { display: none; } .cmmi-v[data-modo='informe'] .cmmi-doc { display: grid; }
+.graf-doc { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: center; margin: 10px 0 6px; } .leyenda-doc { font-size: 11px; color: #555; margin: 4px 0 0; }
+.ia-c { margin-bottom: 24px; } .ia-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.ia-res { margin-top: 16px; background: var(--lcd-fondo); color: var(--lcd-tinta); font-family: var(--fuente-mono); font-size: 12.5px; line-height: 1.55; padding: 14px 16px; border-radius: 12px; box-shadow: inset 0 2px 6px rgba(30,40,20,.28); }
+.ia-prop { display: grid; gap: 8px; margin-top: 12px; } .ia-prop div { display: grid; grid-template-columns: 34px 1fr; gap: 10px; } .ia-prop b { background: var(--lcd-tinta); color: var(--lcd-fondo); border-radius: 5px; text-align: center; padding: 1px 0; height: fit-content; } .ia-prop .btn { justify-self: start; margin-top: 4px; }
+.cmmi-v[data-modo='informe'] .cmmi-doc { justify-content: center; gap: 18px; }

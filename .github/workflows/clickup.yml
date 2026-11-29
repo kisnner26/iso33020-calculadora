@@ -20,9 +20,13 @@ jobs:
         env:
           CLICKUP_TOKEN: ${{ secrets.CLICKUP_TOKEN }}
         run: node scripts/clickup-snapshot.mjs
+      - name: Generar copia de respaldo de GitHub
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/github-snapshot.mjs
       - name: Publicar si cambió
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add datos/clickup.json
-          git diff --cached --quiet || (git commit -m "datos: instantánea de clickup" && git push)
+          git add datos/clickup.json datos/github.json
+          git diff --cached --quiet || (git commit -m "datos: instantáneas de clickup y github" && git push)

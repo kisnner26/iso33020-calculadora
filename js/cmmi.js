@@ -3,7 +3,7 @@
 import { ratingDePorcentaje } from './calculo.js';
 
 export const AREAS = [
-  { id: 'req', nombre: 'Requisitos' }, { id: 'dis', nombre: 'Diseño y UML' },
+  { id: 'req', nombre: 'Requisitos' }, { id: 'dis', nombre: 'Diseño' },
   { id: 'pru', nombre: 'Pruebas' }, { id: 'ges', nombre: 'Gestión' },
 ];
 export const NIVELES_CMMI = [

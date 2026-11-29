@@ -8,6 +8,9 @@ import { toast } from '../ui/toast.js';
 import { clic } from '../ui/sonido.js';
 import { ir } from '../main.js';
 import { datosLcd, evidenciaDe, sugerencia } from '../evidencia.js';
+import { abrirAutocompletar } from '../ui/auto.js';
+import { estadoPuente, preguntar } from '../puente.js';
+import { abrirAjustes } from '../ui/ajustes.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -48,6 +51,7 @@ export async function montar(el) {
     ctx.innerHTML = `
       <div class="ctx-cab"><span class="pa">PA ${a.id}</span><h2>${esc(a.nombre)}</h2>
         <span class="nv">nivel ${a.nivel} · ${NIVELES[a.nivel].nombre}</span>
+        <button type="button" class="btn" id="btn-auto" data-tip="Propone letras, justificaciones y evidencias con los datos en vivo">Autocompletar</button>
         <span class="letra-actual" data-l="${l}" aria-label="${info ? info.nombre : 'Sin calificar'}">${l || '·'}</span></div>
       <section aria-labelledby="h-preg"><h3 id="h-preg" class="sr">Preguntas guía</h3><div class="preguntas" id="preguntas" tabindex="-1">
         ${a.preguntas.map((p, i) => `<article class="pregunta" data-i="${i}"><h3>${esc(p.texto)}</h3>
@@ -55,16 +59,18 @@ export async function montar(el) {
           <span class="fuente">${esc(p.fuente)}</span><div class="evid-slot" data-metrica="${p.metrica || ''}"></div></article>`).join('')}
       </div></section>
       <div class="sugerida-slot"></div>
+      <div class="ia-mini" id="ia-mini"></div>
       <section class="just"><label for="just"><span>Justificación (obligatoria, mínimo ${MIN_JUSTIFICACION} caracteres)</span><span class="contador" id="contador"></span></label>
         <textarea id="just" placeholder="Qué evidencia observable respalda esta letra.">${esc(j)}</textarea></section>
       <section id="evid-adjuntas" tabindex="-1"></section>`;
+    ctx.querySelector('#btn-auto').onclick = abrirAutocompletar;
     const ta = ctx.querySelector('#just');
     const cont = ctx.querySelector('#contador');
     const cuenta = () => { const n = ta.value.trim().length; cont.textContent = `${n}/${MIN_JUSTIFICACION}`; cont.classList.toggle('falta', n < MIN_JUSTIFICACION); };
     cuenta();
     ta.addEventListener('input', () => { cuenta(); ta.classList.remove('invalida'); store.mutar((s) => { s.justificaciones[a.id] = ta.value; }, { historia: false }); });
     ta.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') ta.blur(); });
-    pintarVivo();
+    pintarVivo(); pintarIaMini();
   }
 
   function pintarVivo() {
@@ -98,6 +104,37 @@ export async function montar(el) {
     if (!idsAtributos.includes(id)) return;
     store.mutar((s) => { s.seleccion = id; }, { historia: false });
   }
+  let iaMini = null; // respuesta del asistente para un atributo { id, cargando, texto, letra, just }
+  function pintarIaMini() {
+    const z = ctx.querySelector('#ia-mini'); if (!z) return;
+    const id = store.get().seleccion, r = iaMini && iaMini.id === id ? iaMini : null;
+    z.innerHTML = !r ? '<button type="button" class="btn" id="btn-ia">Pedir al asistente letra y justificación</button>'
+      : r.cargando ? '<div class="ia-res pensando"><span class="pensa"><i></i><i></i><i></i></span> Consultando…</div>'
+      : `<div class="ia-res">${esc(r.texto).replace(/\n/g, '<br>')}<div class="accion">${r.just ? '<button type="button" class="btn" id="ia-just">Usar como justificación</button>' : ''}${r.letra ? `<button type="button" class="btn oscuro" id="ia-letra">Aplicar letra ${r.letra}</button>` : ''}<button type="button" class="btn" id="ia-cerrar">Descartar</button></div></div>`;
+    z.querySelector('#btn-ia')?.addEventListener('click', pedirIa);
+    z.querySelector('#ia-cerrar')?.addEventListener('click', () => { iaMini = null; pintarIaMini(); });
+    z.querySelector('#ia-just')?.addEventListener('click', () => { store.mutar((s) => { s.justificaciones[id] = r.just.slice(0, 600); }); toast('Justificación copiada; revísala'); });
+    z.querySelector('#ia-letra')?.addEventListener('click', () => { store.mutar((s) => { s.ratings[id] = r.letra; }); toast(`PA ${id} calificado ${r.letra}`); });
+  }
+  async function pedirIa() {
+    const st = await estadoPuente();
+    if (!st?.emparejado) { toast('Conecta el asistente en Ajustes'); abrirAjustes(); return; }
+    const e = store.get(), id = e.seleccion, a = atributo(id);
+    iaMini = { id, cargando: true }; pintarIaMini();
+    const estado = { atributo: { id, nombre: a.nombre, preguntas: a.preguntas.map((p) => ({ pregunta: p.texto, evidenciaVivo: evidenciaDe(p.metrica)?.texto ?? null })), sugerenciaApp: sugerencia(id) }, calificaciones: e.ratings, nivel: nivelAlcanzado(e.ratings).nivel };
+    try {
+      const t = (await preguntar({ pregunta: `Con la evidencia disponible, redacta la justificación (60 a 300 caracteres, primera persona del plural, solo evidencia real) para PA ${id} ${a.nombre} y termina con una línea exacta "LETRA: X" (N, P, L o F).`, estado })).respuesta;
+      const letra = (t.match(/LETRA:\s*([NPLF])\b/) || [])[1] || null, just = t.replace(/\n?LETRA:\s*[NPLF]\b.*$/s, '').trim();
+      iaMini = { id, texto: just || t, letra, just: just.length >= 40 ? just : null };
+    } catch (err) { iaMini = { id, texto: 'No se pudo responder: ' + err.message }; }
+    pintarIaMini();
+  }
+
+  /** Tras calificar, salta al siguiente atributo sin calificar (si lo hay). */
+  function avanzar(desde) {
+    const e = store.get(), i = idsAtributos.indexOf(desde);
+    for (let k = 1; k < idsAtributos.length; k++) { const id = idsAtributos[(i + k) % idsAtributos.length]; if (!e.ratings[id]) { setTimeout(() => seleccionar(id), 140); return; } }
+  }
   function mover(d) {
     const i = idsAtributos.indexOf(store.get().seleccion);
     seleccionar(idsAtributos[(i + d + idsAtributos.length) % idsAtributos.length]);
@@ -126,7 +163,7 @@ export async function montar(el) {
     } else if (accion.startsWith('letra:')) {
       const l = accion.slice(6);
       if (mods.alpha) { const i = letraInfo(l); lcd.mensaje(`${l} ${i.nombre} · ${i.rango}`, 4000); }
-      else store.mutar((s) => { s.ratings[sel] = l; });
+      else { store.mutar((s) => { s.ratings[sel] = l; }); if (store.get().ajustes.autoAvance !== false) avanzar(sel); }
     } else switch (accion) {
       case 'del': store.mutar((s) => { delete s.ratings[sel]; }); break;
       case 'ac': store.mutar((s) => { delete s.ratings[sel]; delete s.justificaciones[sel]; delete s.evidencias[sel]; }); break;

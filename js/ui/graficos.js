@@ -49,12 +49,12 @@ export function burnupSVG(serie, total) {
 
 /** Radar genérico. items: [{ etq, v }] con v de 0 a 100 o null. */
 export function radarGenerico(items, { tam = 240, tinta = '#25307a' } = {}) {
-  const c = tam / 2, r = tam / 2 - 62, n = items.length;
+  const c = tam / 2, r = tam / 2 - 58, n = items.length;
   const pt = (i, k) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [c + Math.cos(a) * r * k, c + Math.sin(a) * r * k]; };
   const poli = (k) => items.map((_, i) => pt(i, k).join(',')).join(' ');
   const datos = items.map((it, i) => pt(i, Math.max(0.04, (it.v ?? 0) / 100)).join(',')).join(' ');
   const puntos = items.map((it, i) => { const [x, y] = pt(i, Math.max(0.04, (it.v ?? 0) / 100)); return `<circle cx="${x}" cy="${y}" r="3.5" fill="${tinta}"/>`; }).join('');
-  const etq = items.map((it, i) => { const [x, y] = pt(i, 1.2); return `<text x="${x}" y="${y - 6}" text-anchor="middle" style="font:600 11px var(--fuente-ui);fill:#232427">${it.etq}</text><text x="${x}" y="${y + 9}" text-anchor="middle" style="font:700 12px var(--fuente-mono);fill:currentColor">${it.v === null ? '–' : Math.round(it.v)}</text>`; }).join('');
+  const etq = items.map((it, i) => { const [x, y] = pt(i, 1.17); return `<text x="${x}" y="${y - 6}" text-anchor="middle" style="font:600 11px var(--fuente-ui);fill:#232427">${it.etq}</text><text x="${x}" y="${y + 9}" text-anchor="middle" style="font:700 12px var(--fuente-mono);fill:currentColor">${it.v === null ? '–' : Math.round(it.v)}</text>`; }).join('');
   const ejes = items.map((_, i) => { const [x, y] = pt(i, 1); return `<line x1="${c}" y1="${c}" x2="${x}" y2="${y}"/>`; }).join('');
   return `<svg viewBox="0 0 ${tam} ${tam}" width="100%" role="img" aria-label="Cobertura por área" style="color:${tinta};max-height:${tam + 20}px"><g fill="none" stroke="rgba(37,48,122,.22)">${[.25, .5, .75, 1].map((k) => `<polygon points="${poli(k)}"/>`).join('')}${ejes}</g><polygon points="${datos}" fill="${tinta}" fill-opacity=".16" stroke="${tinta}" stroke-width="2" stroke-linejoin="round" class="radar-datos"/>${puntos}${etq}</svg>`;
 }

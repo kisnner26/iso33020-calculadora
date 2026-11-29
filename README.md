@@ -21,6 +21,9 @@ La aplicación es una ventana de escritorio con una calculadora: se elige un atr
 - **Nivel alcanzado:** el nivel k se alcanza si los atributos de k son L o F y todos los de niveles menores son F. La pantalla indica qué atributo bloquea el siguiente nivel.
 - **Letra sugerida:** la app propone una letra a partir de las métricas, pero nunca guarda una calificación sin que la confirmes.
 - **Referencia CMMI:** en su propia pestaña, tu nivel ISO se ubica de forma aproximada en la escala de madurez de CMMI, con los cuatro pasos de la actividad de clase. Son modelos distintos (capacidad de un proceso frente a madurez de la organización), así que es solo una referencia.
+- **CMMI:** tablero de cuatro pasos con datos de GitHub y ClickUp, asistente integrado y su propio informe (impresión y Markdown).
+- **Automatización:** "Autocompletar" propone letras, justificaciones y evidencias con los datos en vivo (se confirma antes de guardar) y la calculadora avanza sola al siguiente atributo.
+- **Tutorial:** en Ajustes, con una guía de cada pestaña.
 - **Informe:** vista imprimible (3 páginas A4), exportación a Markdown y JSON, e importación de JSON.
 - **Teclado:** `1` a `9` eligen atributo, `n p l f` califican, `j` abre la justificación, `Enter` calcula, `m` cambia el modo del visor, `?` muestra todos los atajos. `⌘K` abre la paleta de comandos (por ejemplo `pa 2.2 l`) y `⌘⇧P` el modo presentación.
 
@@ -50,6 +53,7 @@ Se instala una vez y arranca solo al iniciar sesión (launchd en macOS, systemd 
 ## Datos en vivo
 
 - **GitHub:** desde el navegador, sin token, con la API pública y `ETag` (una respuesta 304 no cuenta para el límite de 60 solicitudes por hora). Si se agota el límite, la barra de estado lo indica y se usa la caché. En Ajustes se puede pegar un token personal de solo lectura; se guarda solo en `sessionStorage`.
+- **Respaldo de GitHub:** si la API pública se pausa por límite, la app usa `datos/github.json`, que la Action genera con el token del propio repositorio.
 - **ClickUp:** el navegador nunca ve el token. Una Action programada (`.github/workflows/clickup.yml`, cada 15 minutos) ejecuta `scripts/clickup-snapshot.mjs` y publica `datos/clickup.json` con **solo agregados anonimizados**: conteos, porcentajes y series, sin nombres de personas ni títulos de tareas. El script solo hace lecturas.
 
 ## Ejecutar

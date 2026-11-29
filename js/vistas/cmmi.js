@@ -1,6 +1,7 @@
 import { store } from '../store.js';
 import { AREAS, NIVELES_CMMI, analizar, nivelDeclarado, juiciosSinTexto, MIN_JUST } from '../cmmi.js';
-import { equivalenteCmmi, CMMI } from '../modelo.js';
+import { equivalenteCmmi, CMMI, PROCESO } from '../modelo.js';
+const PROCESO_REPO = PROCESO.repo;
 import { nivelAlcanzado } from '../calculo.js';
 import { medirCmmi } from '../evidencia.js';
 import { github } from '../github.js';
@@ -9,6 +10,10 @@ import { sieteSegmentos } from '../ui/lcd.js';
 import { radarGenerico, anillo, barrasDocPrac } from '../ui/graficos.js';
 import { toast } from '../ui/toast.js';
 import { ir } from '../main.js';
+import { estadoPuente, preguntar } from '../puente.js';
+import { abrirAjustes } from '../ui/ajustes.js';
+import { construirMarkdownCmmi, AVISO } from '../exportar.js';
+import { descargar } from '../ui/descarga.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const redondo = (v) => (v === null || v === undefined ? '–' : Math.round(v));
@@ -17,6 +22,8 @@ const TIPO = { doc: 'documento', practica: 'práctica', manual: 'confirmar' };
 const EST = [['alcanzado', 'Sí'], ['parcial', 'Parcial'], ['no', 'No']];
 const delLetra = (l) => (l === 'L' || l === 'F' ? 'alcanzado' : l === 'P' ? 'parcial' : l === 'N' ? 'no' : null);
 let nivelAbierto = 2;
+let modoCmmi = 'analisis';
+let iaRes = null; // { tipo, texto, propuestas }
 
 export async function montar(el) {
   const cfg = () => { const c = store.get().cmmi || {}; return { manual: c.manual || {}, juicios: c.juicios || {}, alcance: c.alcance || {} }; };
@@ -55,7 +62,7 @@ export async function montar(el) {
     const radar = AREAS.map((x) => ({ etq: x.nombre, v: a.porArea[x.id] ?? null }));
     const filas = NIVELES_CMMI.map((n) => ({ etq: `Nivel ${n.nivel}`, doc: a.porNivel[n.nivel].doc, prac: a.porNivel[n.nivel].prac }));
     return `<div class="graf-c">
-      <section class="panel-i"><h2>Cobertura por área</h2>${radarGenerico(radar)}</section>
+      <section class="panel-i"><h2>Cobertura por área</h2>${radarGenerico(radar, { tam: 300 })}</section>
       <section class="panel-i"><h2>Por nivel · <span class="ley-d"><i style="background:#7d8cff"></i>documentos</span> <span class="ley-d"><i style="background:#2fa57c"></i>práctica</span></h2>${barrasDocPrac(filas)}
         ${a.soloDocumentos ? '<p class="alerta-c">Más documentos que práctica: no basta con tenerlos para subir de nivel.</p>' : ''}</section>
       <section class="panel-i anillos"><h2>Evidencia</h2><div class="trio"><figure>${anillo(a.global, { etq: 'Total' })}<figcaption>Total</figcaption></figure><figure>${anillo(a.doc, { color: '#7d8cff', etq: 'Documentos' })}<figcaption>Documentos</figcaption></figure><figure>${anillo(a.prac, { etq: 'Práctica' })}<figcaption>Práctica</figcaption></figure></div></section></div>`;
@@ -74,7 +81,7 @@ export async function montar(el) {
     const heat = `<div class="heat" role="grid"><span></span>${AREAS.map((x) => `<span class="hc">${x.nombre}</span>`).join('')}${NIVELES_CMMI.map((n) => `<button type="button" class="hn ${nivelAbierto === n.nivel ? 'sel' : ''}" data-nivel="${n.nivel}" aria-label="Ver preguntas del nivel ${n.nivel}">N${n.nivel}</button>${AREAS.map((x) => { const p = cel(n.nivel, x.id); return `<span class="celda-h" data-l="${letraDe(p)}" data-x="${p === undefined ? 1 : 0}">${p === undefined ? '' : redondo(p)}</span>`; }).join('')}`).join('')}</div>`;
     const filas = NIVELES_CMMI.map((n) => ({ etq: `Nivel ${n.nivel}`, doc: a.porNivel[n.nivel].doc, prac: a.porNivel[n.nivel].prac }));
     return `<div class="graf-c">
-      <section class="panel-i"><h2>Cobertura por área</h2>${radarGenerico(radar)}</section>
+      <section class="panel-i"><h2>Cobertura por área</h2>${radarGenerico(radar, { tam: 300 })}</section>
       <section class="panel-i"><h2>Por nivel · <span class="ley-d"><i style="background:#7d8cff"></i>documentos</span> <span class="ley-d"><i style="background:#2fa57c"></i>práctica</span></h2>${barrasDocPrac(filas)}
         ${a.soloDocumentos ? '<p class="alerta-c">Más documentos que práctica: no basta con tenerlos para subir de nivel.</p>' : ''}</section>
       <section class="panel-i anillos"><h2>Evidencia</h2><div class="trio"><figure>${anillo(a.global, { etq: 'Total' })}<figcaption>Total</figcaption></figure><figure>${anillo(a.doc, { color: '#7d8cff', etq: 'Documentos' })}<figcaption>Documentos</figcaption></figure><figure>${anillo(a.prac, { etq: 'Práctica' })}<figcaption>Práctica</figcaption></figure></div></section></div>`;
@@ -114,14 +121,41 @@ export async function montar(el) {
     return `<section class="panel-i" id="s4"><h2><span class="n-paso mono">4</span> Fortalezas, brechas y mejoras</h2><div class="fb">
       <div><h3 class="sub-c">Fortalezas</h3>${a.fortalezas.map((x) => `<div class="fb-f"><span>${esc(x.texto)}</span>${barra(x)}<em class="mono">${redondo(x.pct)}</em></div>`).join('') || '<p class="nota-t">Aún sin datos.</p>'}</div>
       <div><h3 class="sub-c">Brechas y acción</h3>${a.brechas.map((x) => `<div class="fb-b"><span class="nv mono">N${x.nivel}</span><div><b>${esc(x.texto)}</b><small>${esc(x.mejora)}</small></div>${barra(x)}</div>`).join('') || '<p class="nota-t">Sin brechas visibles.</p>'}</div></div>
-      <div class="j-pie"><button type="button" class="btn" id="copiar-plan">Copiar plan de mejora</button><button type="button" class="btn primario" data-ir="informe">Ver informe</button></div></section>`;
+      <div class="j-pie"><button type="button" class="btn" id="copiar-plan">Copiar plan de mejora</button><button type="button" class="btn primario" id="ver-informe">Ver informe CMMI</button></div></section>`;
+  }
+
+  const PCT = (v) => (v === null || v === undefined ? 'sin datos' : Math.round(v) + ' %');
+  function panelIA() {
+    const r = iaRes;
+    return `<section class="panel-i ia-c" id="ia"><h2>Asistente</h2><div class="ia-btns"><button type="button" class="btn" data-ia="justificar">Redactar justificaciones</button><button type="button" class="btn" data-ia="priorizar">Priorizar mejoras</button><button type="button" class="btn" data-ia="riesgo">Revisar si hay solo documentos</button></div>
+      ${r ? `<div class="ia-res ${r.cargando ? 'pensando' : ''}">${r.cargando ? '<span class="pensa"><i></i><i></i><i></i></span> Consultando…' : esc(r.texto).replace(/\n/g, '<br>')}
+        ${r.propuestas ? `<div class="ia-prop">${Object.entries(r.propuestas).map(([n, t]) => `<div><b class="mono">N${n}</b><span>${esc(t)}</span></div>`).join('')}<button type="button" class="btn primario" id="ia-aplicar">Aplicar justificaciones</button></div>` : ''}</div>` : ''}</section>`;
+  }
+  function documento(d) {
+    const { a, c, e, v, declarado } = d, ju = c.juicios;
+    const pareja = [e.pareja.a, e.pareja.b].filter(Boolean).join(' y ') || 'Pareja sin registrar';
+    const radar = radarGenerico(AREAS.filter((x) => c.alcance[x.id] !== false).map((x) => ({ etq: x.nombre, v: a.porArea[x.id] ?? null })), { tam: 260 });
+    const barras = barrasDocPrac(NIVELES_CMMI.map((n) => ({ etq: `Nivel ${n.nivel}`, doc: a.porNivel[n.nivel].doc, prac: a.porNivel[n.nivel].prac })));
+    return `<section class="pag portada"><p class="uni">Universidad Americana · UAM</p><p class="curso">Ingeniería de Software II · Actividad de aplicación: CMMI</p>
+      <h1>Autoevaluación CMMI</h1><p class="sub-p">Proceso de Verificación (pruebas) · ${esc(PROCESO_REPO)}</p>
+      <dl class="firma"><dt>Pareja</dt><dd>${esc(pareja)}</dd><dt>Fecha</dt><dd>${esc(e.fecha)}</dd><dt>Nivel declarado</dt><dd class="mono">${declarado} · ${esc(equivalenteCmmi(declarado).nombre)}</dd><dt>Sugerido por datos</dt><dd class="mono">${a.sugerido}</dd></dl><p class="aviso-p">${AVISO}</p></section>
+      <section class="pag"><h2>1. Alcance y resultado</h2><p>Áreas incluidas: ${AREAS.filter((x) => c.alcance[x.id] !== false).map((x) => x.nombre).join(', ')}. Cobertura de evidencia ${PCT(a.global)}: documentos ${PCT(a.doc)}, práctica ${PCT(a.prac)}.${a.soloDocumentos ? ' <b>Hay más documentos que práctica: un nivel no se asigna solo por tener documentos o herramientas.</b>' : ''}</p>
+        <div class="graf-doc"><div>${radar}</div><div>${barras}<p class="leyenda-doc"><span style="color:#5b6ad0">■</span> documentos <span style="color:#2fa57c">■</span> práctica</p></div></div>
+        <h2>2. Guía y evidencia</h2><table class="tabla-a"><thead><tr><th>Niv.</th><th>Pregunta</th><th>Tipo</th><th>Fuente</th><th>Valor</th><th>Evidencia</th></tr></thead><tbody>${a.preguntas.map((x) => `<tr><td class="mono">${x.nivel}</td><td>${esc(x.texto)}</td><td>${TIPO[x.tipo]}</td><td>${FUENTE[x.fuente]}</td><td class="mono">${x.tipo === 'manual' ? (x.pct === null ? '–' : x.pct ? 'Sí' : 'No') : PCT(x.pct)}</td><td>${esc(v.textos[x.clave] || '')}</td></tr>`).join('')}</tbody></table></section>
+      <section class="pag"><h2>3. Nivel y justificación</h2><table class="tabla-a"><thead><tr><th>Nivel</th><th>Cobertura</th><th>Valoración</th><th>Justificación</th></tr></thead><tbody>${NIVELES_CMMI.map((n) => `<tr><td>${n.nivel} ${n.nombre}</td><td class="mono">${PCT(a.porNivel[n.nivel].cob)}</td><td>${ju[n.nivel]?.est || 'sin valorar'}</td><td>${esc(ju[n.nivel]?.just || '')}</td></tr>`).join('')}</tbody></table>
+        <p class="nota-i">Nivel declarado: <b>${declarado}</b>. Se alcanza un nivel cuando él y todos los anteriores están valorados como alcanzados y justificados.</p>
+        <h2>4. Fortalezas</h2><ul class="res-i">${a.fortalezas.map((x) => `<li>${esc(x.texto)} · ${PCT(x.pct)}</li>`).join('') || '<li>Sin datos suficientes.</li>'}</ul>
+        <h2>5. Brechas y acciones de mejora</h2><table class="tabla-a"><thead><tr><th>Niv.</th><th>Brecha</th><th>Valor</th><th>Acción</th></tr></thead><tbody>${a.brechas.map((x) => `<tr><td class="mono">${x.nivel}</td><td>${esc(x.texto)}</td><td class="mono">${PCT(x.pct)}</td><td>${esc(x.mejora)}</td></tr>`).join('') || '<tr><td colspan="4">Sin brechas visibles.</td></tr>'}</tbody></table>
+        <p class="aviso-p fin">${AVISO}</p></section>`;
   }
 
   function pintar() {
     const d = calcular(); el._d = d;
-    el.innerHTML = `<div class="hoja cmmi-v"><header class="tab-cab"><div><span class="marca-k">Actividad de aplicación</span><h1>CMMI</h1></div><p>Cuatro pasos con datos reales de GitHub y ClickUp.</p></header>
-      <div id="cab-c">${cabecera(d)}</div>${graficas(d)}
-      ${paso1(d)}${paso2(d)}${paso3(d)}${paso4(d)}</div>`;
+    el.innerHTML = `<div class="hoja cmmi-v" data-modo="${modoCmmi}"><header class="tab-cab"><div><span class="marca-k">Actividad de aplicación</span><h1>CMMI</h1></div><p>Cuatro pasos con datos reales de GitHub y ClickUp.</p></header>
+      <div class="barra-i" role="toolbar" aria-label="Vista"><div class="vista-sel" role="group"><button type="button" class="btn" data-modo="analisis" aria-pressed="${modoCmmi === 'analisis'}">Análisis</button><button type="button" class="btn" data-modo="informe" aria-pressed="${modoCmmi === 'informe'}">Informe CMMI</button></div><span class="espacio"></span>
+        <span class="solo-informe"><button type="button" class="btn primario" id="c-imprimir">Imprimir o guardar PDF</button> <button type="button" class="btn" id="c-md">Exportar Markdown</button></span></div>
+      <div class="cmmi-analisis"><div id="cab-c">${cabecera(d)}</div>${graficas(d)}${paso1(d)}${paso2(d)}${panelIA()}${paso3(d)}${paso4(d)}</div>
+      <div class="cmmi-doc hojas">${documento(d)}</div></div>`;
     enlazar();
   }
   function ligero() { const d = calcular(); el._d = d; const cab = el.querySelector('#cab-c'); if (cab) cab.innerHTML = cabecera(d); enlazarCab(); }
@@ -129,8 +163,34 @@ export async function montar(el) {
   function enlazarCab() {
     el.querySelectorAll('[data-ancla]').forEach((b) => (b.onclick = (ev) => { ev.preventDefault(); el.querySelector('#' + b.dataset.ancla)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   }
+  async function pedirIA(tipo) {
+    const st = await estadoPuente();
+    if (!st?.emparejado) { toast('Conecta el asistente en Ajustes'); abrirAjustes(); return; }
+    const d = el._d, a = d.a;
+    const estado = { actividad: 'CMMI', nivelSugerido: a.sugerido, nivelDeclarado: d.declarado, cobertura: a.global, documentos: a.doc, practica: a.prac, soloDocumentos: a.soloDocumentos,
+      porNivel: a.porNivel, porArea: a.porArea, preguntas: a.preguntas.map((x) => ({ n: x.nivel, area: x.area, tipo: x.tipo, texto: x.texto, pct: x.pct, evidencia: d.v.textos[x.clave] ?? null })), juicios: d.c.juicios };
+    const pregunta = {
+      justificar: 'Para cada nivel CMMI 2, 3, 4 y 5, redacta una justificación de entre 60 y 220 caracteres, en primera persona del plural, basada solo en la evidencia del estado (cita cifras reales). Responde únicamente un objeto JSON con las claves "2","3","4","5" y como valores los textos.',
+      priorizar: 'Prioriza las cinco mejoras más útiles para subir de nivel CMMI según las brechas y la evidencia. Una línea por mejora con el nivel, qué hacer y por qué.',
+      riesgo: 'Indica en máximo 5 líneas si el nivel declarado se sostiene con práctica real o solo con documentos y herramientas, citando las preguntas y cifras concretas.',
+    }[tipo];
+    iaRes = { tipo, cargando: true }; pintar();
+    try {
+      const r = (await preguntar({ pregunta, estado })).respuesta;
+      let propuestas = null;
+      if (tipo === 'justificar') { const m = r.match(/\{[\s\S]*\}/); try { propuestas = m ? JSON.parse(m[0]) : null; } catch { propuestas = null; } }
+      iaRes = { tipo, texto: propuestas ? 'Propuestas listas. Revísalas antes de aplicar.' : r, propuestas };
+    } catch (err) { iaRes = { tipo, texto: 'No se pudo responder: ' + err.message }; }
+    pintar();
+  }
   function enlazar() {
     enlazarCab();
+    el.querySelectorAll('[data-modo]').forEach((b) => { if (b.tagName === 'BUTTON') b.onclick = () => { modoCmmi = b.dataset.modo; pintar(); el.scrollTop = 0; }; });
+    el.querySelector('#ver-informe')?.addEventListener('click', () => { modoCmmi = 'informe'; pintar(); el.scrollTop = 0; });
+    el.querySelector('#c-imprimir')?.addEventListener('click', () => window.print());
+    el.querySelector('#c-md')?.addEventListener('click', () => { const d = el._d; descargar(`cmmi-verificacion-${d.e.fecha}.md`, construirMarkdownCmmi(d.e, d.a, d.v.textos), 'text/markdown'); });
+    el.querySelectorAll('[data-ia]').forEach((b) => (b.onclick = () => pedirIA(b.dataset.ia)));
+    el.querySelector('#ia-aplicar')?.addEventListener('click', () => { const p = iaRes?.propuestas || {}; mut((c) => { for (const [n, t] of Object.entries(p)) if (NIVELES_CMMI.some((x) => x.nivel === +n)) (c.juicios[n] ||= {}).just = String(t).slice(0, 300); }); toast('Justificaciones aplicadas; revisa cada una'); iaRes = null; });
     el.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => ir(b.dataset.ir)));
     el.querySelectorAll('[data-area]').forEach((b) => (b.onclick = () => mut((c) => { c.alcance[b.dataset.area] = !(c.alcance[b.dataset.area] !== false); })));
     el.querySelectorAll('[data-nivel]').forEach((b) => (b.onclick = () => { nivelAbierto = +b.dataset.nivel; pintar(); }));

@@ -102,3 +102,18 @@ export function medirCmmi() {
   ponr('clickup.tiempo', tiempo ? (tiempo.length ? 100 : 0) : null, tiempo?.length ? `${Math.round(tiempo.reduce((a, b) => a + b, 0) / tiempo.length)} h de cierre medio` : 'Sin datos');
   return { valores, textos, urls };
 }
+
+/** Propuesta automática para todos los atributos a partir de los datos en vivo. Nada se guarda hasta que la persona la confirma. */
+export function autoPropuesta() {
+  return ATRIBUTOS.map((a) => {
+    const evs = a.preguntas.map((p) => evidenciaDe(p.metrica)).filter(Boolean);
+    const sg = sugerencia(a.id);
+    const base = evs.map((e) => e.texto).join('; ');
+    let just = base ? `Evidencia: ${base}.` : `No se encontró evidencia observable de ${a.nombre.toLowerCase()} en GitHub ni en ClickUp.`;
+    if (just.length < 40) just += ' Sin más evidencia disponible.';
+    return {
+      id: a.id, nombre: a.nombre, letra: sg?.letra ?? null, porque: sg?.porque ?? 'Sin datos suficientes todavía.',
+      justificacion: just.slice(0, 600), evidencias: evs.filter((e) => e.texto).map((e) => ({ texto: e.texto, url: e.url || null })),
+    };
+  });
+}

@@ -14,3 +14,4 @@
   a { color: #1d2763; text-decoration: none; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+@media print { .cmmi-analisis { display: none !important; } .cmmi-doc { display: block !important; } .cmmi-v .tab-cab { display: none; } .graf-doc { grid-template-columns: 1fr 1.2fr; } }

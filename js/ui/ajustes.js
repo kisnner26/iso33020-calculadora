@@ -3,6 +3,7 @@ import { token, github } from '../github.js';
 import { asistente, proveedor, fijarProveedor, emparejarLocal, urlEmparejar, olvidarToken, servidaPorPuente } from '../puente.js';
 import { presentacion } from '../main.js';
 import { toast } from './toast.js';
+import { abrirTutorial } from './tutorial.js';
 
 const PROV = { claude: 'Claude Code', codex: 'Codex' };
 
@@ -25,8 +26,10 @@ export function abrirAjustes() {
     d = document.createElement('dialog'); d.id = 'ajustes'; d.className = 'ajustes';
     d.innerHTML = `<h2>Ajustes</h2>
       <section class="aj-sec"><h3>Asistente</h3><div id="aj-asist"></div></section>
+      <section class="aj-sec"><h3>Tutorial</h3><div class="aj-fila"><span>Qué hace cada pestaña y cómo usarla, paso a paso.</span><button type="button" class="btn primario" id="aj-tuto">Abrir tutorial</button></div></section>
       <section class="aj-sec"><h3>Presentación</h3><div class="aj-fila"><span>Oculta la barra y agranda la calculadora para el proyector.</span><button type="button" class="btn" id="aj-pres">Activar modo presentación</button></div></section>
       <section class="aj-sec"><h3>General</h3>
+        <label class="aj-fila"><span>Pasar al siguiente atributo tras calificar</span><input type="checkbox" id="aj-avance"></label>
         <label class="aj-fila"><span>Sonido de clic en las teclas</span><input type="checkbox" id="aj-sonido"></label>
         <label class="fila-aj">Token personal de GitHub (opcional, solo lectura)
           <input type="password" id="aj-token" autocomplete="off" placeholder="ghp_…">
@@ -35,8 +38,9 @@ export function abrirAjustes() {
     document.getElementById('ventana').append(d);
     d.querySelector('#aj-cerrar').onclick = () => d.close();
     d.querySelector('#aj-pres').onclick = () => { d.close(); presentacion(); };
+    d.querySelector('#aj-tuto').onclick = () => { d.close(); abrirTutorial(); };
     d.querySelector('#aj-guardar').onclick = () => {
-      store.mutar((s) => { s.ajustes.sonido = d.querySelector('#aj-sonido').checked; }, { historia: false });
+      store.mutar((s) => { s.ajustes.sonido = d.querySelector('#aj-sonido').checked; s.ajustes.autoAvance = d.querySelector('#aj-avance').checked; }, { historia: false });
       const t = d.querySelector('#aj-token').value;
       if (t !== token.get()) { token.set(t); github.cancelar(); github.refrescar(); }
       d.close(); toast('Ajustes guardados');
@@ -53,6 +57,7 @@ export function abrirAjustes() {
   }
   d._pintar(); asistente.refrescar();
   d.querySelector('#aj-sonido').checked = !!store.get().ajustes.sonido;
+  d.querySelector('#aj-avance').checked = store.get().ajustes.autoAvance !== false;
   d.querySelector('#aj-token').value = token.get();
   d.showModal();
 }
