@@ -1,0 +1,6 @@
+{
+  "name": "iso33020-calculadora",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test test/" }
+}
