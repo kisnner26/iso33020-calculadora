@@ -1,6 +1,8 @@
 import { iconos } from './ui/iconos.js';
 import { iniciarTooltips } from './ui/tooltip.js';
 import { toast } from './ui/toast.js';
+import { store } from './store.js';
+import { nivelAlcanzado, contarCalificados } from './calculo.js';
 
 export const vistas = [
   { id: 'proceso', nombre: 'Proceso', icono: 'proceso', modulo: './vistas/proceso.js' },
@@ -93,12 +95,21 @@ function atajosGlobales() {
     if (!meta) return;
     if (/^[1-5]$/.test(e.key)) { e.preventDefault(); ir(vistas[+e.key - 1].id); }
     else if (e.key === '\\') { e.preventDefault(); alternarLateral(); }
+    else if (e.key.toLowerCase() === 'z' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); if (e.shiftKey ? store.rehacer() : store.deshacer()) toast(e.shiftKey ? 'Rehecho' : 'Deshecho'); }
   });
+}
+
+function pintarEstado() {
+  const e = store.get();
+  document.getElementById('est-nivel').textContent = 'Nivel ' + nivelAlcanzado(e.ratings).nivel;
+  document.getElementById('est-attr').textContent = contarCalificados(e.ratings) + '/9 atributos';
 }
 
 aplicarTema(temaInicial());
 construir();
 iniciarTooltips();
 atajosGlobales();
+pintarEstado();
+store.suscribir(pintarEstado);
 addEventListener('hashchange', enrutar);
 enrutar();
