@@ -175,3 +175,4 @@ dialog.ajustes .acciones.izq { justify-content: flex-start; margin: 8px 0 10px; 
 dialog.ajustes .acciones.izq .btn { text-decoration: none; display: inline-block; }
 dialog.ajustes .op { border: 1px solid var(--papel-borde); border-bottom-width: 3px; background: var(--papel-2); border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--tinta-2); }
 dialog.ajustes .op.sel { background: var(--tecla-oscura); color: #fff; border-color: #000; transform: translateY(2px); border-bottom-width: 1px; }
+.estado .build { font-size: 10.5px; opacity: .55; }

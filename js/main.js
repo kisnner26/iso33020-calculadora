@@ -26,6 +26,7 @@ let limpiar = null;
 const primeraVez = !sessionStorage.getItem('iso33020:arranque');
 const dockGuardado = (() => { try { return JSON.parse(localStorage.getItem('iso33020:dock')) || {}; } catch { return {}; } })();
 
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export function ir(id) { location.hash = '#/' + id; }
 
 export function aplicarTema(t) { document.documentElement.dataset.tema = t; localStorage.setItem('iso33020:tema', t); }
@@ -71,7 +72,7 @@ function construir() {
     <main class="principal" id="principal" tabindex="-1"></main>
     <footer class="estado">
       <span class="nivel" id="est-nivel">Nivel –</span><span id="est-attr">0/9 atributos</span>
-      <span class="aviso">${AVISO}</span><span class="vivos" id="est-vivos"></span>
+      <span class="aviso">${AVISO}</span><span class="build mono" title="Versión publicada">${document.querySelector('meta[name=build]')?.content?.startsWith('__') ? 'dev' : (document.querySelector('meta[name=build]')?.content || '')}</span><span class="vivos" id="est-vivos"></span>
     </footer>
     <button type="button" class="btn salir-pres" id="btn-salir-pres">Salir de presentación</button>
     <div class="toast-zona"></div>
@@ -99,7 +100,11 @@ async function enrutar() {
   el.className = 'vista'; el.dataset.vista = v.id; el.setAttribute('aria-label', v.nombre);
   cont.append(el);
   try { const m = await import(v.modulo); limpiar = (await m.montar(el)) || null; }
-  catch (e) { console.error(e); el.textContent = 'No se pudo cargar la vista.'; }
+  catch (e) {
+    console.error(e);
+    const u = new URL(location.href); u.searchParams.set('r', Date.now());
+    el.innerHTML = `<div class="hoja"><section class="panel-i"><h2>No se pudo cargar «${esc(v.nombre)}»</h2><p class="mono" style="word-break:break-word">${esc(e?.message || e)}</p><p><a class="btn primario" href="${esc(u.toString())}" style="text-decoration:none;display:inline-block">Recargar con la versión más reciente</a></p></section></div>`;
+  }
 }
 
 function atajosGlobales() {

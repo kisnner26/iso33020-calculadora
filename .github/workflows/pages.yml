@@ -41,6 +41,8 @@ jobs:
           cp -r index.html css js assets datos puente _sitio/
           # Pages sirve con caché de 10 minutos: se versionan las rutas para que cada despliegue se vea al recargar
           V="${GITHUB_SHA::8}"
+          printf '{"v":"%s"}' "$V" > _sitio/version.json
+          perl -pi -e "s#__BUILD__#$V#g" _sitio/index.html
           find _sitio/js -name '*.js' -exec perl -pi -e "s#(['\"])(\.{1,2}/[^'\"]+\.js)\1#\$1\$2?v=$V\$1#g" {} +
           perl -pi -e "s#(src|href)=\"((js|css)/[^\"]+\.(js|css))\"#\$1=\"\$2?v=$V\"#g" _sitio/index.html
       - uses: actions/configure-pages@v5
