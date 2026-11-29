@@ -38,7 +38,7 @@ No hay paso de compilación.
 
 ```bash
 npx serve .          # abrir http://localhost:3000
-node --test test/    # pruebas unitarias del cálculo, el estado y la exportación
+node --test "test/*.test.mjs"    # pruebas unitarias del cálculo, el estado y la exportación
 node scripts/clickup-snapshot.mjs   # usa CLICKUP_TOKEN o ~/.clickup_token
 ```
 
