@@ -81,3 +81,9 @@
 .app[data-dock='bottom'] .calc-layout { padding-bottom: 46px; } .app[data-dock='top'] .calc-layout { padding-top: 46px; }
 .app[data-dock='bottom'] .hoja.asist { padding-bottom: 46px; }
 .app[data-dock='left'] .tab-cab, .app[data-dock='right'] .tab-cab { }
+
+/* Auditoría 3 */
+.chat-lado .panel-i { padding: 16px 20px; } .chat-lado .tecla-r { padding: 7px 10px; } .chat-lado { padding-bottom: 6px; }
+.ctx-cab { flex-wrap: wrap; row-gap: 10px; } .ctx-cab h2 { flex: 1 1 200px; } .ctx-cab .nv { order: 5; flex: 1 1 auto; } .ctx-cab #btn-auto { order: 6; }
+dialog.ajustes { width: 580px; } dialog.ajustes .acciones:not(.izq) { position: sticky; bottom: -22px; background: var(--papel); padding: 12px 0 2px; margin-top: 8px; border-top: 1px dashed var(--papel-borde); }
+.swatches { gap: 6px; } .swatch { width: 66px; }

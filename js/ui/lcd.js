@@ -114,7 +114,7 @@ export class LcdPantalla extends HTMLElement {
     const modo = MODOS[this.modo];
     let centro = '';
     if (this.anim) {
-      const an = this.anim, cinta = an.hechos.map((h) => h.v).join(' + ');
+      const an = this.anim, plano = an.hechos.map((h) => h.v).join(' + '), cinta = plano.length > 26 ? '… ' + plano.slice(-24) : plano;
       centro = `<div class="lcd-calc"><div class="calc-cinta mono" aria-hidden="true"><span class="sig">Σ</span><span class="cinta-txt">${cinta}${an.igual ? ' =' : ' +'}</span></div>
         <div class="calc-suma"><span>${sieteSegmentos(String(an.suma).padStart(2, ' '), { alto: 90, ancho: 50 })}</span><div class="calc-act mono">${an.igual ? 'RESULTADO' : `PA ${an.id}<b data-l="${an.l || ''}">${an.l || '·'}</b>`}</div></div>
         <div class="barra9">${ATRIBUTOS.map((a, i) => { const h = an.hechos[i]; return `<span class="seg9 ${h ? 'hecho' : ''} ${an.id === a.id ? 'sel' : ''}" data-l="${h?.l || ''}"><i>${h ? (h.l || '·') : ''}</i><small>${a.id}</small></span>`; }).join('')}</div></div>`;

@@ -23,6 +23,8 @@ La aplicación es una ventana de escritorio con una calculadora: se elige un atr
 - **Referencia CMMI:** en su propia pestaña, tu nivel ISO se ubica de forma aproximada en la escala de madurez de CMMI, con los cuatro pasos de la actividad de clase. Son modelos distintos (capacidad de un proceso frente a madurez de la organización), así que es solo una referencia.
 - **CMMI:** tablero de cuatro pasos con datos de GitHub y ClickUp, asistente integrado y su propio informe (impresión y Markdown).
 - **Automatización:** "Autocompletar" propone letras, justificaciones y evidencias con los datos en vivo (se confirma antes de guardar) y la calculadora avanza sola al siguiente atributo.
+- **Apariencia:** en Ajustes se cambian el color de acento, el visor (clásico, ámbar, hielo, noche), el chasis, el fondo, la densidad, los bordes y las animaciones.
+- **Personas:** la lista de integrantes sale de los colaboradores de GitHub (con respaldo generado por la Action) y, con un token propio de ClickUp en Ajustes o con el puente, de los miembros de ClickUp. Los nombres de ClickUp no se publican.
 - **Tutorial:** en Ajustes, con una guía de cada pestaña.
 - **Informe:** vista imprimible (3 páginas A4), exportación a Markdown y JSON, e importación de JSON.
 - **Teclado:** `1` a `9` eligen atributo, `n p l f` califican, `j` abre la justificación, `Enter` calcula, `m` cambia el modo del visor, `?` muestra todos los atajos. `⌘K` abre la paleta de comandos (por ejemplo `pa 2.2 l`) y `⌘⇧P` el modo presentación.

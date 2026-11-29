@@ -135,8 +135,8 @@ teclado-iso { display: flex; flex-direction: column; gap: 10px; flex: 1; min-hei
 
 /* Cálculo animado */
 .lcd-calc { flex: 1; display: flex; flex-direction: column; justify-content: space-between; padding: 4px 0 2px; }
-.calc-cinta { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 13px; border-bottom: 1.5px solid rgba(37,48,122,.3); overflow: hidden; direction: rtl; text-align: left; }
-.calc-cinta .sig { font-weight: 700; opacity: .7; direction: ltr; flex: none; } .calc-cinta .cinta-txt { direction: ltr; white-space: nowrap; margin-left: auto; letter-spacing: .08em; animation: cinta .18s ease-out; }
+.calc-cinta { display: flex; align-items: center; gap: 8px; height: 22px; font-size: 13px; border-bottom: 1.5px solid rgba(37,48,122,.3); overflow: hidden; justify-content: space-between; }
+.calc-cinta .sig { font-weight: 700; opacity: .7; flex: none; } .calc-cinta .cinta-txt { white-space: nowrap; margin-left: auto; letter-spacing: .08em; animation: cinta .18s ease-out; }
 @keyframes cinta { from { transform: translateX(10px); opacity: .3; } to { transform: none; opacity: 1; } }
 .calc-suma { display: flex; align-items: center; justify-content: center; gap: 22px; flex: 1; } .calc-suma .siete { animation: pulso-d .15s ease-out; }
 @keyframes pulso-d { from { transform: scale(1.06); filter: brightness(1.3); } to { transform: none; } }
