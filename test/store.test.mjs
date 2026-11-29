@@ -39,3 +39,10 @@ test('el markdown incluye nivel, aviso y no declara certificación', () => {
   assert.match(md, /no equivale a una evaluación de conformidad/i);
   assert.match(md, /\| 1\.1 \| Realización del proceso \| F/);
 });
+
+import { equivalenteCmmi } from '../js/modelo.js';
+test('equivalencia aproximada con CMMI', () => {
+  assert.match(equivalenteCmmi(2).nombre, /Gestionado/);
+  assert.match(equivalenteCmmi(3).nombre, /Definido/);
+  assert.equal(equivalenteCmmi(9).iso, 5);
+});

@@ -83,3 +83,14 @@ export const ATRIBUTOS = [
 export const idsAtributos = ATRIBUTOS.map((a) => a.id);
 export const atributo = (id) => ATRIBUTOS.find((a) => a.id === id);
 export const letraInfo = (l) => ESCALA.find((e) => e.letra === l);
+
+// Referencia aproximada con CMMI (modelo de madurez de la organización). No son equivalentes: sirve para ubicarse.
+export const CMMI = [
+  { iso: 0, nombre: 'Sin equivalente', nota: 'El proceso ni siquiera se realiza de forma completa.' },
+  { iso: 1, nombre: 'Nivel 1 · Inicial', nota: 'Se hace, pero sin disciplina repetible.' },
+  { iso: 2, nombre: 'Nivel 2 · Gestionado', nota: 'Se planifica, se asigna y se controla por proyecto.' },
+  { iso: 3, nombre: 'Nivel 3 · Definido', nota: 'Hay un proceso estándar de la organización que se adapta.' },
+  { iso: 4, nombre: 'Nivel 4 · Gestionado cuantitativamente', nota: 'Se decide con métricas y control estadístico.' },
+  { iso: 5, nombre: 'Nivel 5 · En optimización', nota: 'Se mejora de forma continua y medida.' },
+];
+export const equivalenteCmmi = (nivelIso) => CMMI[Math.max(0, Math.min(5, nivelIso))];

@@ -1,5 +1,6 @@
 import { store } from '../store.js';
-import { PROCESO, RESULTADOS } from '../modelo.js';
+import { PROCESO, RESULTADOS, CMMI, equivalenteCmmi } from '../modelo.js';
+import { nivelAlcanzado, contarCalificados, sinJustificacion } from '../calculo.js';
 import { resultadoSugerido } from '../evidencia.js';
 import { personas } from '../personas.js';
 import { toast } from '../ui/toast.js';
@@ -23,7 +24,8 @@ export async function montar(el) {
         <dt>ClickUp</dt><dd>Folder Desarrollo del producto, 6 listas</dd><dt>Propósito</dt><dd>${PROCESO.proposito}</dd></dl></section>
     </div>
     <h2 class="sub-g">Resultados esperados</h2>
-    <div class="resultados" id="resultados"></div></div>`;
+    <div class="resultados" id="resultados"></div>
+    <h2 class="sub-g">Referencia CMMI</h2><section class="bloque cmmi" id="cmmi"></section></div>`;
 
   // Autocompletado de integrantes
   let gente = [];
@@ -69,8 +71,25 @@ export async function montar(el) {
     cont.querySelectorAll('.op').forEach((b) => (b.onclick = () => store.mutar((s) => { s.resultados[b.dataset.r] = b.dataset.v; })));
     cont.querySelectorAll('[data-aceptar]').forEach((b) => (b.onclick = () => { store.mutar((s) => { s.resultados[b.dataset.aceptar] = b.dataset.v; }); toast('Resultado ' + b.dataset.aceptar + ' marcado'); }));
   }
-  pintar();
-  const baja = store.suscribir(pintar);
+  const cm = el.querySelector('#cmmi');
+  function pintarCmmi() {
+    const e = store.get(), n = nivelAlcanzado(e.ratings).nivel, eq = equivalenteCmmi(n);
+    const faltaJ = sinJustificacion(e.ratings, e.justificaciones).length;
+    const pasos = [
+      ['Pareja y proceso delimitados', !!(e.pareja.a && e.pareja.b)],
+      ['Guía de preguntas por atributo', true],
+      ['Atributos calificados con evidencia y justificación', contarCalificados(e.ratings) === 9 && faltaJ === 0],
+      ['Fortalezas, brechas y acciones de mejora', contarCalificados(e.ratings) > 0],
+    ];
+    cm.innerHTML = `<div class="cmmi-cab"><p>La actividad de clase pide ubicar el proceso en una escala de madurez. ISO/IEC 33020 mide la <b>capacidad de un proceso</b> y CMMI la <b>madurez de la organización</b>: la comparación es solo una referencia, y el nivel se justifica con evidencia, no por tener documentos o herramientas.</p>
+      <div class="cmmi-eq"><small>Tu nivel ISO</small><b class="mono">${n}</b><span>≈</span><small>CMMI</small><b>${esc(eq.nombre)}</b></div></div>
+      <div class="cmmi-esc" role="list">${CMMI.map((c) => `<div role="listitem" class="${c.iso === n ? 'act' : c.iso < n ? 'hecho' : ''}"><span class="mono">ISO ${c.iso}</span><b>${esc(c.nombre)}</b><small>${esc(c.nota)}</small></div>`).join('')}</div>
+      <ol class="cmmi-pasos">${pasos.map(([t, ok]) => `<li class="${ok ? 'ok' : ''}"><i aria-hidden="true">${ok ? '■' : '□'}</i>${t}</li>`).join('')}</ol>`;
+  }
+  pintar(); pintarCmmi();
+  const baja0 = store.suscribir(pintarCmmi);
+  const baja = () => { baja0(); baja1(); };
+  const baja1 = store.suscribir(pintar);
   addEventListener('vivo', pintar);
   return () => { baja(); removeEventListener('vivo', pintar); };
 }
