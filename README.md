@@ -22,6 +22,7 @@ La aplicación es una ventana de escritorio con una calculadora: se elige un atr
 - **Letra sugerida:** la app propone una letra a partir de las métricas, pero nunca guarda una calificación sin que la confirmes.
 - **Referencia CMMI:** en su propia pestaña, tu nivel ISO se ubica de forma aproximada en la escala de madurez de CMMI, con los cuatro pasos de la actividad de clase. Son modelos distintos (capacidad de un proceso frente a madurez de la organización), así que es solo una referencia.
 - **CMMI:** tablero de cuatro pasos con datos de GitHub y ClickUp, asistente integrado y su propio informe (impresión y Markdown).
+- **Piloto automático:** un botón (rayo en la barra, o en Proceso) resuelve la actividad paso por paso con los datos reales: carga GitHub y ClickUp, marca los resultados, califica los atributos, valora CMMI y prepara las brechas. Deja un borrador, lista lo que falta revisar y permite deshacerlo.
 - **Automatización:** "Autocompletar" propone letras, justificaciones y evidencias con los datos en vivo (se confirma antes de guardar) y la calculadora avanza sola al siguiente atributo.
 - **Apariencia:** en Ajustes se cambian el color de acento, el visor (clásico, ámbar, hielo, noche), el chasis, el fondo, la densidad, los bordes y las animaciones.
 - **Personas:** la lista de integrantes sale de los colaboradores de GitHub (con respaldo generado por la Action) y, con un token propio de ClickUp en Ajustes o con el puente, de los miembros de ClickUp. Los nombres de ClickUp no se publican.

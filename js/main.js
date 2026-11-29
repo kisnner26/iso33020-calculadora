@@ -8,6 +8,7 @@ import { nivelAlcanzado, contarCalificados } from './calculo.js';
 import { iniciarVivo, hace } from './ui/vivo.js';
 import { abrirAjustes } from './ui/ajustes.js';
 import { abrirPaleta } from './ui/paleta.js';
+import { abrirPiloto } from './ui/piloto.js';
 import { asistente, recogerToken } from './puente.js';
 import { aplicarApariencia, leerApariencia, guardarApariencia } from './apariencia.js';
 
@@ -60,7 +61,7 @@ function construir() {
           ${vistas.map((v, i) => `<a class="dk" href="#/${v.id}" data-vista="${v.id}" data-tip="${v.nombre} (⌘${i + 1})" style="--i:${i}">${iconos[v.icono]}<span class="etq">${v.nombre}</span><kbd>⌘${i + 1}</kbd><i class="led"></i></a>`).join('')}
         </div>
         <div class="dock-grupo herr">
-          ${herr('btn-paleta', 'paleta', 'Paleta de comandos (⌘K)', 6)}
+          ${herr('btn-piloto', 'piloto', 'Piloto automático: resuelve la actividad paso por paso', 5)}${herr('btn-paleta', 'paleta', 'Paleta de comandos (⌘K)', 6)}
           ${herr('btn-max', 'pantalla', 'Pantalla completa', 8)}${herr('btn-tema', 'tema', 'Cambiar entre fondo oscuro y claro', 9)}${herr('btn-ajustes', 'ajustes', 'Ajustes', 10)}
         </div>
       </div>
@@ -79,7 +80,7 @@ function construir() {
     <div class="toast-zona"></div>
   </div>`;
   const q = (id) => document.getElementById(id);
-  q('btn-paleta').onclick = paleta; q('btn-max').onclick = pantallaCompleta;
+  q('btn-piloto').onclick = abrirPiloto; q('btn-paleta').onclick = paleta; q('btn-max').onclick = pantallaCompleta;
   q('btn-tema').onclick = alternarTema; q('btn-ajustes').onclick = abrirAjustes; q('btn-salir-pres').onclick = presentacion;
   q('pest-col').onclick = alternarLateral;
   q('pest-mov').onclick = (e) => { e.stopPropagation(); const m = q('pos-menu'); m.hidden = !m.hidden; pintarMenuPos(); };

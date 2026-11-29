@@ -4,6 +4,12 @@ import { resultadoSugerido } from '../evidencia.js';
 import { personas, personasRapido, estadoPersonas } from '../personas.js';
 import { abrirAjustes } from '../ui/ajustes.js';
 import { toast } from '../ui/toast.js';
+import { nivelAlcanzado } from '../calculo.js';
+import { github } from '../github.js';
+import { clickup } from '../clickup.js';
+import { animarNumeros } from '../ui/animar.js';
+import { abrirPiloto } from '../ui/piloto.js';
+import { iconos } from '../ui/iconos.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const OPC = [['cumplido', 'Cumplido'], ['parcial', 'Parcial'], ['no', 'No']];
@@ -12,19 +18,48 @@ const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 export async function montar(el) {
   const e = store.get();
   el.innerHTML = `<div class="hoja proceso">
-    <header class="tab-cab"><div><span class="marca-k">Paso 1 y 2</span><h1>Proceso a evaluar</h1></div><p>Autoevaluación del proceso de verificación, acotada a las pruebas del proyecto. Al pulsar un integrante se ofrecen las personas que participan en el repositorio y en ClickUp.</p></header>
+    <section class="hero-p"><div class="glow g1"></div><div class="glow g2"></div><div class="glow g3"></div>
+      <div class="hero-txt"><span class="marca-k">Pasos 1 y 2 · Verificación 6.4.9</span><h1>Proceso a evaluar</h1>
+        <p>Pareja, alcance y los seis resultados esperados, con evidencia en vivo.</p><button type="button" class="btn-piloto" id="btn-piloto-h">${iconos.piloto} Resolver todo paso por paso</button></div>
+      <div class="hero-kpis" id="hero-kpis"></div></section>
+    <section class="ruta-p panel-i" aria-label="Ruta de los resultados esperados"><h2>Ruta de verificación</h2><div id="ruta"></div></section>
     <div class="ficha">
-      <section class="bloque"><h2>Pareja</h2>
+      <section class="bloque pareja-card"><h2>Pareja</h2>
+        <div class="avatares" id="avatares"></div>
         <label>Integrante 1<input id="pa-a" type="text" autocomplete="off" role="combobox" aria-expanded="false" value="${esc(e.pareja.a)}"><div class="sugs" id="sug-a" hidden role="listbox"></div></label>
         <label>Integrante 2<input id="pa-b" type="text" autocomplete="off" role="combobox" aria-expanded="false" value="${esc(e.pareja.b)}"><div class="sugs" id="sug-b" hidden role="listbox"></div></label>
         <label>Fecha<input id="pa-fecha" type="date" value="${esc(e.fecha)}"></label></section>
-      <section class="bloque"><h2>Proceso</h2>
-        <dl class="datos"><dt>Proceso</dt><dd>${PROCESO.nombre} (${PROCESO.norma})</dd><dt>Alcance</dt><dd>${PROCESO.alcance}</dd>
+      <section class="bloque proceso-card"><h2>Proceso</h2>
+        <div class="proc-titulo"><b>${PROCESO.nombre}</b><span class="mono">${PROCESO.norma}</span></div>
+        <dl class="datos"><dt>Alcance</dt><dd>${PROCESO.alcance}</dd>
         <dt>Repositorio</dt><dd><a href="https://github.com/${PROCESO.repo}" target="_blank" rel="noopener">${PROCESO.repo}</a></dd>
         <dt>ClickUp</dt><dd>Folder Desarrollo del producto, 6 listas</dd><dt>Propósito</dt><dd>${PROCESO.proposito}</dd></dl></section>
     </div>
     <h2 class="sub-g">Resultados esperados</h2>
     <div class="resultados" id="resultados"></div></div>`;
+
+  el.querySelector('#btn-piloto-h').onclick = abrirPiloto;
+  const NOMBRES = { a: 'Restricciones', b: 'Estrategia', c: 'Elementos', d: 'Verificación', e: 'Defectos', f: 'Trazabilidad' };
+  const matiz = (t) => { let h = 0; for (const c of t) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+  const iniciales = (t) => (t || '?').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toUpperCase() || '?';
+  function pintarHero() {
+    const st = store.get(), res = st.resultados, ok = RESULTADOS.filter((r) => res[r.id] === 'cumplido').length;
+    const lis = (st.ratings && Object.keys(st.ratings).length) || 0;
+    const nivel = nivelAlcanzado(st.ratings).nivel;
+    const tareas = clickup.datos?.resumen?.total ?? 0, runs = github.datos?.ci?.total ?? 0;
+    el.querySelector('#hero-kpis').innerHTML = [['Resultados', ok, '/6', '#2fa57c'], ['Atributos', lis, '/9', '#f0a33a'], ['Nivel ISO', nivel, '', '#7d8cff'], ['Tareas', tareas, '', '#e8577e'], ['Runs de CI', runs, '', '#35c4c4']]
+      .map(([t, v, suf, c]) => `<div class="hk" style="--c:${c}"><small>${t}</small><b class="mono"><span data-cuenta="${v}">${v}</span>${suf}</b><i></i></div>`).join('');
+    if (!el._heroListo) { animarNumeros(el.querySelector('#hero-kpis')); el._heroListo = true; }
+    // Ruta: seis nodos unidos por una línea con pulso
+    const nodos = RESULTADOS.map((r, i) => {
+      const elegido = res[r.id] || '', sg = resultadoSugerido(r.id).estado, est = elegido || (sg === 'sin' ? '' : sg), propio = !!elegido;
+      return `<a class="nodo ${est ? 'e-' + est : ''} ${propio ? 'propio' : ''}" href="#/proceso" data-nodo="${r.id}" style="--i:${i}" aria-label="Resultado ${r.id}: ${NOMBRES[r.id]}, ${est || 'sin datos'}"><span class="hex mono">${r.id}</span><b>${NOMBRES[r.id]}</b><em>${propio ? est : est ? 'sugerido' : '–'}</em></a>`;
+    }).join('<i class="enlace" aria-hidden="true"></i>');
+    el.querySelector('#ruta').innerHTML = `<div class="ruta">${nodos}</div>`;
+    el.querySelectorAll('[data-nodo]').forEach((n) => (n.onclick = (ev) => { ev.preventDefault(); const c = el.querySelectorAll('.ficha-res')[RESULTADOS.findIndex((r) => r.id === n.dataset.nodo)]; c?.scrollIntoView({ behavior: 'smooth', block: 'center' }); c?.classList.add('destello'); setTimeout(() => c?.classList.remove('destello'), 1200); }));
+    const a = st.pareja.a, b = st.pareja.b;
+    el.querySelector('#avatares').innerHTML = `<div class="av-p" style="--h:${matiz(a || 'a')}"><span>${a ? esc(iniciales(a)) : '?'}</span><small>${esc(a || 'Integrante 1')}</small></div><i class="link-p ${a && b ? 'on' : ''}" aria-hidden="true"></i><div class="av-p" style="--h:${matiz(b || 'b')}"><span>${b ? esc(iniciales(b)) : '?'}</span><small>${esc(b || 'Integrante 2')}</small></div>${a && b ? '<em class="lista-p">Pareja lista</em>' : ''}`;
+  }
 
   // Autocompletado de integrantes
   let gente = personasRapido();
@@ -72,7 +107,8 @@ export async function montar(el) {
         <p class="sug"><span class="mono">sugerido: ${sg.estado}</span> ${esc(sg.texto)} ${sg.url ? `<a href="${esc(sg.url)}" target="_blank" rel="noopener">evidencia</a>` : ''}</p>
         ${sg.estado !== 'sin' && !elegido ? `<button type="button" class="btn" data-aceptar="${r.id}" data-v="${sg.estado}">aceptar sugerencia</button>` : ''}</article>`;
     }).join('');
-    cont.querySelectorAll('.op').forEach((b) => (b.onclick = () => store.mutar((s) => { s.resultados[b.dataset.r] = b.dataset.v; })));
+    pintarHero();
+    cont.querySelectorAll('.op').forEach((b) => (b.onclick = () => { store.mutar((s) => { s.resultados[b.dataset.r] = b.dataset.v; }); const c = el.querySelector(`.ficha-res:nth-child(${RESULTADOS.findIndex((r) => r.id === b.dataset.r) + 1})`); c?.classList.add('pop'); setTimeout(() => c?.classList.remove('pop'), 500); }));
     cont.querySelectorAll('[data-aceptar]').forEach((b) => (b.onclick = () => { store.mutar((s) => { s.resultados[b.dataset.aceptar] = b.dataset.v; }); toast('Resultado ' + b.dataset.aceptar + ' marcado'); }));
   }
   pintar();

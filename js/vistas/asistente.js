@@ -54,7 +54,11 @@ const SUGERENCIAS = [
 ];
 
 export async function montar(el) {
-  el.innerHTML = `<div class="hoja asist"><header class="tab-cab"><div><span class="marca-k">Opcional · tu cuenta</span><h1>Asistente</h1></div><p>Pregunta sin tener que dar contexto: usa los archivos del hilo, el estado de la calculadora y los datos en vivo. Nunca califica por sí solo.</p></header>
+  el.innerHTML = `<div class="hoja asist"><section class="hero-a"><div class="glow g1"></div><div class="glow g2"></div>
+      <div class="orbe" id="orbe" data-e="off" aria-hidden="true"><i></i><i></i><i></i><b>IA</b></div>
+      <div class="hero-txt"><span class="marca-k">Opcional · tu cuenta · modo agente</span><h1>Asistente</h1>
+        <p>Pregunta sin dar contexto y deja que actúe: lee, propone y, con tu aprobación, hace.</p></div>
+      <div class="hero-chips" id="hero-chips"></div></section>
     <div class="chat"><aside class="chat-lado">
       <div class="panel-i"><h2>Conexión</h2><div class="estado-asist" id="as-estado"><i class="punto" data-e="cargando"></i><span>Buscando puente…</span></div>
         <p class="ayuda-asist" id="as-ayuda" style="margin-top:10px"></p></div>
@@ -73,6 +77,8 @@ export async function montar(el) {
     el.querySelector('#as-ctx').innerHTML = [`PA ${a.id}`, `nivel ${n.nivel}`, `${Object.keys(e.ratings).length}/9 calificados`, github.datos ? 'GitHub en vivo' : 'GitHub sin datos', clickup.datos ? 'ClickUp' : 'ClickUp sin datos'].map((t) => `<span class="ctx-chip">${esc(t)}</span>`).join('');
     el.querySelector('#as-tira').innerHTML = `<b>${proveedor() === 'codex' ? 'CODEX' : (nombreModelo(infoPuente?.modelo) || 'CLAUDE CODE')}</b>${proveedor() === 'codex' ? '' : `<span>${(infoPuente?.esfuerzo || 'low') === 'low' ? 'ESFUERZO BAJO' : String(infoPuente?.esfuerzo || '').toUpperCase()}</span>`}<span>PA ${a.id}</span><span>NIVEL ${n.nivel}</span>`;
     const bt = el.querySelector('#as-agente'); if (bt) bt.setAttribute('aria-pressed', String(modoAgente));
+    const orbe = el.querySelector('#orbe'); if (orbe) orbe.dataset.e = enCurso ? 'pensando' : ok ? 'vivo' : infoPuente ? 'par' : 'off';
+    const hc = el.querySelector('#hero-chips'); if (hc) hc.innerHTML = [['MODELO', nombreModelo(infoPuente?.modelo) || (proveedor() === 'codex' ? 'CODEX' : 'CLAUDE CODE'), '#7d8cff'], ['ESFUERZO', (infoPuente?.esfuerzo || 'low') === 'low' ? 'BAJO' : String(infoPuente?.esfuerzo).toUpperCase(), '#35c4c4'], ['MODO', modoAgente ? 'AGENTE' : 'CHAT', '#f0a33a'], ['CONTEXTO', `${infoPuente?.archivos ?? 0} archivos`, '#2fa57c']].map(([k, v, c]) => `<span class="hchip" style="--c:${c}"><small>${k}</small><b>${v}</b></span>`).join('');
   }
   async function sondear() {
     const s = await estadoPuente(); ok = !!s?.emparejado; infoPuente = s;
@@ -86,9 +92,10 @@ export async function montar(el) {
     asistente.refrescar();
   }
   function pintar() {
+    contexto();
     if (!historial.length) {
-      hilo.innerHTML = `<div class="vacio-chat"><div class="vc-marca" aria-hidden="true"><span></span><b>ISO 33020</b><span></span></div><h2>¿Por dónde empezamos?</h2><p>Conozco el proceso, tus calificaciones y los datos del repositorio y de ClickUp.</p>
-        <div class="sug-grid">${SUGERENCIAS.map(([t, d, i]) => `<button type="button" class="sug-k" data-r="${i}"><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;
+      hilo.innerHTML = `<div class="vacio-chat"><div class="orbe grande" data-e="${ok ? 'vivo' : 'off'}" aria-hidden="true"><i></i><i></i><i></i><b>IA</b></div><h2>¿Por dónde empezamos?</h2><p>Conozco el proceso, tus calificaciones y los datos del repositorio y de ClickUp.</p>
+        <div class="sug-grid">${SUGERENCIAS.map(([t, d, i]) => `<button type="button" class="sug-k" data-r="${i}" style="--i:${i};--c:${['#f0a33a', '#2fa57c', '#7d8cff', '#e8577e'][i % 4]}"><span class="sug-n mono">${i + 1}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;
       return;
     }
     hilo.innerHTML = historial.map((m, i) => m.rol === 'yo'
