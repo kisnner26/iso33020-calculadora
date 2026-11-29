@@ -57,7 +57,7 @@ function construir() {
           ${vistas.map((v, i) => `<a class="dk" href="#/${v.id}" data-vista="${v.id}" data-tip="${v.nombre} (⌘${i + 1})" style="--i:${i}">${iconos[v.icono]}<span class="etq">${v.nombre}</span><kbd>⌘${i + 1}</kbd><i class="led"></i></a>`).join('')}
         </div>
         <div class="dock-grupo herr">
-          ${herr('btn-paleta', 'paleta', 'Paleta de comandos (⌘K)', 6)}${herr('btn-pres', 'presentacion', 'Modo presentación (⌘⇧P)', 7)}
+          ${herr('btn-paleta', 'paleta', 'Paleta de comandos (⌘K)', 6)}
           ${herr('btn-max', 'pantalla', 'Pantalla completa', 8)}${herr('btn-tema', 'tema', 'Cambiar fondo', 9)}${herr('btn-ajustes', 'ajustes', 'Ajustes', 10)}
         </div>
       </div>
@@ -76,7 +76,7 @@ function construir() {
     <div class="toast-zona"></div>
   </div>`;
   const q = (id) => document.getElementById(id);
-  q('btn-paleta').onclick = paleta; q('btn-pres').onclick = presentacion; q('btn-max').onclick = pantallaCompleta;
+  q('btn-paleta').onclick = paleta; q('btn-max').onclick = pantallaCompleta;
   q('btn-tema').onclick = alternarTema; q('btn-ajustes').onclick = abrirAjustes; q('btn-salir-pres').onclick = presentacion;
   q('pest-col').onclick = alternarLateral;
   q('pest-mov').onclick = (e) => { e.stopPropagation(); const m = q('pos-menu'); m.hidden = !m.hidden; pintarMenuPos(); };

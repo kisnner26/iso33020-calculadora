@@ -161,3 +161,17 @@ dialog.ayuda dd { margin: 0; color: var(--tinta-2); }
 .btn:active { transform: translateY(2px); border-bottom-width: 1px; }
 .btn.primario { background: var(--shift); border-color: #b8761c; color: #3a2605; }
 .btn.oscuro { background: var(--tecla-oscura); border-color: #000; color: #fff; }
+dialog.ajustes { width: 520px; max-height: 88vh; overflow: auto; }
+.aj-sec { border-top: 1px dashed var(--papel-borde); padding: 14px 0 6px; margin-top: 6px; }
+.aj-sec h3 { margin: 0 0 10px; font-size: 11.5px; letter-spacing: .14em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+.aj-sec h3::before { content: ''; width: 14px; height: 7px; border-top: 2px solid var(--verde); border-bottom: 2px solid var(--verde); box-sizing: border-box; }
+.aj-fila { display: flex; align-items: center; justify-content: space-between; gap: 14px; font-size: 13px; margin-bottom: 10px; }
+.aj-estado { display: flex; align-items: center; gap: 8px; font-family: var(--fuente-mono); font-size: 12.5px; margin-bottom: 10px; }
+.aj-prov { display: flex; gap: 6px; margin-bottom: 8px; }
+.aj-prov .op { flex: 1; display: grid; gap: 1px; padding: 8px 0; font-size: 13px; }
+.aj-prov .op small { font-size: 10px; font-weight: 400; opacity: .7; }
+.aj-nota { display: block; color: var(--tinta-2); font-size: 12px; margin-bottom: 10px; }
+dialog.ajustes .acciones.izq { justify-content: flex-start; margin: 8px 0 10px; }
+dialog.ajustes .acciones.izq .btn { text-decoration: none; display: inline-block; }
+dialog.ajustes .op { border: 1px solid var(--papel-borde); border-bottom-width: 3px; background: var(--papel-2); border-radius: 8px; cursor: pointer; font-weight: 600; color: var(--tinta-2); }
+dialog.ajustes .op.sel { background: var(--tecla-oscura); color: #fff; border-color: #000; transform: translateY(2px); border-bottom-width: 1px; }

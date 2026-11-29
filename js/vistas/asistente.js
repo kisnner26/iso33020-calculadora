@@ -4,7 +4,8 @@ import { nivelAlcanzado } from '../calculo.js';
 import { github } from '../github.js';
 import { clickup } from '../clickup.js';
 import { evidenciaDe, sugerencia } from '../evidencia.js';
-import { estadoPuente, preguntar, baseApi, servidaPorPuente, emparejarLocal, urlEmparejar, olvidarToken, asistente } from '../puente.js';
+import { estadoPuente, preguntar, proveedor, asistente } from '../puente.js';
+import { abrirAjustes } from '../ui/ajustes.js';
 import { toast } from '../ui/toast.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -45,19 +46,10 @@ export async function montar(el) {
     const s = await estadoPuente(); ok = !!s?.emparejado;
     const caja = el.querySelector('#as-estado'), ayuda = el.querySelector('#as-ayuda');
     el.querySelector('.chat').dataset.fase = !s ? 'sin' : ok ? 'ok' : 'par';
-    if (!s) {
-      caja.innerHTML = '<i class="punto" data-e="error"></i><span>Sin conexión con el puente</span>';
-      ayuda.innerHTML = `Si ya lo tienes instalado, ábrelo desde aquí: se conecta solo, sin pasos extra.<br><a class="btn primario" id="as-abrir" href="http://127.0.0.1:8787/app/#/asistente" style="display:inline-block;margin-top:8px;text-decoration:none">Abrir con el asistente</a>
-        <p style="margin:10px 0 0">Los navegadores como Safari bloquean que una página segura hable con tu equipo; por eso se abre la misma app desde tu puente. ¿No lo tienes? <a href="https://github.com/kisnner26/iso33020-calculadora#asistente-opcional-con-tu-propia-cuenta" target="_blank" rel="noopener">Cómo instalarlo</a>.</p>`;
-    } else if (!ok) {
-      caja.innerHTML = '<i class="punto" data-e="cache"></i><span>Puente activo, falta conectar tu cuenta</span>';
-      ayuda.innerHTML = `El puente de tu equipo está en marcha. Permite que esta página lo use; las consultas se hacen con <b>tu</b> suscripción.<br><button type="button" class="btn primario" id="as-conectar" style="margin-top:8px">Conectar mi cuenta</button>`;
-      ayuda.querySelector('#as-conectar').onclick = async () => { if (servidaPorPuente()) { try { await emparejarLocal(); await sondear(); asistente.refrescar(); } catch (e) { toast(e.message); } } else location.href = urlEmparejar(); };
-    } else {
-      caja.innerHTML = `<i class="punto" data-e="vivo"></i><span>Conectado · ${s.archivos} archivos de contexto</span>`;
-      ayuda.innerHTML = `Usa <code>${esc(s.comando)}</code> con tu cuenta, en <code>${esc(baseApi())}</code>. <button type="button" class="btn" id="as-olvidar">Desconectar</button>`;
-      ayuda.querySelector('#as-olvidar').onclick = () => { olvidarToken(); asistente.refrescar(); sondear(); };
-    }
+    const nombre = proveedor() === 'codex' ? 'Codex' : 'Claude Code';
+    caja.innerHTML = !s ? '<i class="punto" data-e="error"></i><span>Sin conexión con el puente</span>' : !ok ? '<i class="punto" data-e="cache"></i><span>Falta conectar tu cuenta</span>' : `<i class="punto" data-e="vivo"></i><span>Conectado · ${nombre}</span>`;
+    ayuda.innerHTML = `${!s ? 'El asistente no está conectado.' : !ok ? 'El puente está activo en tu equipo.' : `${s.archivos} archivos de contexto.`} La conexión y la herramienta se eligen en Ajustes.<br><button type="button" class="btn primario" id="as-aj" style="margin-top:8px">Abrir ajustes</button>`;
+    ayuda.querySelector('#as-aj').onclick = abrirAjustes;
     asistente.refrescar();
   }
   function pintar() {

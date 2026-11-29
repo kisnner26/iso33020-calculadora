@@ -3,6 +3,8 @@ const K_URL = 'iso33020:puente', K_TOK = 'iso33020:puente-token';
 const BASE_DEFECTO = 'http://127.0.0.1:8787';
 export const urlPuente = () => localStorage.getItem(K_URL) || BASE_DEFECTO;
 export const token = () => localStorage.getItem(K_TOK) || '';
+export const proveedor = () => localStorage.getItem('iso33020:proveedor') || 'claude';
+export const fijarProveedor = (p) => localStorage.setItem('iso33020:proveedor', p);
 export const olvidarToken = () => localStorage.removeItem(K_TOK);
 /** Si la app se sirve desde el propio puente, la dirección es el mismo origen. */
 export const servidaPorPuente = () => location.origin === BASE_DEFECTO || location.pathname.startsWith('/app/');
@@ -31,7 +33,7 @@ async function pedir(ruta, opciones = {}, ms = 4000) {
 /** null si no hay puente; si lo hay: { emparejado, ... } */
 export const estadoPuente = () => pedir('/estado').catch(() => null);
 export const personasPuente = () => (token() ? pedir('/personas').then((d) => d.personas || []).catch(() => []) : Promise.resolve([]));
-export const preguntar = (cuerpo) => pedir('/preguntar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) }, 180_000);
+export const preguntar = (cuerpo) => pedir('/preguntar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...cuerpo, proveedor: proveedor() }) }, 180_000);
 /** Solo cuando la app la sirve el propio puente: se empareja sin ventana extra. */
 export async function emparejarLocal() {
   const r = await fetch(baseApi() + '/emparejar-local', { method: 'POST' });

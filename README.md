@@ -33,7 +33,7 @@ Pantalla completa, sin ventana simulada. La barra de navegación es una hilera d
 
 ## Asistente (opcional, con tu propia cuenta)
 
-El asistente usa la herramienta de línea de comandos que ya tengas instalada y con sesión iniciada con tu suscripción (sin claves de API). Cada persona ejecuta su propio puente en su computadora y consulta con su cuenta: no hay servidor compartido ni credenciales de nadie fuera de su equipo.
+El asistente usa Claude Code o Codex, lo que ya tengas instalado y con sesión iniciada con tu suscripción (sin claves de API); se elige en Ajustes, donde también se conecta la cuenta y se activa el modo presentación. Cada persona ejecuta su propio puente en su computadora y consulta con su cuenta: no hay servidor compartido ni credenciales de nadie fuera de su equipo.
 
 ```bash
 curl -fsSL https://kisnner26.github.io/iso33020-calculadora/puente/instalar.sh | sh

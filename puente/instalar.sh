@@ -18,7 +18,8 @@ if [ -z "$CLI" ]; then echo "Aviso: no encuentro la herramienta de línea de com
 ORIGEN="$(cd "$(dirname "$0")" 2>/dev/null && pwd)/asistente.mjs"
 if [ -f "$ORIGEN" ] && [ -z "$ISO33020_REMOTO" ]; then cp "$ORIGEN" "$DIR/asistente.mjs"; else curl -fsSL "$SITIO/puente/asistente.mjs" -o "$DIR/asistente.mjs"; fi
 
-RUTA="$(dirname "$NODE"):$(dirname "$CLI"):/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
+CODEX="$(command -v codex || true)"; [ -n "$CODEX" ] && EXTRA="$(dirname "$CODEX"):" || EXTRA=""
+RUTA="$(dirname "$NODE"):$(dirname "$CLI"):$EXTRA/usr/local/bin:/opt/homebrew/bin:/usr/bin:/bin"
 case "$(uname)" in
   Darwin)
     PLIST="$HOME/Library/LaunchAgents/io.iso33020.puente.plist"
