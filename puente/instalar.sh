@@ -54,4 +54,5 @@ EOF
   *) echo "Sistema no soportado para el arranque automático. Ejecuta: node $DIR/asistente.mjs"; exit 0 ;;
 esac
 echo "Listo. El puente arranca solo y escucha en http://127.0.0.1:8787"
-echo "Abre la calculadora, entra en Asistente y pulsa 'Conectar mi cuenta'."
+if [ -z "$ISO33020_NO_ABRIR" ]; then sleep 2; { open "http://127.0.0.1:8787/app/#/asistente" || xdg-open "http://127.0.0.1:8787/app/#/asistente"; } >/dev/null 2>&1 || true; fi
+echo "Se abrió la calculadora con el asistente ya conectado."

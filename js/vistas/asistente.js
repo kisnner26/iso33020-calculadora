@@ -41,17 +41,14 @@ export async function montar(el) {
   const hilo = el.querySelector('#as-hilo'), q = el.querySelector('#as-q'), form = el.querySelector('#as-form');
   let ok = false, enCurso = false;
 
-  const sitio = location.origin + location.pathname.replace(/[^/]*$/, '');
-  const comando = `curl -fsSL ${sitio}puente/instalar.sh | sh`;
   async function sondear() {
     const s = await estadoPuente(); ok = !!s?.emparejado;
     const caja = el.querySelector('#as-estado'), ayuda = el.querySelector('#as-ayuda');
     el.querySelector('.chat').dataset.fase = !s ? 'sin' : ok ? 'ok' : 'par';
     if (!s) {
-      caja.innerHTML = '<i class="punto" data-e="error"></i><span>Sin puente en este equipo</span>';
-      ayuda.innerHTML = `Instálalo una vez y arranca solo con tu sesión. Pega esto en una terminal:<br><code class="cmd" id="as-cmd">${esc(comando)}</code><br><button type="button" class="btn" id="as-copiar" style="margin-top:8px">Copiar comando</button>
-        <p style="margin:10px 0 0">Necesitas Node y la herramienta de línea de comandos con tu sesión iniciada. Si usas Safari y no conecta, abre la app desde <code>http://127.0.0.1:8787/app/</code>.</p>`;
-      ayuda.querySelector('#as-copiar').onclick = async () => { try { await navigator.clipboard.writeText(comando); toast('Comando copiado'); } catch { toast('Selecciona y copia el comando'); } };
+      caja.innerHTML = '<i class="punto" data-e="error"></i><span>Sin conexión con el puente</span>';
+      ayuda.innerHTML = `Si ya lo tienes instalado, ábrelo desde aquí: se conecta solo, sin pasos extra.<br><a class="btn primario" id="as-abrir" href="http://127.0.0.1:8787/app/#/asistente" style="display:inline-block;margin-top:8px;text-decoration:none">Abrir con el asistente</a>
+        <p style="margin:10px 0 0">Los navegadores como Safari bloquean que una página segura hable con tu equipo; por eso se abre la misma app desde tu puente. ¿No lo tienes? <a href="https://github.com/kisnner26/iso33020-calculadora#asistente-opcional-con-tu-propia-cuenta" target="_blank" rel="noopener">Cómo instalarlo</a>.</p>`;
     } else if (!ok) {
       caja.innerHTML = '<i class="punto" data-e="cache"></i><span>Puente activo, falta conectar tu cuenta</span>';
       ayuda.innerHTML = `El puente de tu equipo está en marcha. Permite que esta página lo use; las consultas se hacen con <b>tu</b> suscripción.<br><button type="button" class="btn primario" id="as-conectar" style="margin-top:8px">Conectar mi cuenta</button>`;

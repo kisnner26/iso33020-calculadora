@@ -52,6 +52,8 @@ export const asistente = {
     else { this.estado.estado = 'vivo'; this.estado.detalle = 'conectado'; }
     this.estado.datos = s;
     oyentes.forEach((f) => f());
+    // Servida por el propio puente: se empareja sola, sin pasos para la persona
+    if (s && !s.emparejado && servidaPorPuente() && !this._emp) { this._emp = true; try { await emparejarLocal(); this._emp = false; return this.refrescar(); } catch { this._emp = false; } }
   },
   iniciar() { this.refrescar(); setInterval(() => { if (document.visibilityState === 'visible') this.refrescar(); }, 10_000); },
 };
