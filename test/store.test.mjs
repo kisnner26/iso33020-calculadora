@@ -27,3 +27,15 @@ test('persiste y recupera', () => {
 test('importar rechaza archivos ajenos', () => {
   assert.throws(() => crearStore(falso()).importar('{"x":1}'));
 });
+
+import { construirMarkdown } from '../js/exportar.js';
+import { inicial } from '../js/store.js';
+test('el markdown incluye nivel, aviso y no declara certificación', () => {
+  const e = inicial();
+  e.ratings = { '1.1': 'F', '2.1': 'L', '2.2': 'L' };
+  e.justificaciones = { '1.1': 'x'.repeat(45) };
+  const md = construirMarkdown(e);
+  assert.match(md, /\*\*Nivel 2: Gestionado\*\*/);
+  assert.match(md, /no equivale a una evaluación de conformidad/i);
+  assert.match(md, /\| 1\.1 \| Realización del proceso \| F/);
+});
