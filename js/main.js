@@ -41,7 +41,7 @@ function construir() {
   <div class="ventana ${primeraVez ? 'entrando' : ''}" id="ventana">
     <header class="titulo">
       <div class="semaforo"><button class="c" aria-label="Cerrar (decorativo)" tabindex="-1"></button><button class="m" aria-label="Minimizar (decorativo)" tabindex="-1"></button><button class="x" id="btn-max" aria-label="Pantalla completa" data-tip="Pantalla completa"></button></div>
-      <h1>ISO/IEC 33020 · Verificación · sistema-evaluaciones</h1>
+      <div class="titulo-txt">ISO/IEC 33020 · Verificación · sistema-evaluaciones</div>
       <div class="titulo-acciones"><button class="btn-icono" id="btn-paleta" aria-label="Abrir paleta de comandos">${iconos.paleta}<kbd>⌘K</kbd></button></div>
     </header>
     <div class="cuerpo">

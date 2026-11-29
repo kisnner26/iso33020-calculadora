@@ -8,10 +8,10 @@
 .tarjeta header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
 .tarjeta h2 { margin: 0; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-2); font-weight: 600; }
 .medidas { display: flex; flex-wrap: wrap; gap: 8px 26px; }
-.medida { display: grid; grid-template-columns: auto auto; grid-template-areas: 'v u' 'e e'; align-items: baseline; column-gap: 4px; }
-.medida b { grid-area: v; font-size: 34px; line-height: 1.1; color: var(--acento); font-weight: 500; letter-spacing: -.03em; }
-.medida small { grid-area: u; color: var(--texto-2); font-family: var(--fuente-mono); }
-.medida span { grid-area: e; font-size: 12px; color: var(--texto-2); }
+.medida { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 4px; }
+.medida b { font-size: 34px; line-height: 1.1; color: var(--acento); font-weight: 500; letter-spacing: -.03em; }
+.medida small { color: var(--texto-2); font-family: var(--fuente-mono); }
+.medida span { flex-basis: 100%; font-size: 12px; color: var(--texto-2); }
 .medida.texto b { font-size: 20px; padding-top: 10px; }
 .graf { color: var(--texto); } .graf small, .nota-t { color: var(--texto-2); font-size: 12px; margin: 4px 0 0; }
 .dos-col { display: grid; grid-template-columns: 1.1fr 1fr; gap: 24px; }

@@ -40,7 +40,7 @@ export function leyendaEstados(listas) {
 export function burnupSVG(serie, total) {
   if (!serie?.length) return `<div class="sin-datos">sin datos</div>`;
   const w = 560, h = 120, max = Math.max(total, ...serie.map((s) => s.alcance), 1);
-  const X = (i) => 28 + (i * (w - 40)) / Math.max(1, serie.length - 1);
+  const X = (i) => 28 + (i * (w - 64)) / Math.max(1, serie.length - 1);
   const Y = (v) => h - 18 - (v / max) * (h - 30);
   const l = (k) => serie.map((s, i) => `${X(i).toFixed(1)},${Y(s[k]).toFixed(1)}`).join(' ');
   const rot = serie.map((s, i) => (i % Math.ceil(serie.length / 6) === 0 ? `<text x="${X(i)}" y="${h - 3}" text-anchor="middle" class="t-eje">${s.d.slice(5)}</text>` : '')).join('');

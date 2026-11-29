@@ -18,7 +18,7 @@ function tarjetaCi(d) {
 }
 function tarjetaPr(d) {
   const p = d.pr, m = d.main;
-  return `<article class="tarjeta ancho2"><header><h2>Pull requests</h2><span class="fuente">github · pulls</span></header>
+  return `<article class="tarjeta ancho3"><header><h2>Pull requests</h2><span class="fuente">github · pulls</span></header>
     <div class="medidas">${num(p.abiertos, '', 'abiertos')}${num(p.fusionados30d, '', 'fusionados en 30 días')}${num(nf(p.revisionPct), '%', `con revisión (últimos ${p.muestra})`)}${num(nf(p.medianaHoras, 1), 'h', 'mediana hasta fusión')}${num(nf(p.testingOkPct), '%', 'con testing-ok')}</div>
     <p class="nota-t">En main: <span class="mono">ci-ok</span> ${m.ciOk || 'sin dato'} · <span class="mono">testing-ok</span> ${m.testingOk || 'sin dato'}</p>${chips('2.2', '3.2')}</article>`;
 }
@@ -40,9 +40,8 @@ export async function montar(el) {
   function pintar() {
     const d = github.datos, c = clickup.datos;
     el.innerHTML = `<div class="tablero"><header class="tab-cab"><h1>Evidencia en vivo</h1><p>Cada tarjeta indica a qué atributos alimenta. Los datos de GitHub se piden desde el navegador; los de ClickUp llegan por un snapshot anonimizado.</p></header>
-      <div class="rejilla-tab">${d ? tarjetaCi(d) + tarjetaPr(d) : '<article class="tarjeta ancho2"><h2>GitHub</h2><p class="sin-datos">Cargando datos de GitHub…</p></article>'}
-      ${c ? tarjetaClickup(c) : '<article class="tarjeta ancho3"><h2>ClickUp</h2><p class="sin-datos">Aún no hay snapshot de ClickUp. La Action lo genera cada 15 minutos.</p></article>'}
-      ${d ? tarjetaRepo(d) : ''}</div></div>`;
+      <div class="rejilla-tab">${d ? tarjetaCi(d) + tarjetaRepo(d) + tarjetaPr(d) : '<article class="tarjeta ancho2"><h2>GitHub</h2><p class="sin-datos">Cargando datos de GitHub…</p></article>'}
+      ${c ? tarjetaClickup(c) : '<article class="tarjeta ancho3"><h2>ClickUp</h2><p class="sin-datos">Aún no hay snapshot de ClickUp. La Action lo genera cada 15 minutos.</p></article>'}</div></div>`;
     el.querySelectorAll('[data-pa]').forEach((b) => (b.onclick = () => { store.mutar((s) => { s.seleccion = b.dataset.pa; }, { historia: false }); ir('calculadora'); }));
   }
   pintar();

@@ -13,6 +13,7 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 
 export async function montar(el) {
   el.innerHTML = `
+  <h1 class="sr">Calculadora de nivel de capacidad</h1>
   <div class="calc-layout">
     <div class="chasis"><div class="chasis-marca"><span>Verificación</span><span>6.4.9</span></div><lcd-pantalla></lcd-pantalla><teclado-iso></teclado-iso></div>
     <div class="contexto" id="contexto"></div>
