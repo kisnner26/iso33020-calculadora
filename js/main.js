@@ -8,6 +8,7 @@ import { nivelAlcanzado, contarCalificados } from './calculo.js';
 import { iniciarVivo, hace } from './ui/vivo.js';
 import { abrirAjustes } from './ui/ajustes.js';
 import { abrirPaleta } from './ui/paleta.js';
+import { asistente, recogerToken } from './puente.js';
 
 export const vistas = [
   { id: 'proceso', nombre: 'Proceso', icono: 'proceso', modulo: './vistas/proceso.js' },
@@ -132,18 +133,25 @@ const dlClickup = () => {
     <dt>Tareas (6 listas)</dt><dd>${d?.resumen?.total ?? '–'}</dd><dt>Revisado</dt><dd>${s.revisado ? hace(s.revisado) : '–'}</dd>
     <dt>Estado</dt><dd>${s.estado}${s.error ? ' · ' + s.error : ''}</dd></dl>`;
 };
+const dlAsistente = () => {
+  const s = asistente.estado, d = s.datos;
+  return `<h4>Asistente</h4><dl><dt>Puente local</dt><dd>${s.estado === 'error' ? 'no encontrado' : 'activo'}</dd><dt>Cuenta</dt><dd>${s.detalle}</dd>
+    <dt>Contexto</dt><dd>${d?.archivos ? d.archivos + ' archivos' : '–'}</dd></dl><p style="margin:8px 0 0"><a href="#/asistente">Abrir asistente</a></p>`;
+};
 export const fuentesVivas = [
   { id: 'github', nombre: 'GitHub', fuente: github, detalle: dlGithub },
   { id: 'clickup', nombre: 'ClickUp', fuente: clickup, detalle: dlClickup },
+  { id: 'asistente', nombre: 'Asistente', fuente: asistente, detalle: dlAsistente, texto: (s) => s.detalle },
 ];
 
+recogerToken();
 const tema = localStorage.getItem('iso33020:tema');
 aplicarTema(tema === 'papel' ? 'papel' : 'grafito');
 construir(); pintarMenuPos();
 iniciarTooltips(); atajosGlobales();
 pintarEstado(); store.suscribir(pintarEstado);
 iniciarVivo(document.getElementById('est-vivos'), fuentesVivas);
-github.iniciar(); clickup.iniciar();
+github.iniciar(); clickup.iniciar(); asistente.iniciar();
 addEventListener('hashchange', () => { github.cancelar(); github.refrescar(); });
 addEventListener('hashchange', enrutar);
 enrutar();

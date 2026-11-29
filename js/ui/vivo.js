@@ -18,6 +18,7 @@ export function iniciarVivo(contenedor, fuentes) {
 
   function estadoVisual(f) {
     const s = f.fuente.estado;
+    if (f.texto) return { e: s.estado, t: f.texto(s) };
     if (s.estado === 'pausa') return { e: 'cache', t: `en pausa hasta ${hhmm(s.pausaHasta)}` };
     if (s.estado === 'error') return { e: 'error', t: 'sin conexión' };
     if (s.estado === 'cache') return { e: 'cache', t: hace(s.ultima) };

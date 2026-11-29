@@ -31,9 +31,20 @@ La aplicación es una ventana de escritorio con una calculadora: se elige un atr
 
 Pantalla completa, sin ventana simulada. La barra de navegación es una hilera de teclas con relieve, como la calculadora, y puede ir a la izquierda, derecha, arriba o abajo; arriba y abajo funciona como una barra de tareas de solo iconos. La pestaña que asoma en su borde la oculta o la mueve (también `⌘\` y la paleta `⌘K`). Todas las cifras se muestran en visores tipo LCD.
 
-## Asistente local (opcional)
+## Asistente (opcional, con tu propia cuenta)
 
-`node scripts/asistente.mjs` abre un puente en `127.0.0.1:8787` que usa la herramienta de línea de comandos que ya tengas instalada y autenticada con tu suscripción (sin claves de API). Le da como contexto los archivos `.md` y `.json` de las carpetas del hilo y el estado de la calculadora, de modo que se puede preguntar sin repetir contexto. Con el puente activo, la pantalla Proceso también ofrece los nombres de las personas del proyecto (colaboradores de GitHub y miembros de ClickUp). Los nombres de ClickUp solo pasan por tu computadora: no se guardan en el repositorio ni en `datos/clickup.json`. El asistente propone; nunca guarda una calificación sin que la confirmes.
+El asistente usa la herramienta de línea de comandos que ya tengas instalada y con sesión iniciada con tu suscripción (sin claves de API). Cada persona ejecuta su propio puente en su computadora y consulta con su cuenta: no hay servidor compartido ni credenciales de nadie fuera de su equipo.
+
+```bash
+curl -fsSL https://kisnner26.github.io/iso33020-calculadora/puente/instalar.sh | sh
+```
+
+Se instala una vez y arranca solo al iniciar sesión (launchd en macOS, systemd de usuario en Linux). Después, en la pantalla Asistente se pulsa "Conectar mi cuenta". Para quitarlo: `puente/desinstalar.sh`.
+
+- **Seguridad:** el puente solo escucha en `127.0.0.1`, solo acepta orígenes conocidos y exige un token que se genera cuando tú pulsas "Permitir" (se guarda en `~/.iso33020/puente.json`, modo 600).
+- **Contexto:** los documentos públicos del repositorio (flujo, rotación, traspaso, guía de pruebas, plantilla de PR) más, si existen en tu equipo, tus carpetas de hilo (`HILO_DIRS`). Los nombres de ClickUp, si tienes token, solo pasan por tu equipo y no se publican.
+- **Safari:** si no conecta desde la página publicada, abre la app desde `http://127.0.0.1:8787/app/`, que sirve la misma versión publicada desde el propio puente.
+- El asistente propone; nunca guarda una calificación sin que la confirmes.
 
 ## Datos en vivo
 
@@ -48,6 +59,7 @@ No hay paso de compilación.
 npx serve .          # abrir http://localhost:3000
 node --test "test/*.test.mjs"    # pruebas unitarias del cálculo, el estado y la exportación
 node scripts/clickup-snapshot.mjs   # usa CLICKUP_TOKEN o ~/.clickup_token
+node puente/asistente.mjs           # puente del asistente, si no lo instalas
 ```
 
 Para publicar: activar GitHub Pages con origen "GitHub Actions" y crear el secreto `CLICKUP_TOKEN` en el repositorio. `pages.yml` corre las pruebas y despliega al subir a `main` y al terminar la Action de ClickUp.

@@ -4,7 +4,7 @@ import { nivelAlcanzado } from '../calculo.js';
 import { github } from '../github.js';
 import { clickup } from '../clickup.js';
 import { evidenciaDe, sugerencia } from '../evidencia.js';
-import { estadoPuente, preguntar, urlPuente } from '../puente.js';
+import { estadoPuente, preguntar, baseApi, servidaPorPuente, emparejarLocal, urlEmparejar, olvidarToken, asistente } from '../puente.js';
 import { toast } from '../ui/toast.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -30,9 +30,9 @@ const RAPIDAS = [
 ];
 
 export async function montar(el) {
-  el.innerHTML = `<div class="hoja"><header class="tab-cab"><div><span class="marca-k">Opcional · local</span><h1>Asistente</h1></div><p>Pregunta sin tener que dar contexto: usa los archivos del hilo, el estado de la calculadora y los datos en vivo. Nunca califica por sí solo.</p></header>
+  el.innerHTML = `<div class="hoja"><header class="tab-cab"><div><span class="marca-k">Opcional · tu cuenta</span><h1>Asistente</h1></div><p>Pregunta sin tener que dar contexto: usa los archivos del hilo, el estado de la calculadora y los datos en vivo. Nunca califica por sí solo.</p></header>
     <div class="chat"><aside class="chat-lado">
-      <div class="panel-i"><h2>Conexión</h2><div class="estado-asist" id="as-estado"><i class="punto" data-e="cargando"></i><span>Buscando puente local…</span></div>
+      <div class="panel-i"><h2>Conexión</h2><div class="estado-asist" id="as-estado"><i class="punto" data-e="cargando"></i><span>Buscando puente…</span></div>
         <p class="ayuda-asist" id="as-ayuda" style="margin-top:10px"></p></div>
       <div class="panel-i"><h2>Consultas rápidas</h2><div class="rapidas" id="as-rapidas">${RAPIDAS.map(([t], i) => `<button type="button" class="btn" data-r="${i}">${t}</button>`).join('')}</div></div>
     </aside>
@@ -41,11 +41,27 @@ export async function montar(el) {
   const hilo = el.querySelector('#as-hilo'), q = el.querySelector('#as-q'), form = el.querySelector('#as-form');
   let ok = false, enCurso = false;
 
+  const sitio = location.origin + location.pathname.replace(/[^/]*$/, '');
+  const comando = `curl -fsSL ${sitio}puente/instalar.sh | sh`;
   async function sondear() {
-    const s = await estadoPuente(); ok = !!s;
-    el.querySelector('#as-estado').innerHTML = `<i class="punto" data-e="${ok ? 'vivo' : 'error'}"></i><span>${ok ? `Conectado · ${s.archivos} archivos de contexto` : 'Sin puente local'}</span>`;
-    el.querySelector('#as-ayuda').innerHTML = ok ? `Usa la herramienta <code>${esc(s.comando)}</code> con tu suscripción. Dirección: <code>${esc(urlPuente())}</code>`
-      : `Ejecuta en una terminal: <code>node scripts/asistente.mjs</code> y vuelve aquí. Solo funciona en tu computadora.`;
+    const s = await estadoPuente(); ok = !!s?.emparejado;
+    const caja = el.querySelector('#as-estado'), ayuda = el.querySelector('#as-ayuda');
+    el.querySelector('.chat').dataset.fase = !s ? 'sin' : ok ? 'ok' : 'par';
+    if (!s) {
+      caja.innerHTML = '<i class="punto" data-e="error"></i><span>Sin puente en este equipo</span>';
+      ayuda.innerHTML = `Instálalo una vez y arranca solo con tu sesión. Pega esto en una terminal:<br><code class="cmd" id="as-cmd">${esc(comando)}</code><br><button type="button" class="btn" id="as-copiar" style="margin-top:8px">Copiar comando</button>
+        <p style="margin:10px 0 0">Necesitas Node y la herramienta de línea de comandos con tu sesión iniciada. Si usas Safari y no conecta, abre la app desde <code>http://127.0.0.1:8787/app/</code>.</p>`;
+      ayuda.querySelector('#as-copiar').onclick = async () => { try { await navigator.clipboard.writeText(comando); toast('Comando copiado'); } catch { toast('Selecciona y copia el comando'); } };
+    } else if (!ok) {
+      caja.innerHTML = '<i class="punto" data-e="cache"></i><span>Puente activo, falta conectar tu cuenta</span>';
+      ayuda.innerHTML = `El puente de tu equipo está en marcha. Permite que esta página lo use; las consultas se hacen con <b>tu</b> suscripción.<br><button type="button" class="btn primario" id="as-conectar" style="margin-top:8px">Conectar mi cuenta</button>`;
+      ayuda.querySelector('#as-conectar').onclick = async () => { if (servidaPorPuente()) { try { await emparejarLocal(); await sondear(); asistente.refrescar(); } catch (e) { toast(e.message); } } else location.href = urlEmparejar(); };
+    } else {
+      caja.innerHTML = `<i class="punto" data-e="vivo"></i><span>Conectado · ${s.archivos} archivos de contexto</span>`;
+      ayuda.innerHTML = `Usa <code>${esc(s.comando)}</code> con tu cuenta, en <code>${esc(baseApi())}</code>. <button type="button" class="btn" id="as-olvidar">Desconectar</button>`;
+      ayuda.querySelector('#as-olvidar').onclick = () => { olvidarToken(); asistente.refrescar(); sondear(); };
+    }
+    asistente.refrescar();
   }
   function pintar() {
     hilo.innerHTML = historial.length ? historial.map((m, i) => `<div class="burbuja ${m.rol}${m.pensando ? ' pensando' : ''}">${esc(m.texto)}${m.acciones ? `<div class="accion">${m.acciones.map((a, j) => `<button type="button" class="btn" data-m="${i}" data-a="${j}">${esc(a.t)}</button>`).join('')}</div>` : ''}</div>`).join('')
@@ -61,7 +77,7 @@ export async function montar(el) {
   }
   async function enviar(texto, etiqueta) {
     if (!texto.trim() || enCurso) return;
-    if (!ok) { await sondear(); if (!ok) { toast('Inicia el puente local primero'); return; } }
+    if (!ok) { await sondear(); if (!ok) { toast('Conecta tu cuenta primero'); return; } }
     enCurso = true; historial.push({ rol: 'yo', texto: etiqueta || texto }); const b = { rol: 'bot', texto: 'Consultando', pensando: true }; historial.push(b); pintar();
     try {
       const r = await preguntar({ pregunta: texto, estado: resumenEstado() });

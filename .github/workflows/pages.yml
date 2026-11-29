@@ -38,7 +38,7 @@ jobs:
       - name: Preparar sitio
         run: |
           mkdir _sitio
-          cp -r index.html css js assets datos _sitio/
+          cp -r index.html css js assets datos puente _sitio/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

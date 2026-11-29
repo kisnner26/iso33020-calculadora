@@ -176,3 +176,5 @@
 
 @media (max-width: 1100px) { .rejilla-tab { grid-template-columns: 1fr 1fr; } .tarjeta.ancho3 { grid-column: span 2; } .dos-col { grid-template-columns: 1fr; } .tablero-i, .chat { grid-template-columns: 1fr; } .hero-i { position: static; } .ficha { grid-template-columns: 1fr; } .resultados { grid-template-columns: 1fr 1fr; } .escalera { grid-template-columns: 1fr; } }
 .bloque label:focus-within { z-index: 20; }
+.cmd { display: block; margin-top: 6px; word-break: break-all; user-select: all; font-family: var(--fuente-mono); }
+.chat[data-fase='sin'] .chat-form, .chat[data-fase='par'] .chat-form { opacity: .45; }
