@@ -1,0 +1,29 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { crearStore } from '../js/store.js';
+
+const falso = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, v) }; };
+
+test('deshacer y rehacer calificaciones', () => {
+  const s = crearStore(falso());
+  s.mutar((e) => { e.ratings['1.1'] = 'L'; });
+  s.mutar((e) => { e.ratings['1.1'] = 'F'; });
+  s.deshacer();
+  assert.equal(s.get().ratings['1.1'], 'L');
+  s.rehacer();
+  assert.equal(s.get().ratings['1.1'], 'F');
+});
+test('la pila no pasa de 50', () => {
+  const s = crearStore(falso());
+  for (let i = 0; i < 80; i++) s.mutar((e) => { e.ratings['1.1'] = i % 2 ? 'L' : 'P'; });
+  let n = 0; while (s.deshacer()) n++;
+  assert.equal(n, 50);
+});
+test('persiste y recupera', () => {
+  const a = falso();
+  crearStore(a).mutar((e) => { e.ratings['2.1'] = 'P'; });
+  assert.equal(crearStore(a).get().ratings['2.1'], 'P');
+});
+test('importar rechaza archivos ajenos', () => {
+  assert.throws(() => crearStore(falso()).importar('{"x":1}'));
+});
