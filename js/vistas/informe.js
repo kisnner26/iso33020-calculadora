@@ -4,6 +4,7 @@ import { nivelAlcanzado, brechas } from '../calculo.js';
 import { accionDe } from '../acciones.js';
 import { construirMarkdown, AVISO } from '../exportar.js';
 import { radarSVG } from '../ui/radar.js';
+import { sieteSegmentos } from '../ui/lcd.js';
 import { toast } from '../ui/toast.js';
 import { descargar } from '../ui/descarga.js';
 
@@ -37,17 +38,56 @@ function documento(e) {
     <p class="aviso-p fin">${AVISO}</p></section>`;
 }
 
+const VAL = { N: 1, P: 2, L: 3, F: 4 };
+const NOM = { N: 'No logrado', P: 'Parcial', L: 'Ampliamente', F: 'Totalmente' };
+
+function medidor(l) {
+  return `<div class="medidor"><div class="barras" aria-hidden="true">${['N', 'P', 'L', 'F'].map((c, j) => `<i data-c="${l}" style="--j:${j}" class="${l && j < VAL[l] ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="escala-m" aria-hidden="true"><span>N</span><span>P</span><span>L</span><span>F</span></div><span class="nombre-l">${l ? l + ' · ' + NOM[l] : 'Sin calificar'}</span></div>`;
+}
+function matriz(bs, acciones) {
+  const IMP = ['alto', 'medio', 'bajo'], ESF = ['S', 'M', 'L'];
+  const celdas = IMP.flatMap((im) => ESF.map((es) => {
+    const dentro = bs.filter((b) => { const a = accionDe(b.id, acciones[b.id]); return a.impacto === im && a.esfuerzo === es; });
+    const clase = im === 'alto' && es === 'S' ? 'rapida' : im === 'bajo' && es === 'L' ? 'dificil' : '';
+    return `<div class="celda ${clase}">${dentro.map((b) => `<b>${b.id}</b>`).join('')}</div>`;
+  }));
+  const filas = IMP.map((im, i) => `<div class="eje">impacto<br>${im}</div>${celdas.slice(i * 3, i * 3 + 3).join('')}`).join('');
+  return `<div class="matriz" role="img" aria-label="Matriz de impacto contra esfuerzo de las acciones de mejora">${filas}<div></div>${ESF.map((x) => `<div class="eje">esfuerzo ${x}</div>`).join('')}</div>`;
+}
+function tablero(e) {
+  const { nivel, razon } = nivelAlcanzado(e.ratings), bs = brechas(e.ratings);
+  const pareja = [e.pareja.a, e.pareja.b].filter(Boolean).join(' y ') || 'Pareja sin registrar';
+  return `<div class="tablero-i"><aside class="hero-i">
+      <section class="panel-i"><h2>Nivel alcanzado</h2><div class="nivel-lcd"><span>${sieteSegmentos(String(nivel), { alto: 90, ancho: 50 })}</span><div><small>NIVEL</small><b>${NIVELES[nivel].nombre}</b></div></div>
+        ${razon ? `<p class="razon-i">${esc(razon)}.</p>` : ''}</section>
+      <section class="panel-i"><h2>Perfil de atributos</h2><div class="radar-c">${radarSVG(e.ratings, { tam: 280, punteado: false, tinta: '#25307a', rejilla: 'rgba(37,48,122,.22)' })}</div></section>
+      <section class="panel-i"><h2>Ficha</h2><dl class="firma-i"><dt>Pareja</dt><dd>${esc(pareja)}</dd><dt>Fecha</dt><dd>${esc(e.fecha)}</dd><dt>Proceso</dt><dd>${PROCESO.nombre} 6.4.9</dd><dt>Curso</dt><dd>Ingeniería de Software II · UAM</dd></dl></section>
+    </aside>
+    <div class="col-i">
+      <section class="panel-i"><h2>Resultados esperados</h2><div class="res-chips">${RESULTADOS.map((r) => `<div class="res-chip"><b>${r.id}</b><span>${esc(r.texto)}</span><i data-e="${e.resultados[r.id] || ''}">${ESTADO_RES[e.resultados[r.id]] || 'sin valorar'}</i></div>`).join('')}</div></section>
+      <section class="panel-i"><h2>Atributos, letra y justificación</h2>${ATRIBUTOS.map((a, i) => { const l = e.ratings[a.id], ev = e.evidencias[a.id] || [];
+        return `<div class="pa-fila" style="--k:${i}"><span class="pa-id">${a.id}</span><div class="pa-nom">${esc(a.nombre)}<small>${esc(e.justificaciones[a.id]) || 'Sin justificación todavía.'}</small>${ev.length ? `<div class="pa-ev">${ev.map((x) => x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.texto)}</a>` : `<a>${esc(x.texto)}</a>`).join('')}</div>` : ''}</div>${medidor(l)}</div>`; }).join('')}</section>
+      <section class="panel-i"><h2>Brechas por impacto y esfuerzo</h2>${bs.length ? matriz(bs, e.acciones) : '<p>Todos los atributos están en F.</p>'}
+        <p class="matriz-nota">Arriba a la izquierda están las acciones de mayor impacto y menor esfuerzo: conviene empezar por ahí.</p></section>
+    </div></div>`;
+}
+
+let modo = 'tab';
 export async function montar(el) {
-  el.innerHTML = `<div class="informe"><div class="barra-i" role="toolbar" aria-label="Acciones del informe">
-    <button type="button" class="btn primario" id="i-imprimir">Imprimir o guardar PDF</button><button type="button" class="btn" id="i-md">Exportar Markdown</button>
+  el.innerHTML = `<div class="informe" data-modo="${modo}"><header class="tab-cab"><div><span class="marca-k">Paso 5</span><h1>Informe</h1></div><p>Resumen visual de la autoevaluación. Cambia a la vista de documento para imprimir o guardar en PDF.</p></header>
+    <div class="barra-i" role="toolbar" aria-label="Acciones del informe">
+    <div class="vista-sel" role="group" aria-label="Vista"><button type="button" class="btn" data-modo="tab" aria-pressed="${modo === 'tab'}">Tablero</button><button type="button" class="btn" data-modo="doc" aria-pressed="${modo === 'doc'}">Documento</button></div>
+    <span class="espacio"></span><button type="button" class="btn primario" id="i-imprimir">Imprimir o guardar PDF</button><button type="button" class="btn" id="i-md">Exportar Markdown</button>
     <button type="button" class="btn" id="i-json">Exportar JSON</button><button type="button" class="btn" id="i-imp">Importar JSON</button>
-    <input type="file" id="i-archivo" accept="application/json,.json" hidden></div><div class="hojas" id="hojas"></div></div>`;
-  const hojas = el.querySelector('#hojas');
-  const pintar = () => { hojas.innerHTML = documento(store.get()); };
+    <input type="file" id="i-archivo" accept="application/json,.json" hidden></div><div id="tab-i"></div><div class="hojas" id="hojas"></div></div>`;
+  const hojas = el.querySelector('#hojas'), tabEl = el.querySelector('#tab-i'), raiz = el.querySelector('.informe');
+  const pintar = () => { tabEl.innerHTML = tablero(store.get()); hojas.innerHTML = documento(store.get()); };
+  el.querySelectorAll('[data-modo]').forEach((b) => { if (b.tagName === 'BUTTON') b.onclick = () => { modo = b.dataset.modo; raiz.dataset.modo = modo; el.querySelectorAll('.vista-sel .btn').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); }; });
   pintar();
   const baja = store.suscribir(pintar);
   const nombre = () => 'iso33020-verificacion-' + store.get().fecha;
-  el.querySelector('#i-imprimir').onclick = () => window.print();
+  el.querySelector('#i-imprimir').onclick = () => { const previo = raiz.dataset.modo; raiz.dataset.modo = 'doc'; window.print(); raiz.dataset.modo = previo; };
   el.querySelector('#i-md').onclick = () => descargar(nombre() + '.md', construirMarkdown(store.get()), 'text/markdown');
   el.querySelector('#i-json').onclick = () => descargar(nombre() + '.json', store.exportar(), 'application/json');
   const archivo = el.querySelector('#i-archivo');

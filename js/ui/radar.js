@@ -3,7 +3,7 @@ const VALOR = { N: 0.08, P: 0.35, L: 0.68, F: 1 };
 
 /** Radar SVG de los 9 atributos. opciones: { tam, punteado, tinta, fondo } */
 export function radarSVG(ratings = {}, { tam = 220, punteado = true, tinta = '#25307a', rejilla = 'rgba(37,48,122,.25)', texto = '#25307a' } = {}) {
-  const c = tam / 2, r = tam / 2 - 26, n = ATRIBUTOS.length;
+  const c = tam / 2, r = tam / 2 - 36, n = ATRIBUTOS.length;
   const punto = (i, k) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / n; return [c + Math.cos(a) * r * k, c + Math.sin(a) * r * k]; };
   const poli = (k) => ATRIBUTOS.map((_, i) => punto(i, k).join(',')).join(' ');
   const datos = ATRIBUTOS.map((a, i) => punto(i, VALOR[ratings[a.id]] ?? 0).join(',')).join(' ');

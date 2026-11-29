@@ -6,6 +6,7 @@ import { hace } from '../ui/vivo.js';
 import { ir } from '../main.js';
 
 const SPRINT = '1800450000002285';
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const nf = (n, d = 0) => (n === null || n === undefined || Number.isNaN(n) ? '–' : Number(n).toFixed(d));
 const chips = (...ids) => `<div class="chips">${ids.map((i) => `<button type="button" class="chip" data-pa="${i}" aria-label="Ir a PA ${i} en la calculadora">PA ${i}</button>`).join('')}</div>`;
 const num = (valor, unidad, etiqueta, cls = '') => `<div class="medida ${cls}"><b class="mono">${valor}</b><small>${unidad}</small><span>${etiqueta}</span></div>`;
@@ -36,11 +37,17 @@ function tarjetaRepo(d) {
     <ul class="lista-chk">${items.map(([n, ok, x]) => `<li class="${ok ? 'si' : 'no'}"><i aria-hidden="true">${ok ? '■' : '□'}</i><span>${n}</span><small>${ok ? x || 'presente' : 'ausente'}</small><span class="sr">${ok ? 'presente' : 'ausente'}</span></li>`).join('')}</ul>${chips('2.2', '3.1')}</article>`;
 }
 
+function sinGithub() {
+  const e = github.estado;
+  const t = e.estado === 'pausa' ? 'GitHub en pausa por el límite de solicitudes; se reanuda solo.' : e.estado === 'error' ? 'No se pudo leer GitHub: ' + esc(e.error || '') : 'Cargando datos de GitHub…';
+  return `<article class="tarjeta ancho3"><h2>GitHub</h2><p class="sin-datos">${t}</p></article>`;
+}
+
 export async function montar(el) {
   function pintar() {
     const d = github.datos, c = clickup.datos;
-    el.innerHTML = `<div class="tablero"><header class="tab-cab"><h1>Evidencia en vivo</h1><p>Cada tarjeta indica a qué atributos alimenta. Los datos de GitHub se piden desde el navegador; los de ClickUp llegan por un snapshot anonimizado.</p></header>
-      <div class="rejilla-tab">${d ? tarjetaCi(d) + tarjetaRepo(d) + tarjetaPr(d) : '<article class="tarjeta ancho2"><h2>GitHub</h2><p class="sin-datos">Cargando datos de GitHub…</p></article>'}
+    el.innerHTML = `<div class="tablero"><header class="tab-cab"><div><span class="marca-k">Datos en vivo</span><h1>Evidencia</h1></div><p>Cada tarjeta indica a qué atributos alimenta. Los datos de GitHub se piden desde el navegador; los de ClickUp llegan por un snapshot anonimizado.</p></header>
+      <div class="rejilla-tab">${d ? tarjetaCi(d) + tarjetaRepo(d) + tarjetaPr(d) : sinGithub()}
       ${c ? tarjetaClickup(c) : '<article class="tarjeta ancho3"><h2>ClickUp</h2><p class="sin-datos">Aún no hay snapshot de ClickUp. La Action lo genera cada 15 minutos.</p></article>'}</div></div>`;
     el.querySelectorAll('[data-pa]').forEach((b) => (b.onclick = () => { store.mutar((s) => { s.seleccion = b.dataset.pa; }, { historia: false }); ir('calculadora'); }));
   }

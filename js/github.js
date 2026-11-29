@@ -132,6 +132,9 @@ async function ciclo() {
   avisar();
 }
 
+/** Lectura puntual de una ruta de la API (con ETag), para otros módulos. */
+export async function leer(ruta) { try { return (await get(ruta)).cuerpo; } catch { return null; } }
+
 export const github = {
   estado, get datos() { return datos; },
   suscribir(f) { oyentes.add(f); return () => oyentes.delete(f); },

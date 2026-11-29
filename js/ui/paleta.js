@@ -25,8 +25,9 @@ export function abrirPaleta(api) {
     const c = [];
     for (const v of api.vistas) c.push({ t: `Ir a ${v.nombre}`, k: `⌘${api.vistas.indexOf(v) + 1}`, f: () => api.ir(v.id) });
     for (const a of ATRIBUTOS) c.push({ t: `Atributo PA ${a.id} ${a.nombre}`, k: a.id, f: () => { store.mutar((s) => { s.seleccion = a.id; }, { historia: false }); api.ir('calculadora'); } });
-    c.push({ t: 'Cambiar tema claro u oscuro', f: api.tema }, { t: 'Modo presentación', k: '⌘⇧P', f: api.presentacion }, { t: 'Pantalla completa', f: api.pantallaCompleta },
-      { t: 'Colapsar o expandir barra lateral', k: '⌘\\', f: api.lateral }, { t: 'Ajustes', f: api.ajustes },
+    for (const [p, n] of [['left','izquierda'],['right','derecha'],['top','arriba'],['bottom','abajo']]) c.push({ t: `Mover la barra a ${n}`, f: () => api.mover(p) });
+    c.push({ t: 'Cambiar fondo grafito o papel', f: api.tema }, { t: 'Modo presentación', k: '⌘⇧P', f: api.presentacion }, { t: 'Pantalla completa', f: api.pantallaCompleta },
+      { t: 'Ocultar o mostrar la barra', k: '⌘\\', f: api.lateral }, { t: 'Ajustes', f: api.ajustes },
       { t: 'Deshacer', k: '⌘Z', f: () => toast(store.deshacer() ? 'Deshecho' : 'Nada que deshacer') }, { t: 'Rehacer', k: '⌘⇧Z', f: () => toast(store.rehacer() ? 'Rehecho' : 'Nada que rehacer') },
       { t: 'Exportar informe en Markdown', f: () => descargar(`iso33020-verificacion-${store.get().fecha}.md`, construirMarkdown(store.get()), 'text/markdown') },
       { t: 'Exportar evaluación en JSON', f: () => descargar(`iso33020-verificacion-${store.get().fecha}.json`, store.exportar(), 'application/json') });

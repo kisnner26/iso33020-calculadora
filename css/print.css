@@ -1,11 +1,12 @@
 @page { size: A4; margin: 14mm 14mm 16mm; }
 @media print {
   html, body { height: auto; overflow: visible; background: #fff; }
-  body::before, .titulo, .lateral, .estado, .toast-zona, .barra-i, .tip { display: none !important; }
-  #app { display: block; }
-  .ventana { width: auto; height: auto; display: block; border: 0; border-radius: 0; box-shadow: none; background: #fff; overflow: visible; }
-  .cuerpo { display: block; } .principal { overflow: visible; } .vista { position: static; overflow: visible; animation: none; }
-  .informe { padding: 0; } .hojas { display: block; }
+  .dock, .estado, .toast-zona, .barra-i, .tip, .tablero-i, .salir-pres, .pos-menu { display: none !important; }
+  #app { height: auto; }
+  .app { display: block; width: auto; height: auto; background: #fff; overflow: visible; animation: none; }
+  .principal { overflow: visible; } .vista { position: static; overflow: visible; animation: none; }
+  .informe { padding: 0; max-width: none; }
+  .hojas { display: block !important; }
   .pag { width: auto; min-height: 0; padding: 0; box-shadow: none; background: #fff; font-size: 10.5pt; page-break-after: always; break-after: page; }
   .pag:last-child { page-break-after: auto; break-after: auto; }
   .portada { min-height: 240mm; } .portada h1 { margin-top: 70mm; font-size: 30pt; }

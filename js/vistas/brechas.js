@@ -24,7 +24,7 @@ export async function montar(el) {
   function pintar() {
     const e = store.get(), r = nivelAlcanzado(e.ratings), lista = brechas(e.ratings);
     const sig = NIVELES[r.nivel + 1];
-    el.innerHTML = `<div class="hoja brechas"><header class="tab-cab"><h1>Brechas y mejoras</h1><p>Lo que separa cada atributo de F y la acción concreta para cerrarlo. Todo es editable.</p></header>
+    el.innerHTML = `<div class="hoja brechas"><header class="tab-cab"><div><span class="marca-k">Plan de cierre</span><h1>Brechas y mejoras</h1></div><p>Lo que separa cada atributo de F y la acción concreta para cerrarlo. Todo es editable.</p></header>
       <section class="escalera">${escalera(r.nivel)}
         <div class="bloquea"><h2>${sig ? `Para subir al nivel ${sig.nivel} (${sig.nombre})` : 'Nivel máximo alcanzado'}</h2>
           ${r.razon ? `<p class="mono">${esc(r.razon)}</p>` : '<p>No hay bloqueos.</p>'}

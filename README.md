@@ -23,9 +23,17 @@ La aplicación es una ventana de escritorio con una calculadora: se elige un atr
 - **Informe:** vista imprimible (3 páginas A4), exportación a Markdown y JSON, e importación de JSON.
 - **Teclado:** `1` a `9` eligen atributo, `n p l f` califican, `j` abre la justificación, `Enter` calcula, `m` cambia el modo del visor, `?` muestra todos los atajos. `⌘K` abre la paleta de comandos (por ejemplo `pa 2.2 l`) y `⌘⇧P` el modo presentación.
 
-![Evidencia en vivo](docs/capturas/evidencia.png)
+![Proceso](docs/capturas/proceso.png)
 ![Brechas](docs/capturas/brechas.png)
 ![Informe](docs/capturas/informe.png)
+
+## Interfaz
+
+Pantalla completa, sin ventana simulada. La barra de navegación es una hilera de teclas con relieve, como la calculadora, y puede ir a la izquierda, derecha, arriba o abajo; arriba y abajo funciona como una barra de tareas de solo iconos. La pestaña que asoma en su borde la oculta o la mueve (también `⌘\` y la paleta `⌘K`). Todas las cifras se muestran en visores tipo LCD.
+
+## Asistente local (opcional)
+
+`node scripts/asistente.mjs` abre un puente en `127.0.0.1:8787` que usa la herramienta de línea de comandos que ya tengas instalada y autenticada con tu suscripción (sin claves de API). Le da como contexto los archivos `.md` y `.json` de las carpetas del hilo y el estado de la calculadora, de modo que se puede preguntar sin repetir contexto. Con el puente activo, la pantalla Proceso también ofrece los nombres de las personas del proyecto (colaboradores de GitHub y miembros de ClickUp). Los nombres de ClickUp solo pasan por tu computadora: no se guardan en el repositorio ni en `datos/clickup.json`. El asistente propone; nunca guarda una calificación sin que la confirmes.
 
 ## Datos en vivo
 

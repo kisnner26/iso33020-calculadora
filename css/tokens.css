@@ -2,6 +2,7 @@
   --fuente-ui: 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --fuente-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
+  /* identidad de la calculadora */
   --chasis: #f3f2ee;
   --tecla: #fbfbf9;
   --tecla-borde: #d6d4cd;
@@ -12,34 +13,33 @@
   --shift: #f0a33a;
   --alpha: #e8577e;
   --verde: #2fa57c;
-  --verde-claro: #8fd1b8;
   --rojo: #b2332f;
-
-  --n: #b2332f;
-  --p: #f0a33a;
-  --l: #8fd1b8;
-  --f: #2fa57c;
+  --n: #b2332f; --p: #f0a33a; --l: #8fd1b8; --f: #2fa57c;
 
   --radio: 14px;
-  --radio-sm: 8px;
   --anillo: 0 0 0 2px var(--shift);
 
-  --escritorio: #16171a;
-  --ventana: #1d1e22;
-  --ventana-2: #25262b;
-  --linea: rgba(255, 255, 255, .08);
+  /* escritorio (detrás de los chasis) */
+  --fondo: #17181b;
+  --fondo-2: #1f2024;
+  --punto: rgba(255,255,255,.055);
+  --linea: rgba(255,255,255,.09);
   --texto: #ecebe6;
-  --texto-2: #9a9993;
+  --texto-2: #a3a29b;
   --acento: #f0a33a;
+
+  /* superficies de chasis (claras) */
+  --papel: #f3f2ee;
+  --papel-2: #fbfbf9;
+  --papel-borde: #d6d4cd;
+  --tinta: #232427;
+  --tinta-2: #6b6a63;
+  --sombra-chasis: 0 1px 0 #fff inset, 0 -2px 0 #d9d7cf inset, 0 18px 40px rgba(0,0,0,.38), 0 2px 5px rgba(0,0,0,.3);
 }
-[data-tema='claro'] {
-  --escritorio: #c9c7c0;
-  --ventana: #f6f5f1;
-  --ventana-2: #ebe9e3;
-  --linea: rgba(0, 0, 0, .1);
-  --texto: #1b1c1f;
-  --texto-2: #5f5e59;
+[data-tema='papel'] {
+  --fondo: #d9d6cc; --fondo-2: #cfccc1; --punto: rgba(0,0,0,.08); --linea: rgba(0,0,0,.14);
+  --texto: #1b1c1f; --texto-2: #55544e;
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; }
 }

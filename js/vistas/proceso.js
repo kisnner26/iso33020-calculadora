@@ -1,19 +1,21 @@
 import { store } from '../store.js';
 import { PROCESO, RESULTADOS } from '../modelo.js';
 import { resultadoSugerido } from '../evidencia.js';
+import { personas } from '../personas.js';
 import { toast } from '../ui/toast.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const OPC = [['cumplido', 'Cumplido'], ['parcial', 'Parcial'], ['no', 'No']];
+const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
 export async function montar(el) {
   const e = store.get();
   el.innerHTML = `<div class="hoja proceso">
-    <header class="tab-cab"><h1>Proceso a evaluar</h1><p>Autoevaluación del proceso de verificación, acotada a las pruebas del proyecto.</p></header>
+    <header class="tab-cab"><div><span class="marca-k">Paso 1 y 2</span><h1>Proceso a evaluar</h1></div><p>Autoevaluación del proceso de verificación, acotada a las pruebas del proyecto. Al pulsar un integrante se ofrecen las personas que participan en el repositorio y en ClickUp.</p></header>
     <div class="ficha">
       <section class="bloque"><h2>Pareja</h2>
-        <label>Integrante 1<input id="pa-a" type="text" autocomplete="off" value="${esc(e.pareja.a)}"></label>
-        <label>Integrante 2<input id="pa-b" type="text" autocomplete="off" value="${esc(e.pareja.b)}"></label>
+        <label>Integrante 1<input id="pa-a" type="text" autocomplete="off" role="combobox" aria-expanded="false" value="${esc(e.pareja.a)}"><div class="sugs" id="sug-a" hidden role="listbox"></div></label>
+        <label>Integrante 2<input id="pa-b" type="text" autocomplete="off" role="combobox" aria-expanded="false" value="${esc(e.pareja.b)}"><div class="sugs" id="sug-b" hidden role="listbox"></div></label>
         <label>Fecha<input id="pa-fecha" type="date" value="${esc(e.fecha)}"></label></section>
       <section class="bloque"><h2>Proceso</h2>
         <dl class="datos"><dt>Proceso</dt><dd>${PROCESO.nombre} (${PROCESO.norma})</dd><dt>Alcance</dt><dd>${PROCESO.alcance}</dd>
@@ -23,8 +25,36 @@ export async function montar(el) {
     <h2 class="sub-g">Resultados esperados</h2>
     <div class="resultados" id="resultados"></div></div>`;
 
-  const campo = (id, clave) => el.querySelector(id).addEventListener('input', (ev) => store.mutar((s) => { if (clave === 'fecha') s.fecha = ev.target.value; else s.pareja[clave] = ev.target.value; }, { historia: false }));
-  campo('#pa-a', 'a'); campo('#pa-b', 'b'); campo('#pa-fecha', 'fecha');
+  // Autocompletado de integrantes
+  let gente = [];
+  personas().then((l) => { gente = l; });
+  for (const k of ['a', 'b']) {
+    const inp = el.querySelector('#pa-' + k), lista = el.querySelector('#sug-' + k);
+    let sel = 0, visibles = [];
+    const pintar = () => {
+      const q = norm(inp.value.trim()), otro = norm(store.get().pareja[k === 'a' ? 'b' : 'a'] || '');
+      visibles = gente.filter((p) => norm(p.nombre) !== otro && (!q || norm(p.nombre).includes(q))).slice(0, 30);
+      sel = Math.min(sel, Math.max(0, visibles.length - 1));
+      lista.innerHTML = visibles.length
+        ? `<div class="cab">${gente.length} personas del proyecto</div>` + visibles.map((p, i) => `<button type="button" role="option" data-i="${i}" class="${i === sel ? 'sel' : ''}">${p.avatar ? `<img src="${esc(p.avatar)}&s=48" alt="">` : `<span class="av">${esc(p.nombre.slice(0, 2).toUpperCase())}</span>`}<span>${esc(p.nombre)}</span><small>${esc(p.origen)}${p.extra ? ' · ' + esc(p.extra) : ''}</small></button>`).join('')
+        : `<div class="cab">${gente.length ? 'Sin coincidencias; puedes escribir el nombre' : 'Cargando personas o sin datos; escribe el nombre'}</div>`;
+      lista.hidden = false; inp.setAttribute('aria-expanded', 'true');
+    };
+    const cerrar = () => { lista.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+    const elegir = (p) => { inp.value = p.nombre; store.mutar((s) => { s.pareja[k] = p.nombre; }, { historia: false }); cerrar(); toast(`${p.nombre} añadido`); };
+    inp.addEventListener('focus', async () => { if (!gente.length) gente = await personas(); pintar(); });
+    inp.addEventListener('click', pintar);
+    inp.addEventListener('input', () => { store.mutar((s) => { s.pareja[k] = inp.value; }, { historia: false }); sel = 0; pintar(); });
+    inp.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowDown') { ev.preventDefault(); sel = Math.min(sel + 1, visibles.length - 1); pintar(); }
+      else if (ev.key === 'ArrowUp') { ev.preventDefault(); sel = Math.max(sel - 1, 0); pintar(); }
+      else if (ev.key === 'Enter' && !lista.hidden && visibles[sel]) { ev.preventDefault(); elegir(visibles[sel]); }
+      else if (ev.key === 'Escape') cerrar();
+    });
+    lista.addEventListener('pointerdown', (ev) => { const b = ev.target.closest('[data-i]'); if (b) { ev.preventDefault(); elegir(visibles[+b.dataset.i]); } });
+    inp.addEventListener('blur', () => setTimeout(cerrar, 120));
+  }
+  el.querySelector('#pa-fecha').addEventListener('input', (ev) => store.mutar((s) => { s.fecha = ev.target.value; }, { historia: false }));
 
   const cont = el.querySelector('#resultados');
   function pintar() {
