@@ -1,0 +1,72 @@
+/* Sistema de diseño: espacio, simetría y ritmo comunes a todas las pantallas. Se carga al final. */
+:root { --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --radio-panel: 22px; }
+
+/* Contenedor y cabecera de página */
+.tablero, .hoja, .informe { max-width: 1360px; padding: 40px 48px 80px; margin: 0 auto; }
+.tab-cab { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--e6); margin-bottom: var(--e6); padding-bottom: var(--e5); border-bottom: 1px solid var(--linea); }
+.tab-cab h1 { font-size: 38px; line-height: 1.05; letter-spacing: -.025em; }
+.tab-cab .marca-k { margin-bottom: var(--e2); }
+.tab-cab p { max-width: 50ch; font-size: 14px; line-height: 1.55; padding-bottom: 2px; }
+.sub-g { margin: var(--e7) 0 var(--e4); }
+.hoja > .sub-g:first-of-type { margin-top: var(--e6); }
+
+/* Paneles: mismo aire en todos */
+.tarjeta, .bloque, .escalera, .panel-i, .resumen-b { padding: var(--e5) 28px; border-radius: var(--radio-panel); }
+.tarjeta { gap: var(--e4); }
+.rejilla-tab, .ficha, .resultados, .lista-brechas, .tablero-i, .col-i, .hero-i, .top-b, .cmmi-hero, .cmmi-esc, .cmmi-pasos, .chat, .chat-lado { gap: var(--e5); }
+.ficha { grid-template-columns: 1fr 1fr; }
+.rejilla-tab { grid-template-columns: repeat(2, 1fr); }
+.tarjeta.ancho2 { grid-column: span 1; } .tarjeta.ancho3 { grid-column: span 2; }
+.medidas { gap: var(--e4); }
+.medida { min-width: 128px; }
+.lista-chk { grid-template-columns: repeat(3, 1fr); gap: var(--e3) var(--e6); }
+.dos-col { gap: var(--e6); }
+.chips { padding-top: var(--e2); }
+.resultados { grid-template-columns: repeat(3, 1fr); }
+.ficha-res { padding: var(--e5) 24px; border-radius: 20px; gap: var(--e4); }
+.bloque { gap: var(--e4); }
+
+/* Calculadora */
+.calc-layout { gap: var(--e6); padding: 28px 40px 32px; }
+.chasis { padding: 22px 22px 24px; gap: var(--e4); }
+.contexto { padding: 26px 30px 30px; gap: var(--e5); }
+.preguntas { gap: var(--e3); } .pregunta { padding: 16px 18px; }
+
+/* Brechas */
+.resumen-b { padding: 20px 28px; gap: var(--e6); }
+.top-b { gap: var(--e5); } .top-k { padding: 18px 20px; border-radius: 20px; }
+.tabla-b { gap: var(--e3); } .cab-br { padding: 12px 18px; }
+.barra-b { margin: var(--e7) 0 var(--e4); }
+.ed-br { padding: 6px 22px 22px 86px; gap: var(--e4); }
+
+/* Informe */
+.barra-i { padding: 0 0 var(--e5); gap: var(--e3); }
+.tablero-i { grid-template-columns: 360px 1fr; }
+.pa-fila { padding: var(--e4) 0; gap: var(--e5); }
+
+/* Asistente */
+.chat { height: calc(100vh - 230px); min-height: 520px; grid-template-columns: 320px 1fr; }
+
+/* Dock: más aire */
+.app[data-dock='left'] .dock-in, .app[data-dock='right'] .dock-in { padding: 18px 14px; gap: var(--e3); }
+.dock-grupo { gap: 10px; }
+
+@media (max-width: 1100px) {
+  .tablero, .hoja, .informe { padding: 28px 24px 64px; }
+  .rejilla-tab, .ficha { grid-template-columns: 1fr; } .tarjeta.ancho3 { grid-column: span 1; }
+  .lista-chk { grid-template-columns: 1fr 1fr; } .tab-cab { flex-direction: column; align-items: flex-start; }
+}
+
+/* Auditoría: igualar alturas y repartir cifras en columnas simétricas */
+.medidas { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.medida { min-width: 0; }
+.ficha-res header { min-height: 3.2em; align-items: flex-start; }
+.ficha-res .sug { min-height: 2.6em; }
+.resumen-b { grid-template-columns: 340px 1fr auto; }
+.esc-mini svg { max-height: 92px; }
+.tarjeta .chips { margin-top: auto; }
+.dos-col > div { min-width: 0; display: flex; flex-direction: column; gap: var(--e4); }
+.cmmi-hero .panel-i { display: flex; flex-direction: column; gap: var(--e4); }
+.cmmi-hero .panel-i > h2 { margin: 0; }
+.dos-col .medidas { grid-template-columns: repeat(3, 1fr); gap: var(--e3); }
+.dos-col .medida { padding: 9px 12px 8px; } .dos-col .medida b { font-size: 30px; }

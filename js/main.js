@@ -16,6 +16,7 @@ export const vistas = [
   { id: 'evidencia', nombre: 'Evidencia', icono: 'evidencia', modulo: './vistas/evidencia.js' },
   { id: 'brechas', nombre: 'Brechas', icono: 'brechas', modulo: './vistas/brechas.js' },
   { id: 'informe', nombre: 'Informe', icono: 'informe', modulo: './vistas/informe.js' },
+  { id: 'cmmi', nombre: 'CMMI', icono: 'cmmi', modulo: './vistas/cmmi.js' },
   { id: 'asistente', nombre: 'Asistente', icono: 'asistente', modulo: './vistas/asistente.js' },
 ];
 
@@ -108,7 +109,7 @@ function atajosGlobales() {
     const k = e.key.toLowerCase();
     if (k === 'k') { e.preventDefault(); paleta(); }
     else if (e.shiftKey && k === 'p') { e.preventDefault(); presentacion(); }
-    else if (/^[1-6]$/.test(e.key)) { e.preventDefault(); ir(vistas[+e.key - 1].id); }
+    else if (/^[1-7]$/.test(e.key)) { e.preventDefault(); ir(vistas[+e.key - 1].id); }
     else if (e.key === '\\') { e.preventDefault(); alternarLateral(); }
     else if (k === 'z' && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { e.preventDefault(); if (e.shiftKey ? store.rehacer() : store.deshacer()) toast(e.shiftKey ? 'Rehecho' : 'Deshecho'); }
   });
