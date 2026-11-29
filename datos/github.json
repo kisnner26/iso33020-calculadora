@@ -1,0 +1,223 @@
+{
+ "generado": "2026-11-29T19:55:27.922Z",
+ "fuente": "GitHub Nell16/sistema-evaluaciones, datos públicos agregados",
+ "datos": {
+  "ci": {
+   "total": 30,
+   "validos": 28,
+   "tasa": 32.142857142857146,
+   "exitosos": 9,
+   "durMedia": 260.39285714285717,
+   "serie": [
+    {
+     "ok": false,
+     "dur": 113,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46098205795"
+    },
+    {
+     "ok": false,
+     "dur": 118,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46098210283"
+    },
+    {
+     "ok": false,
+     "dur": 101,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46098213740"
+    },
+    {
+     "ok": true,
+     "dur": 136,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46098218769"
+    },
+    {
+     "ok": false,
+     "dur": 76,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46110410636"
+    },
+    {
+     "ok": true,
+     "dur": 82,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46112880102"
+    },
+    {
+     "ok": true,
+     "dur": 89,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46112890983"
+    },
+    {
+     "ok": false,
+     "dur": 4556,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46112896826"
+    },
+    {
+     "ok": false,
+     "dur": 102,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46113513597"
+    },
+    {
+     "ok": true,
+     "dur": 86,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46118377093"
+    },
+    {
+     "ok": true,
+     "dur": 97,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46118456336"
+    },
+    {
+     "ok": true,
+     "dur": 86,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46118629759"
+    },
+    {
+     "ok": false,
+     "dur": 97,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46164478535"
+    },
+    {
+     "ok": false,
+     "dur": 111,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167223970"
+    },
+    {
+     "ok": false,
+     "dur": 99,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167227819"
+    },
+    {
+     "ok": false,
+     "dur": 85,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167231867"
+    },
+    {
+     "ok": false,
+     "dur": 109,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167234130"
+    },
+    {
+     "ok": false,
+     "dur": 120,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167238250"
+    },
+    {
+     "ok": false,
+     "dur": 113,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167242878"
+    },
+    {
+     "ok": false,
+     "dur": 115,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167243763"
+    },
+    {
+     "ok": true,
+     "dur": 115,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167248371"
+    },
+    {
+     "ok": false,
+     "dur": 83,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167436571"
+    },
+    {
+     "ok": false,
+     "dur": 119,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46180741867"
+    },
+    {
+     "ok": false,
+     "dur": 102,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46180748158"
+    },
+    {
+     "ok": false,
+     "dur": 98,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46180754909"
+    },
+    {
+     "ok": true,
+     "dur": 98,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46180761971"
+    },
+    {
+     "ok": false,
+     "dur": 80,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46188904284"
+    },
+    {
+     "ok": true,
+     "dur": 105,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46188960975"
+    }
+   ],
+   "ultimo": {
+    "fecha": "2026-11-29T18:06:40Z",
+    "conclusion": "action_required",
+    "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46293344286"
+   }
+  },
+  "pr": {
+   "abiertos": 36,
+   "fusionados": 5,
+   "fusionados30d": 5,
+   "medianaHoras": 2.1616666666666666,
+   "muestra": 5,
+   "revisionPct": 80,
+   "testingOkPct": 20,
+   "ultimos": [
+    {
+     "n": 217,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/pull/217"
+    },
+    {
+     "n": 216,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/pull/216"
+    },
+    {
+     "n": 214,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/pull/214"
+    },
+    {
+     "n": 213,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/pull/213"
+    },
+    {
+     "n": 200,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/pull/200"
+    }
+   ]
+  },
+  "main": {
+   "ciOk": "success",
+   "testingOk": "skipped",
+   "nombres": [
+    "ci-ok",
+    "testing-ok",
+    "reglas",
+    "backend-build",
+    "frontend-build",
+    "servidor"
+   ]
+  },
+  "repo": {
+   "pruebas": 14,
+   "evidencias": 79,
+   "migraciones": 13,
+   "contributing": true,
+   "plantillaPr": true,
+   "codeowners": true,
+   "flujo": true,
+   "rotacion": true,
+   "traspaso": true,
+   "guiaTest": false,
+   "areas": {
+    "req": 2,
+    "dis": 12,
+    "pru": 399,
+    "ges": 9
+   },
+   "truncado": false
+  },
+  "bugs": 0
+ }
+}
