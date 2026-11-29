@@ -49,6 +49,8 @@ Se instala una vez y arranca solo al iniciar sesión (launchd en macOS, systemd 
 
 - **Seguridad:** el puente solo escucha en `127.0.0.1`, solo acepta orígenes conocidos y exige un token que se genera cuando tú pulsas "Permitir" (se guarda en `~/.iso33020/puente.json`, modo 600).
 - **Contexto:** los documentos públicos del repositorio (flujo, rotación, traspaso, guía de pruebas, plantilla de PR) más, si existen en tu equipo, tus carpetas de hilo (`HILO_DIRS`). Los nombres de ClickUp, si tienes token, solo pasan por tu equipo y no se publican.
+- **Modelo:** el chat usa Claude Code con Sonnet 5.5 y esfuerzo bajo (`ASISTENTE_MODELO` y `ASISTENTE_ESFUERZO` lo cambian).
+- **Modo agente:** el modelo propone acciones reales y el puente las ejecuta en tu equipo: leer y escribir en GitHub (con tu sesión de `gh`) y en ClickUp (con tu token), leer y escribir archivos del proyecto, ejecutar comandos y rellenar la calculadora. Las lecturas se hacen solas; **todo lo que escribe o ejecuta espera tu Aprobar**, y lo aprobado es exactamente lo propuesto. Solo actúa sobre los repositorios y listas de la lista permitida (`AGENTE_REPOS`, `AGENTE_RAIZ`), sin borrados ni fusiones, y cada acción queda en `~/.iso33020/agente.log`. Necesita el puente conectado.
 - **Safari:** si no conecta desde la página publicada, abre la app desde `http://127.0.0.1:8787/app/`, que sirve la misma versión publicada desde el propio puente.
 - El asistente propone; nunca guarda una calificación sin que la confirmes.
 

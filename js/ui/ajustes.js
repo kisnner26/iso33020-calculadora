@@ -20,7 +20,7 @@ function bloqueAsistente() {
   const disp = d?.proveedores || {};
   return `<div class="aj-estado">${estado}</div>
     <div class="aj-prov" role="radiogroup" aria-label="Herramienta del asistente">${Object.entries(PROV).map(([k, n]) => `<button type="button" role="radio" aria-checked="${prov === k}" data-prov="${k}" class="op ${prov === k ? 'sel' : ''}">${n}${d && disp[k] === false ? '<small>no encontrado</small>' : ''}</button>`).join('')}</div>
-    <small class="aj-nota">Se usa la sesión que tengas iniciada en tu equipo con esa herramienta. No se guardan claves.${d && disp[prov] === false ? ` <b>${PROV[prov]} no está instalado en este equipo.</b>` : ''}</small>
+    <small class="aj-nota">${prov === 'claude' && d?.modelo ? `Modelo: <b>${d.modelo}</b>, esfuerzo <b>${d.esfuerzo}</b>. ` : ''}Se usa la sesión que tengas iniciada en tu equipo con esa herramienta. No se guardan claves.${d && disp[prov] === false ? ` <b>${PROV[prov]} no está instalado en este equipo.</b>` : ''}</small>
     <div class="acciones izq">${accion}</div>`;
 }
 
@@ -58,6 +58,7 @@ export function abrirAjustes(tab) {
           <span class="aj-fila"><span><input type="checkbox" id="aj-cu-rec"> Recordar en este navegador</span><button type="button" class="btn" id="aj-cu-probar">Probar</button></span>
           <small>Solo lectura. Se usa desde tu navegador y no se publica en ningún sitio.</small></label></section>
       <section class="aj-sec" data-sec="general">
+        <label class="aj-fila"><span>Aprobar solas las acciones del agente dentro de la calculadora (GitHub, ClickUp y comandos siempre piden tu aprobación)</span><input type="checkbox" id="aj-agauto"></label>
         <label class="aj-fila"><span>Pasar al siguiente atributo tras calificar</span><input type="checkbox" id="aj-avance"></label>
         <label class="aj-fila"><span>Sonido de clic en las teclas y en el cálculo</span><input type="checkbox" id="aj-sonido"></label>
         <div class="aj-fila"><span>Oculta la barra y agranda la calculadora para el proyector.</span><button type="button" class="btn" id="aj-pres">Modo presentación</button></div>
@@ -72,7 +73,7 @@ export function abrirAjustes(tab) {
     d.querySelector('#aj-tuto').onclick = () => { d.close(); abrirTutorial(); };
     d.querySelector('#aj-cu-probar').onclick = async () => { tokenCu.set(d.querySelector('#aj-cu').value, d.querySelector('#aj-cu-rec').checked); const r = await miembrosClickUp(); toast(r.personas.length ? `ClickUp conectado: ${r.personas.length} personas` : `ClickUp: ${r.error || 'sin personas'}`); };
     d.querySelector('#aj-guardar').onclick = () => {
-      store.mutar((s) => { s.ajustes.sonido = d.querySelector('#aj-sonido').checked; s.ajustes.autoAvance = d.querySelector('#aj-avance').checked; }, { historia: false });
+      store.mutar((s) => { s.ajustes.sonido = d.querySelector('#aj-sonido').checked; s.ajustes.autoAvance = d.querySelector('#aj-avance').checked; s.ajustes.agenteAuto = d.querySelector('#aj-agauto').checked; }, { historia: false });
       tokenCu.set(d.querySelector('#aj-cu').value, d.querySelector('#aj-cu-rec').checked);
       const t = d.querySelector('#aj-token').value;
       if (t !== token.get()) { token.set(t); github.cancelar(); github.refrescar(); }
@@ -101,6 +102,7 @@ export function abrirAjustes(tab) {
   d._pintar(); d._mostrar(tabActual); asistente.refrescar();
   d.querySelector('#aj-sonido').checked = !!store.get().ajustes.sonido;
   d.querySelector('#aj-avance').checked = store.get().ajustes.autoAvance !== false;
+  d.querySelector('#aj-agauto').checked = !!store.get().ajustes.agenteAuto;
   d.querySelector('#aj-token').value = token.get();
   d.querySelector('#aj-cu').value = tokenCu.get(); d.querySelector('#aj-cu-rec').checked = tokenCu.recordado();
   d.showModal();

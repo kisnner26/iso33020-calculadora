@@ -36,8 +36,7 @@ case "$(uname)" in
 </dict></plist>
 EOF
     launchctl bootout "gui/$(id -u)/io.iso33020.puente" >/dev/null 2>&1 || true
-    launchctl bootstrap "gui/$(id -u)" "$PLIST"
-    launchctl kickstart -k "gui/$(id -u)/io.iso33020.puente" >/dev/null 2>&1 || true ;;
+    launchctl bootstrap "gui/$(id -u)" "$PLIST" ;;
   Linux)
     U="$HOME/.config/systemd/user"; mkdir -p "$U"
     cat > "$U/iso33020-puente.service" <<EOF

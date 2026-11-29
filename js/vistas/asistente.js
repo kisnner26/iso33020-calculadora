@@ -4,12 +4,18 @@ import { nivelAlcanzado } from '../calculo.js';
 import { github } from '../github.js';
 import { clickup } from '../clickup.js';
 import { evidenciaDe, sugerencia } from '../evidencia.js';
-import { estadoPuente, preguntar, proveedor, asistente } from '../puente.js';
+import { estadoPuente, preguntar, proveedor, asistente, agente, resolverAccion, registroAgente } from '../puente.js';
+import { ir } from '../main.js';
 import { abrirAjustes } from '../ui/ajustes.js';
 import { toast } from '../ui/toast.js';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const historial = []; // se conserva al cambiar de pantalla
+const conv = [];      // conversación que ve el agente (texto, acciones y resultados)
+let modoAgente = true;
+let infoPuente = null;
+const RIESGO = { lectura: ['LECTURA', 'lec'], escritura: ['ESCRITURA', 'esc'], local: ['LOCAL', 'loc'], app: ['CALCULADORA', 'app'] };
+const nombreModelo = (m) => (m ? m.replace(/^claude-/, '').replace(/-(\d+)-(\d+)$/, ' $1.$2').replace(/-/g, ' ').toUpperCase() : '');
 
 function resumenEstado() {
   const e = store.get(), n = nivelAlcanzado(e.ratings), id = e.seleccion, a = atributo(id);
@@ -53,9 +59,10 @@ export async function montar(el) {
       <div class="panel-i"><h2>Conexión</h2><div class="estado-asist" id="as-estado"><i class="punto" data-e="cargando"></i><span>Buscando puente…</span></div>
         <p class="ayuda-asist" id="as-ayuda" style="margin-top:10px"></p></div>
       <div class="panel-i"><h2>Contexto que ve</h2><div class="ctx-chips" id="as-ctx"></div></div>
+      <div class="panel-i"><h2>Acciones recientes</h2><div id="as-reg" class="reg-lista"><small class="nota-t">Sin acciones todavía.</small></div></div>
       <div class="panel-i"><h2>Consultas rápidas</h2><div class="rapidas" id="as-rapidas">${RAPIDAS.map(([t], i) => `<button type="button" class="tecla-r" data-r="${i}"><span class="n mono">${i + 1}</span>${t}</button>`).join('')}</div></div>
     </aside>
-    <section class="chat-caja"><header class="chat-cab"><span class="lcd-tira" id="as-tira"></span><button type="button" class="btn" id="as-limpiar">Nueva conversación</button></header>
+    <section class="chat-caja"><header class="chat-cab"><span class="lcd-tira" id="as-tira"></span><span class="cab-bot"><button type="button" class="btn" id="as-agente" aria-pressed="true" data-tip="El agente propone acciones reales; tú las apruebas">Modo agente</button><button type="button" class="btn" id="as-limpiar">Nueva conversación</button></span></header>
       <div class="chat-hilo" id="as-hilo" aria-live="polite"></div>
       <form class="chat-form" id="as-form"><label class="sr" for="as-q">Pregunta</label><textarea id="as-q" rows="1" placeholder="Escribe tu pregunta… (Enter envía, Shift+Enter salto de línea)"></textarea><button class="btn primario" type="submit" id="as-enviar">Enviar</button></form></section></div></div>`;
   const hilo = el.querySelector('#as-hilo'), q = el.querySelector('#as-q'), form = el.querySelector('#as-form');
@@ -64,10 +71,11 @@ export async function montar(el) {
   function contexto() {
     const e = store.get(), a = atributo(e.seleccion), n = nivelAlcanzado(e.ratings);
     el.querySelector('#as-ctx').innerHTML = [`PA ${a.id}`, `nivel ${n.nivel}`, `${Object.keys(e.ratings).length}/9 calificados`, github.datos ? 'GitHub en vivo' : 'GitHub sin datos', clickup.datos ? 'ClickUp' : 'ClickUp sin datos'].map((t) => `<span class="ctx-chip">${esc(t)}</span>`).join('');
-    el.querySelector('#as-tira').innerHTML = `<b>${proveedor() === 'codex' ? 'CODEX' : 'CLAUDE CODE'}</b><span>PA ${a.id}</span><span>NIVEL ${n.nivel}</span>`;
+    el.querySelector('#as-tira').innerHTML = `<b>${proveedor() === 'codex' ? 'CODEX' : (nombreModelo(infoPuente?.modelo) || 'CLAUDE CODE')}</b>${proveedor() === 'codex' ? '' : `<span>${(infoPuente?.esfuerzo || 'low') === 'low' ? 'ESFUERZO BAJO' : String(infoPuente?.esfuerzo || '').toUpperCase()}</span>`}<span>PA ${a.id}</span><span>NIVEL ${n.nivel}</span>`;
+    const bt = el.querySelector('#as-agente'); if (bt) bt.setAttribute('aria-pressed', String(modoAgente));
   }
   async function sondear() {
-    const s = await estadoPuente(); ok = !!s?.emparejado;
+    const s = await estadoPuente(); ok = !!s?.emparejado; infoPuente = s;
     const caja = el.querySelector('#as-estado'), ayuda = el.querySelector('#as-ayuda');
     el.querySelector('.chat').dataset.fase = !s ? 'sin' : ok ? 'ok' : 'par';
     const nombre = proveedor() === 'codex' ? 'Codex' : 'Claude Code';
@@ -85,10 +93,21 @@ export async function montar(el) {
     }
     hilo.innerHTML = historial.map((m, i) => m.rol === 'yo'
       ? `<div class="msg yo"><div class="cuerpo-m">${esc(m.texto)}</div><small>${hora(m.t)}</small></div>`
+      : m.rol === 'accion' ? tarjeta(m)
       : `<div class="msg bot ${m.error ? 'err' : ''}"><span class="av" aria-hidden="true">${m.error ? '!' : 'IA'}</span><div class="cuerpo-m">${m.pensando ? `<span class="pensa"><i></i><i></i><i></i></span> Consultando <span class="mono" data-seg>0 s</span>` : md(m.visible ?? m.texto)}
         ${!m.pensando && !m.error ? `<div class="pie-m"><small>${hora(m.t)}</small><button type="button" class="mini-b" data-copiar="${i}">Copiar</button></div>` : ''}
         ${m.acciones && !m.escribiendo ? `<div class="accion">${m.acciones.map((a, j) => `<button type="button" class="btn ${a.letra ? 'oscuro' : ''}" data-m="${i}" data-a="${j}">${a.letra ? `<b class="lt" data-l="${a.letra}">${a.letra}</b>` : ''}${esc(a.t)}</button>`).join('')}</div>` : ''}</div></div>`).join('');
     hilo.scrollTop = hilo.scrollHeight;
+  }
+  function tarjeta(c) {
+    const [rt, rc] = RIESGO[c.riesgo] || ['ACCIÓN', 'lec'];
+    const estados = { pendiente: 'Esperando tu aprobación', ejecutando: 'Ejecutando…', hecha: 'Hecha', rechazada: 'Rechazada', error: 'Con error' };
+    return `<div class="msg acc ${c.estado}" data-id="${c.id}"><div class="acc-cab"><span class="riesgo ${rc}">${rt}</span><b>${esc(c.resumen)}</b><em class="est-a">${estados[c.estado] || c.estado}</em></div>
+      ${c.motivo ? `<p class="acc-motivo">${esc(c.motivo)}</p>` : ''}
+      <details><summary>Detalle</summary><pre>${esc(JSON.stringify(c.args, null, 2))}</pre></details>
+      ${c.estado === 'pendiente' ? `<div class="acc-bot"><button type="button" class="btn primario" data-aprobar="${c.id}">Aprobar</button><button type="button" class="btn" data-rechazar="${c.id}">Rechazar</button></div>` : ''}
+      ${c.estado === 'ejecutando' ? '<div class="acc-bot"><span class="pensa"><i></i><i></i><i></i></span></div>' : ''}
+      ${c.salida ? `<details class="acc-sal" ${c.estado === 'error' ? 'open' : ''}><summary>Resultado</summary><pre>${esc(c.salida)}</pre></details>` : ''}</div>`;
   }
   function acciones(texto) {
     const id = store.get().seleccion, l = (texto.match(/LETRA:\s*([NPLF])\b/) || [])[1], limpio = texto.replace(/\n?LETRA:\s*[NPLF]\b.*$/s, '').trim();
@@ -111,6 +130,7 @@ export async function montar(el) {
     texto = (texto || '').trim();
     if (!texto || enCurso) return;
     if (!ok) { await sondear(); if (!ok) { toast('Conecta tu cuenta en Ajustes'); return; } }
+    if (modoAgente) return enviarAgente(texto, etiqueta);
     enCurso = true;
     historial.push({ rol: 'yo', texto: etiqueta || texto, t: Date.now() });
     const b = { rol: 'bot', texto: '', pensando: true, t: Date.now() }; historial.push(b); pintar();
@@ -123,19 +143,76 @@ export async function montar(el) {
     } catch (err) { b.texto = 'No se pudo responder: ' + err.message; b.error = true; b.pensando = false; }
     clearInterval(reloj); enCurso = false; pintar();
   }
+  // ----- Agente -----
+  const hecha = (c) => ['hecha', 'rechazada', 'error'].includes(c.estado);
+  function ejecutarApp(a) {
+    const g = a.args;
+    if (a.tipo === 'app.calificar') store.mutar((s) => { s.ratings[g.id] = g.letra; s.seleccion = g.id; });
+    else if (a.tipo === 'app.justificar') store.mutar((s) => { s.justificaciones[g.id] = String(g.texto).slice(0, 600); });
+    else if (a.tipo === 'app.adjuntar_evidencia') store.mutar((s) => { (s.evidencias[g.id] ||= []).push({ texto: String(g.texto).slice(0, 400), url: g.url || null, fecha: new Date().toISOString() }); });
+    else if (a.tipo === 'app.resultado') store.mutar((s) => { s.resultados[g.id] = g.estado; });
+    else if (a.tipo === 'app.cmmi_juicio') store.mutar((s) => { s.cmmi ||= { manual: {}, juicios: {}, alcance: {} }; const j = (s.cmmi.juicios[g.nivel] ||= {}); j.est = g.estado; if (g.justificacion) j.just = String(g.justificacion).slice(0, 300); });
+    else if (a.tipo === 'app.ir') setTimeout(() => ir(g.vista), 300);
+  }
+  async function resolver(c, aprobar, grupo) {
+    c.estado = aprobar ? 'ejecutando' : 'rechazada'; pintar();
+    try {
+      const r = await resolverAccion(c.id, aprobar);
+      if (aprobar && c.cliente && r.ok) { ejecutarApp(c); }
+      c.estado = !aprobar ? 'rechazada' : r.ok ? 'hecha' : 'error'; c.salida = c.cliente ? '' : r.salida;
+    } catch (err) { c.estado = 'error'; c.salida = err.message; }
+    pintar(); pintarRegistro();
+    if (grupo.cards.every(hecha)) grupo.res();
+  }
+  async function pintarRegistro() {
+    const reg = await registroAgente(), z = el.querySelector('#as-reg'); if (!z) return;
+    z.innerHTML = reg.length ? reg.slice(0, 6).map((r) => `<div class="reg-fila"><span class="mono">${hora(new Date(r.t).getTime())}</span><b>${esc(r.tipo)}</b><em data-e="${esc(r.estado)}">${esc(r.estado)}</em></div>`).join('') : '<small class="nota-t">Sin acciones todavía.</small>';
+  }
+  async function enviarAgente(texto, etiqueta) {
+    if (enCurso) return; enCurso = true;
+    historial.push({ rol: 'yo', texto: etiqueta || texto, t: Date.now() }); conv.push({ rol: 'usuario', texto });
+    try {
+      for (let prof = 0; prof < 6; prof++) {
+        const b = { rol: 'bot', texto: '', pensando: true, t: Date.now() }; historial.push(b); pintar();
+        const ini = Date.now(); clearInterval(reloj);
+        reloj = setInterval(() => { const x = hilo.querySelector('[data-seg]'); if (x) x.textContent = Math.round((Date.now() - ini) / 1000) + ' s'; }, 500);
+        let r;
+        try { r = await agente({ conversacion: conv, estado: resumenEstado() }); }
+        catch (err) { b.texto = 'No se pudo responder: ' + err.message; b.error = true; b.pensando = false; pintar(); break; }
+        clearInterval(reloj); b.t = Date.now(); b.texto = r.texto || (r.acciones.length ? 'Propongo estas acciones.' : ''); b.pensando = false;
+        if (!b.texto) historial.splice(historial.indexOf(b), 1); else await escribir(b);
+        conv.push({ rol: 'asistente', texto: JSON.stringify({ texto: r.texto, acciones: r.acciones.map((a) => ({ tipo: a.tipo, args: a.args })) }) });
+        if (r.descartadas?.length) { historial.push({ rol: 'bot', texto: 'Descarté acciones no válidas: ' + r.descartadas.join('; '), t: Date.now(), error: true }); }
+        if (!r.acciones.length) { pintar(); break; }
+        const cards = r.acciones.map((a) => ({ rol: 'accion', ...a, estado: 'pendiente' })); historial.push(...cards); pintar();
+        let res; const grupo = { cards, res: null }; const espera = new Promise((f) => { grupo.res = f; res = f; });
+        const autoApp = !!store.get().ajustes.agenteAuto;
+        for (const c of cards) { if (c.riesgo === 'lectura' || (c.riesgo === 'app' && autoApp)) resolver(c, true, grupo); }
+        el._grupo = grupo; await espera; el._grupo = null;
+        conv.push({ rol: 'resultado', texto: cards.map((c) => `${c.resumen} → ${c.estado}${c.salida ? '\n' + String(c.salida).slice(0, 3500) : ''}`).join('\n\n') });
+        if (prof === 5) historial.push({ rol: 'bot', texto: 'Llegué al límite de pasos seguidos; dime si quieres continuar.', t: Date.now() });
+      }
+    } finally { clearInterval(reloj); enCurso = false; pintar(); pintarRegistro(); }
+  }
+  hilo.addEventListener('click', (ev) => {
+    const ap = ev.target.closest('[data-aprobar]'), re = ev.target.closest('[data-rechazar]');
+    const id = (ap || re)?.dataset[ap ? 'aprobar' : 'rechazar']; if (!id) return;
+    const c = historial.find((x) => x.rol === 'accion' && x.id === id); if (c && c.estado === 'pendiente' && el._grupo) resolver(c, !!ap, el._grupo);
+  });
+  el.querySelector('#as-agente').onclick = () => { modoAgente = !modoAgente; contexto(); toast(modoAgente ? 'Modo agente: propone acciones y tú las apruebas' : 'Modo conversación: solo responde'); };
   const auto = () => { q.style.height = 'auto'; q.style.height = Math.min(q.scrollHeight, 140) + 'px'; };
   q.addEventListener('input', auto);
   q.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) { ev.preventDefault(); form.requestSubmit(); } });
   form.onsubmit = (ev) => { ev.preventDefault(); const t = q.value; q.value = ''; auto(); enviar(t); };
   const rapida = (i) => enviar(RAPIDAS[i][1](), RAPIDAS[i][0]);
   el.querySelector('#as-rapidas').onclick = (ev) => { const b = ev.target.closest('[data-r]'); if (b) rapida(+b.dataset.r); };
-  el.querySelector('#as-limpiar').onclick = () => { historial.length = 0; pintar(); q.focus(); };
+  el.querySelector('#as-limpiar').onclick = () => { historial.length = 0; conv.length = 0; pintar(); q.focus(); };
   hilo.onclick = async (ev) => {
     const r = ev.target.closest('.sug-k'); if (r) return rapida(+r.dataset.r);
     const b = ev.target.closest('[data-m]'); if (b) return historial[+b.dataset.m].acciones[+b.dataset.a].f();
     const c = ev.target.closest('[data-copiar]'); if (c) { try { await navigator.clipboard.writeText(historial[+c.dataset.copiar].texto); toast('Respuesta copiada'); } catch { toast('El navegador bloqueó el portapapeles'); } }
   };
-  contexto(); pintar(); await sondear(); q.focus();
+  contexto(); pintar(); await sondear(); q.focus(); pintarRegistro();
   const baja = store.suscribir(contexto);
   const t = setInterval(() => { if (!ok) sondear(); contexto(); }, 6000);
   return () => { clearInterval(t); clearInterval(reloj); baja(); };

@@ -59,3 +59,8 @@ export const asistente = {
   },
   iniciar() { this.refrescar(); setInterval(() => { if (document.visibilityState === 'visible') this.refrescar(); }, 10_000); },
 };
+
+/** Agente: turnos con acciones propuestas, aprobación y registro. */
+export const agente = (cuerpo) => pedir('/agente', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...cuerpo, proveedor: proveedor() }) }, 180_000);
+export const resolverAccion = (id, aprobar) => pedir('/accion', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(aprobar ? { id, aprobar: true } : { id, rechazar: true }) }, 120_000);
+export const registroAgente = () => pedir('/agente/registro').then((d) => d.registro || []).catch(() => []);
