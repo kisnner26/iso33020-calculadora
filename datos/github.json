@@ -1,5 +1,5 @@
 {
- "generado": "2026-11-29T19:55:27.922Z",
+ "generado": "2026-11-29T20:17:05.924Z",
  "fuente": "GitHub Nell16/sistema-evaluaciones, datos públicos agregados",
  "datos": {
   "ci": {
@@ -218,6 +218,128 @@
    },
    "truncado": false
   },
-  "bugs": 0
+  "bugs": 0,
+  "contribuyentes": [
+   {
+    "login": "Nell16",
+    "avatar": "https://avatars.githubusercontent.com/u/91096556?v=4",
+    "n": 19
+   },
+   {
+    "login": "FLADavidentor",
+    "avatar": "https://avatars.githubusercontent.com/u/129012786?v=4",
+    "n": 18
+   },
+   {
+    "login": "Rangoiglesias",
+    "avatar": "https://avatars.githubusercontent.com/u/145501671?v=4",
+    "n": 10
+   },
+   {
+    "login": "Rodri2121",
+    "avatar": "https://avatars.githubusercontent.com/u/130482477?v=4",
+    "n": 9
+   },
+   {
+    "login": "kisnner26",
+    "avatar": "https://avatars.githubusercontent.com/u/238374008?v=4",
+    "n": 7
+   },
+   {
+    "login": "fiferrufino-ops",
+    "avatar": "https://avatars.githubusercontent.com/u/349573373?v=4",
+    "n": 4
+   },
+   {
+    "login": "Da1vReyes",
+    "avatar": "https://avatars.githubusercontent.com/u/72000146?v=4",
+    "n": 3
+   },
+   {
+    "login": "DiegoMartinezdmc",
+    "avatar": "https://avatars.githubusercontent.com/u/148666155?v=4",
+    "n": 3
+   },
+   {
+    "login": "DaysiVM",
+    "avatar": "https://avatars.githubusercontent.com/u/180355036?v=4",
+    "n": 2
+   },
+   {
+    "login": "freyesaviles",
+    "avatar": "https://avatars.githubusercontent.com/u/166425445?v=4",
+    "n": 2
+   },
+   {
+    "login": "JavierEspinozaB",
+    "avatar": "https://avatars.githubusercontent.com/u/147861785?v=4",
+    "n": 2
+   },
+   {
+    "login": "BbyRodri",
+    "avatar": "https://avatars.githubusercontent.com/u/167352533?v=4",
+    "n": 1
+   },
+   {
+    "login": "yungzero99",
+    "avatar": "https://avatars.githubusercontent.com/u/134551234?v=4",
+    "n": 1
+   },
+   {
+    "login": "ElAiwan",
+    "avatar": "https://avatars.githubusercontent.com/u/178820557?v=4",
+    "n": 1
+   },
+   {
+    "login": "KevFitto",
+    "avatar": "https://avatars.githubusercontent.com/u/144470099?v=4",
+    "n": 1
+   },
+   {
+    "login": "MaxMartinez2006",
+    "avatar": "https://avatars.githubusercontent.com/u/163084970?v=4",
+    "n": 1
+   },
+   {
+    "login": "NelsonLacayo27",
+    "avatar": "https://avatars.githubusercontent.com/u/130504241?v=4",
+    "n": 1
+   },
+   {
+    "login": "OctavioPf12",
+    "avatar": "https://avatars.githubusercontent.com/u/127228907?v=4",
+    "n": 1
+   },
+   {
+    "login": "rsanchez057",
+    "avatar": "https://avatars.githubusercontent.com/u/129477805?v=4",
+    "n": 1
+   },
+   {
+    "login": "Rrodrovan",
+    "avatar": "https://avatars.githubusercontent.com/u/190780144?v=4",
+    "n": 1
+   },
+   {
+    "login": "Shorddy",
+    "avatar": "https://avatars.githubusercontent.com/u/189554502?v=4",
+    "n": 1
+   },
+   {
+    "login": "aleelezz",
+    "avatar": "https://avatars.githubusercontent.com/u/339205121?v=4",
+    "n": 1
+   },
+   {
+    "login": "andreacuadra",
+    "avatar": "https://avatars.githubusercontent.com/u/179266877?v=4",
+    "n": 1
+   },
+   {
+    "login": "gabrielgallegos18",
+    "avatar": "https://avatars.githubusercontent.com/u/178956503?v=4",
+    "n": 1
+   }
+  ]
  }
 }
