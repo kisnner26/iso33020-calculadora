@@ -49,3 +49,22 @@
 .sug { margin: 0; font-size: 12px; color: var(--texto-2); } .sug .mono { color: var(--texto); margin-right: 4px; }
 .ficha-res .btn { align-self: flex-start; }
 @media (max-width: 960px) { .ficha { grid-template-columns: 1fr; } .resultados { grid-template-columns: 1fr 1fr; } }
+
+/* Brechas */
+.escalera { display: grid; grid-template-columns: minmax(420px, 1.4fr) 1fr; gap: 24px; align-items: center; border: 1px solid var(--linea); border-radius: 12px; padding: 14px 18px; background: var(--ventana-2); }
+.paso rect { fill: none; stroke: var(--linea); stroke-width: 1.5; }
+.paso.hecho rect { fill: rgba(47,165,124,.28); stroke: var(--verde); }
+.paso.actual rect { fill: var(--acento); stroke: var(--acento); }
+.paso.siguiente rect { stroke: var(--acento); stroke-dasharray: 5 4; }
+.p-num { font-family: var(--fuente-mono); font-size: 20px; font-weight: 700; fill: var(--texto); } .paso.actual .p-num { fill: #2b1c02; }
+.p-nom { font-size: 11px; fill: var(--texto-2); }
+.bloquea h2 { margin: 0 0 6px; font-size: 14px; } .bloquea p { margin: 4px 0; font-size: 13px; }
+.lista-brechas { display: grid; gap: 10px; }
+.brecha { border: 1px solid var(--linea); border-radius: 12px; padding: 12px 14px; background: var(--ventana-2); display: grid; gap: 8px; }
+.brecha header { display: flex; align-items: center; gap: 12px; } .brecha h3 { margin: 0; font-size: 15px; font-weight: 600; flex: 1; }
+.brecha .pa { color: var(--acento); font-weight: 700; } .salto { display: inline-flex; align-items: center; gap: 6px; color: var(--texto-2); }
+.brecha label { display: grid; gap: 3px; font-size: 11.5px; color: var(--texto-2); }
+.brecha textarea, .brecha select { background: var(--ventana); color: var(--texto); border: 1px solid var(--linea); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 13.5px; width: 100%; resize: vertical; }
+.brecha textarea:focus, .brecha select:focus { outline: none; border-color: var(--acento); box-shadow: var(--anillo); }
+.fila-b { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; } .fila-b label { min-width: 150px; }
+.seg-b { display: flex; gap: 4px; align-items: center; font-size: 11.5px; color: var(--texto-2); } .seg-b .op { flex: none; width: 32px; }
