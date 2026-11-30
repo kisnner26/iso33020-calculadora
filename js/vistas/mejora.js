@@ -6,7 +6,7 @@ import { nivelAlcanzado } from '../calculo.js';
 import {
   CARACTERISTICAS, CASOS_DPMO, CICLOS, CASOS_CICLO, ESTANDARES, ACTIVIDADES_SQA, TABLA_SIGMA, SQA_INICIAL,
   dpmo, nivelSigma, rendimiento, medirKpis, resumenKpis, fmt, tendencia, registrarMedicion, serieDe,
-  borradorCiclo, avanceCiclo, borradorSqa, construirMarkdownMejora, ctxClickUp, dpmoDeClickUp, rachaCi, tasaAcumulada, lineaBase, compararBase,
+  borradorCiclo, avanceCiclo, borradorSqa, construirMarkdownMejora, ctxClickUp, dpmoDeClickUp, FRECUENCIAS, SQA_PASOS, riesgosDe, actividadesDe, frecuenciaDe, puertasSqa, completitudSqa, rachaCi, tasaAcumulada, lineaBase, compararBase,
 } from '../mejora.js';
 import { AVISO } from '../exportar.js';
 import { spark, anillo } from '../ui/graficos.js';
@@ -20,6 +20,7 @@ const SECCIONES = [['kpis', 'Monitoreo de KPI'], ['dpmo', 'DPMO · Six Sigma'], 
 const ET = { ok: 'EN META', alerta: 'ALERTA', mal: 'FUERA', sin: 'SIN DATOS' };
 const COL = { ok: '#2fa57c', alerta: '#f0a33a', mal: '#d4513f', sin: '#8b8b92' };
 let seccion = 'kpis';
+let pasoSqa = 'proposito';
 
 const M = (e) => e.mejora || {};
 const asegurar = (s) => {
@@ -29,6 +30,7 @@ const asegurar = (s) => {
   m.ciclo ||= { metodo: 'PDCA', caso: 'form' }; m.ciclo.texto ||= { PDCA: {}, DMAIC: {} }; m.ciclo.lista ||= { PDCA: {}, DMAIC: {} };
   m.ciclo.texto.PDCA ||= {}; m.ciclo.texto.DMAIC ||= {}; m.ciclo.lista.PDCA ||= {}; m.ciclo.lista.DMAIC ||= {};
   m.sqa = { ...SQA_INICIAL(), ...(m.sqa || {}) }; m.sqa.roles = { calidad: '', desarrollo: '', pruebas: '', ...(m.sqa.roles || {}) };
+  m.sqa.extra ||= []; m.sqa.frec ||= {}; m.sqa.resp ||= {}; m.sqa.kpis ||= []; if (!Array.isArray(m.sqa.riesgos)) m.sqa.riesgos = riesgosDe(m.sqa);
   return m;
 };
 let sucio = false;
@@ -54,13 +56,13 @@ export async function montar(el) {
   function resumen() {
     const e = store.get(), m = asegurar(JSON.parse(JSON.stringify(e))), r = resumenKpis(kpis), d = resultadoDpmo(m.dpmo);
     const av = avanceCiclo(m.ciclo.metodo, m.ciclo);
-    const sqa = ['objetivo', 'alcance', 'riesgos', 'criterios'].filter((k) => (m.sqa[k] || '').trim().length > 15).length;
+    const sqa = completitudSqa(m.sqa).hechas;
     return `<div class="mj-kpis">
       <div class="mj-k"><small>Salud de calidad</small><div class="mj-anillo">${anillo(r.salud ?? 0, { tam: 92, color: r.salud === null ? '#8b8b92' : r.salud >= 80 ? '#2fa57c' : r.salud >= 50 ? '#f0a33a' : '#d4513f', etq: '' })}</div><em class="mono">${r.salud === null ? '–' : r.salud + ' %'}</em></div>
       <div class="mj-k"><small>KPI en meta</small><b class="mono"><span data-cuenta="${r.ok}">${r.ok}</span>/${r.medidos}</b><div class="mj-sem"><i style="background:${COL.ok}"></i>${r.ok}<i style="background:${COL.alerta}"></i>${r.alerta}<i style="background:${COL.mal}"></i>${r.mal}</div></div>
       <div class="mj-k"><small>Nivel sigma</small><b class="mono">${d.s === null || !Number.isFinite(d.s) ? '–' : d.s.toFixed(1)}</b><em class="mono">${d.v === null ? '' : Math.round(d.v).toLocaleString('es') + ' DPMO'}</em></div>
       <div class="mj-k"><small>Ciclo ${m.ciclo.metodo}</small><b class="mono"><span data-cuenta="${av}">${av}</span>%</b><div class="mj-barra"><i style="width:${av}%"></i></div></div>
-      <div class="mj-k"><small>Plan SQA</small><b class="mono">${sqa}/4</b><div class="mj-barra"><i style="width:${sqa * 25}%"></i></div></div>
+      <div class="mj-k"><small>Plan SQA</small><b class="mono">${sqa}/7</b><div class="mj-barra"><i style="width:${(sqa * 100) / 7}%"></i></div></div>
     </div>`;
   }
 
@@ -180,20 +182,46 @@ export async function montar(el) {
 
   /* ---------- 4. SQA ---------- */
   const equipo = () => { const e = store.get(); return [...new Set([e.pareja?.a, e.pareja?.b, ...(github.datos?.contribuyentes || []).map((c) => c.login)].filter(Boolean))]; };
+  const SIN = '<em class="mj-pend">Pendiente</em>';
+  const lista = (v) => (v && String(v).trim() ? esc(v) : SIN);
+
+  /** Documento en papel: se ve como quedará el plan y resalta la sección que estás editando. */
+  function papelSqa(q) {
+    const e = store.get(), pu = puertasSqa(q, kpis), rs = riesgosDe(q), comp = completitudSqa(q), act = actividadesDe(q).filter((x) => (q.actividades || []).includes(x.id) || (q.extra || []).some((y) => y.id === x.id));
+    const sec = (id, n, t, c) => `<section class="mj-ps ${pasoSqa === id ? 'activa' : ''} ${comp.lista.find((x) => x.id === id)?.ok ? 'ok' : ''}" data-ps="${id}"><h4><span class="mono">${n}</span> ${t}</h4>${c}</section>`;
+    return `<header class="mj-pp"><small class="mono">PLAN DE ASEGURAMIENTO DE CALIDAD · SQA</small><h3>${esc('sistema-evaluaciones')}</h3><p>${esc([e.pareja?.a, e.pareja?.b].filter(Boolean).join(' y ') || 'Pareja sin registrar')} · ${esc(e.fecha)}</p></header>
+      ${sec('proposito', 1, 'Propósito y alcance', `<p><b>Objetivo.</b> ${lista(q.objetivo)}</p><p><b>Alcance.</b> ${lista(q.alcance)}</p>`)}
+      ${sec('estandares', 2, 'Estándares', ESTANDARES.filter((x) => (q.estandares || []).includes(x.id)).length ? `<ul>${ESTANDARES.filter((x) => (q.estandares || []).includes(x.id)).map((x) => `<li><b>${esc(x.nombre)}</b>: ${esc(x.uso)}</li>`).join('')}</ul>` : SIN)}
+      ${sec('actividades', 3, 'Actividades de aseguramiento', act.length ? `<table><thead><tr><th>Actividad</th><th>Frecuencia</th><th>Responsable</th></tr></thead><tbody>${act.map((x) => `<tr><td>${esc(x.texto)}</td><td>${esc(frecuenciaDe(q, x))}</td><td>${q.resp?.[x.id] ? esc(q.resp[x.id]) : '<em class="mj-pend">por asignar</em>'}</td></tr>`).join('')}</tbody></table>` : SIN)}
+      ${sec('roles', 4, 'Roles', `<ul><li><b>Calidad:</b> ${lista(q.roles?.calidad)}</li><li><b>Desarrollo:</b> ${lista(q.roles?.desarrollo)}</li><li><b>Pruebas:</b> ${lista(q.roles?.pruebas)}</li></ul>`)}
+      ${sec('metricas', 5, 'Métricas y puertas de calidad', pu.total ? `<table><thead><tr><th>KPI</th><th>Hoy</th><th>Umbral</th><th></th></tr></thead><tbody>${pu.lista.map((k) => `<tr><td>${esc(k.nombre)}</td><td class="mono">${fmt(k.valor, k.unidad)}</td><td class="mono">${k.mejor === 'menor' ? '≤' : '≥'} ${fmt(k.meta, k.unidad)}</td><td><i class="mj-pt" style="background:${COL[k.estado]}"></i></td></tr>`).join('')}</tbody></table>` : SIN)}
+      ${sec('riesgos', 6, 'Riesgos y mitigación', rs.length ? `<table><thead><tr><th>Riesgo</th><th>Nivel</th><th>Mitigación</th></tr></thead><tbody>${rs.map((r) => `<tr><td>${esc(r.t)}</td><td>${esc(r.n || 'medio')}</td><td>${r.m ? esc(r.m) : '<em class="mj-pend">por definir</em>'}</td></tr>`).join('')}</tbody></table>` : SIN)}
+      ${sec('criterios', 7, 'Criterios de aceptación', `<p>${lista(q.criterios)}</p>`)}`;
+  }
+
+  /** Editor del paso activo. */
+  function editorSqa(q) {
+    const team = equipo(), opcionesResp = (v) => `<option value="">por asignar</option>${[...new Set([...team, v].filter(Boolean))].map((n) => `<option ${n === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}`;
+    const ayuda = { proposito: 'Qué quieres asegurar y hasta dónde llega el plan.', estandares: 'Elige los marcos en los que se apoya el plan. Pasa el cursor para ver para qué sirve cada uno.', actividades: 'Marca lo que el equipo hace para asegurar la calidad, con qué frecuencia y quién responde.', roles: 'Asigna a una persona real a cada rol. Pulsa un nombre para asignarlo rápido.', metricas: 'Elige los KPI que vigilará el plan. Cada uno es una puerta que hoy está en meta o no.', riesgos: 'Qué puede salir mal y cómo se evita. Detecta los riesgos desde los KPI que hoy fallan.', criterios: 'Cuándo se considera aceptado un cambio o una entrega.' }[pasoSqa];
+    let cuerpo = '';
+    if (pasoSqa === 'proposito') cuerpo = `<label>Objetivo<textarea data-q="objetivo" rows="4" maxlength="500" placeholder="Asegurar que el producto cumple...">${esc(q.objetivo)}</textarea></label><label>Alcance<textarea data-q="alcance" rows="4" maxlength="500" placeholder="El plan cubre...">${esc(q.alcance)}</textarea></label><div class="mj-acciones"><button type="button" class="btn primario" data-sug="proposito">Sugerir con mis datos</button></div>`;
+    if (pasoSqa === 'estandares') cuerpo = `<div class="mj-est">${ESTANDARES.map((x) => { const on = (q.estandares || []).includes(x.id); return `<button type="button" class="mj-est-k ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-est="${x.id}" title="${esc(x.uso)}"><b>${esc(x.nombre)}</b><small>${esc(x.uso)}</small><i aria-hidden="true">${on ? '✓' : '+'}</i></button>`; }).join('')}</div>`;
+    if (pasoSqa === 'actividades') cuerpo = `<div class="mj-act">${actividadesDe(q).map((x) => { const on = (q.actividades || []).includes(x.id) || (q.extra || []).some((y) => y.id === x.id); const propia = (q.extra || []).some((y) => y.id === x.id); return `<div class="mj-act-f ${on ? 'on' : ''}"><label class="mj-act-t"><input type="checkbox" data-act="${x.id}" ${on ? 'checked' : ''}> <span>${esc(x.texto)}</span></label><select data-frec="${x.id}" aria-label="Frecuencia">${FRECUENCIAS.map((f) => `<option ${f === frecuenciaDe(q, x) ? 'selected' : ''}>${f}</option>`).join('')}</select><select data-resp="${x.id}" aria-label="Responsable">${opcionesResp(q.resp?.[x.id])}</select>${propia ? `<button type="button" class="mj-x" data-quitar-act="${x.id}" aria-label="Quitar actividad">×</button>` : '<span></span>'}</div>`; }).join('')}</div>
+      <form class="mj-add" id="mj-add-act"><input name="t" placeholder="Agregar otra actividad (ej. revisión de accesibilidad)" maxlength="120" required><button class="btn" type="submit">Agregar</button></form>`;
+    if (pasoSqa === 'roles') cuerpo = `<div class="mj-roles-g">${[['calidad', 'Responsable de calidad', 'Vigila el plan, los KPI y las puertas de calidad.'], ['desarrollo', 'Desarrollo', 'Implementa, corrige defectos y mantiene el CI verde.'], ['pruebas', 'Pruebas', 'Diseña, ejecuta y documenta las pruebas.']].map(([k, n, d]) => `<div class="mj-rol"><b>${n}</b><small>${d}</small><input list="mj-personas" data-rol="${k}" value="${esc(q.roles?.[k] || '')}" maxlength="60" placeholder="Nombre o usuario de GitHub"><div class="mj-chips-p">${team.slice(0, 6).map((n2) => `<button type="button" data-asignar="${k}:${esc(n2)}" class="${q.roles?.[k] === n2 ? 'on' : ''}">${esc(n2)}</button>`).join('')}</div></div>`).join('')}</div><datalist id="mj-personas">${team.map((n) => `<option value="${esc(n)}">`).join('')}</datalist>`;
+    if (pasoSqa === 'metricas') { const pu = puertasSqa(q, kpis); cuerpo = `<div class="mj-puertas-r"><b class="mono">${pu.ok}/${pu.medidas}</b><span>puertas en meta hoy${pu.total > pu.medidas ? ` · ${pu.total - pu.medidas} sin datos` : ''}</span><i><b style="width:${pu.medidas ? (100 * pu.ok) / pu.medidas : 0}%"></b></i></div><div class="mj-kpi-sel">${kpis.map((k) => { const on = (q.kpis || []).includes(k.id); return `<button type="button" class="mj-kpi-k ${on ? 'on' : ''}" role="switch" aria-checked="${on}" data-kpi-sqa="${esc(k.id)}" style="--c:${COL[k.estado]}"><i aria-hidden="true"></i><span><b>${esc(k.nombre)}</b><small>${fmt(k.valor, k.unidad)} · ${k.mejor === 'menor' ? '≤' : '≥'} ${fmt(k.meta, k.unidad)}</small></span><em class="mono">${on ? '✓' : '+'}</em></button>`; }).join('')}</div>`; }
+    if (pasoSqa === 'riesgos') cuerpo = `<div class="mj-acciones"><button type="button" class="btn primario" data-sug="riesgos">Detectar desde mis KPI</button><button type="button" class="btn" id="mj-add-riesgo">Agregar riesgo</button></div><div class="mj-riesgos">${riesgosDe(q).map((r, i) => `<div class="mj-riesgo" data-n="${r.n || 'medio'}"><div class="mj-riesgo-c"><input data-r="${i}:t" value="${esc(r.t)}" placeholder="Riesgo" maxlength="200" aria-label="Riesgo"><select data-r="${i}:n" aria-label="Nivel">${['alto', 'medio', 'bajo'].map((n) => `<option ${n === (r.n || 'medio') ? 'selected' : ''}>${n}</option>`).join('')}</select><button type="button" class="mj-x" data-quitar-r="${i}" aria-label="Quitar riesgo">×</button></div><input data-r="${i}:m" value="${esc(r.m)}" placeholder="Cómo se evita o se reduce" maxlength="240" aria-label="Mitigación"></div>`).join('') || '<p class="mj-p">Aún no hay riesgos. Detéctalos desde tus KPI o agrégalos a mano.</p>'}</div>`;
+    if (pasoSqa === 'criterios') cuerpo = `<label>Criterios de aceptación<textarea data-q="criterios" rows="5" maxlength="500" placeholder="Un cambio se acepta si...">${esc(q.criterios)}</textarea></label><div class="mj-acciones"><button type="button" class="btn primario" data-sug="criterios">Sugerir criterios</button></div>`;
+    return `<div class="mj-ed"><h3>${SQA_PASOS.find((x) => x.id === pasoSqa).nombre}</h3><p class="mj-p">${ayuda}</p>${cuerpo}</div>`;
+  }
+
   function seccionSqa(m) {
-    const q = m.sqa, md = construirMarkdownMejora({ ...store.get(), mejora: { sqa: q } }, kpis).split('## 4. Plan de aseguramiento de calidad (SQA)')[1] || '';
+    const q = m.sqa, comp = completitudSqa(q), idx = SQA_PASOS.findIndex((x) => x.id === pasoSqa);
     return `<section class="panel-i mj-sec"><h2>Plan de aseguramiento de calidad <small class="mono">SQA Plan</small></h2>
-      <p class="mj-p">Propón un plan basado en estándares y buenas prácticas. El borrador usa tu pareja y los KPI más débiles.</p>
-      <div class="mj-acciones"><button type="button" class="btn primario" id="mj-sqa-gen">Generar borrador con mis datos</button><button type="button" class="btn" id="mj-sqa-copiar">Copiar plan</button><button type="button" class="btn" id="mj-sqa-bajar">Descargar .md</button></div>
-      <div class="mj-sqa"><div class="mj-sqa-f">
-        <label>Objetivo<textarea data-q="objetivo" rows="3" maxlength="500">${esc(q.objetivo)}</textarea></label>
-        <label>Alcance<textarea data-q="alcance" rows="3" maxlength="500">${esc(q.alcance)}</textarea></label>
-        <fieldset><legend>Estándares aplicables</legend><div class="mj-chk">${ESTANDARES.map((x) => `<label title="${esc(x.uso)}"><input type="checkbox" data-est="${x.id}" ${q.estandares.includes(x.id) ? 'checked' : ''}> ${esc(x.nombre)}</label>`).join('')}</div></fieldset>
-        <fieldset><legend>Actividades de aseguramiento</legend><div class="mj-chk col">${ACTIVIDADES_SQA.map((x) => `<label><input type="checkbox" data-act="${x.id}" ${q.actividades.includes(x.id) ? 'checked' : ''}> ${esc(x.texto)} <em>${x.cuando}</em></label>`).join('')}</div></fieldset>
-        <fieldset><legend>Roles</legend><datalist id="mj-personas">${equipo().map((n) => `<option value="${esc(n)}">`).join('')}</datalist><div class="mj-roles"><label>Calidad<input list="mj-personas" data-rol="calidad" value="${esc(q.roles.calidad)}" maxlength="60"></label><label>Desarrollo<input list="mj-personas" data-rol="desarrollo" value="${esc(q.roles.desarrollo)}" maxlength="60"></label><label>Pruebas<input list="mj-personas" data-rol="pruebas" value="${esc(q.roles.pruebas)}" maxlength="60"></label></div></fieldset>
-        <label>Criterios de aceptación<textarea data-q="criterios" rows="3" maxlength="500">${esc(q.criterios)}</textarea></label>
-        <label>Riesgos y mitigación<textarea data-q="riesgos" rows="3" maxlength="600">${esc(q.riesgos)}</textarea></label></div>
-        <aside class="mj-doc"><small class="mono">VISTA DEL DOCUMENTO</small><pre>${esc(md.trim())}</pre></aside></div></section>`;
+      <div class="mj-sqa-top"><nav class="mj-pasos" aria-label="Pasos del plan">${comp.lista.map((x, i) => `<button type="button" class="${pasoSqa === x.id ? 'sel' : ''} ${x.ok ? 'ok' : ''}" data-paso="${x.id}" aria-current="${pasoSqa === x.id}"><span class="mono">${x.ok ? '✓' : i + 1}</span><b>${x.nombre}</b><small>${x.corto}</small></button>`).join('')}</nav>
+        <div class="mj-sqa-meta"><div class="mj-av"><b class="mono">${comp.pct}%</b><i><b style="width:${comp.pct}%"></b></i></div><div class="mj-acciones"><button type="button" class="btn primario" id="mj-sqa-gen">Generar plan completo</button><button type="button" class="btn" id="mj-sqa-copiar">Copiar</button><button type="button" class="btn" id="mj-sqa-bajar">Descargar .md</button></div></div></div>
+      <div class="mj-sqa"><div class="mj-sqa-f">${editorSqa(q)}<div class="mj-nav"><button type="button" class="btn" data-ir-paso="-1" ${idx === 0 ? 'disabled' : ''}>← Anterior</button><span class="mono">${idx + 1} / ${SQA_PASOS.length}</span><button type="button" class="btn primario" data-ir-paso="1" ${idx === SQA_PASOS.length - 1 ? 'disabled' : ''}>Siguiente →</button></div></div>
+        <aside class="mj-papel" aria-label="Vista previa del documento"><div class="mj-papel-in" id="mj-papel">${papelSqa(q)}</div></aside></div></section>`;
   }
 
   /* ---------- Pintado ---------- */
@@ -248,11 +276,25 @@ export async function montar(el) {
     el.querySelectorAll('[data-fase]').forEach((t) => t.addEventListener('input', () => mut((m) => { m.ciclo.texto[m.ciclo.metodo][t.dataset.fase] = t.value; })));
     el.querySelectorAll('[data-lista]').forEach((c) => c.addEventListener('change', () => mut((m) => { const [f, j] = c.dataset.lista.split(':'); ((m.ciclo.lista[m.ciclo.metodo] ||= {})[f] ||= [])[+j] = c.checked; })));
     // SQA
-    el.querySelectorAll('[data-q]').forEach((t) => t.addEventListener('input', () => { mut((m) => { m.sqa[t.dataset.q] = t.value; }); const p = el.querySelector('.mj-doc pre'); if (p) p.textContent = sqaTexto().trim(); }));
-    el.querySelectorAll('[data-rol]').forEach((t) => t.addEventListener('input', () => { mut((m) => { m.sqa.roles[t.dataset.rol] = t.value; }); const p = el.querySelector('.mj-doc pre'); if (p) p.textContent = sqaTexto().trim(); }));
-    el.querySelectorAll('[data-est]').forEach((c) => c.addEventListener('change', () => mut((m) => { const s = new Set(m.sqa.estandares); c.checked ? s.add(c.dataset.est) : s.delete(c.dataset.est); m.sqa.estandares = [...s]; })));
-    el.querySelectorAll('[data-act]').forEach((c) => c.addEventListener('change', () => mut((m) => { const s = new Set(m.sqa.actividades); c.checked ? s.add(c.dataset.act) : s.delete(c.dataset.act); m.sqa.actividades = [...s]; })));
-    el.querySelector('#mj-sqa-gen')?.addEventListener('click', () => { mut((m) => { Object.assign(m.sqa, borradorSqa(store.get(), kpis)); }, true); toast('Borrador generado: revísalo y ajústalo'); });
+    const refrescarPapel = () => { const p = el.querySelector('#mj-papel'); if (p) p.innerHTML = papelSqa(asegurar(JSON.parse(JSON.stringify(store.get()))).sqa); };
+    const qActual = () => asegurar(JSON.parse(JSON.stringify(store.get()))).sqa;
+    el.querySelectorAll('[data-paso]').forEach((b) => (b.onclick = () => { pasoSqa = b.dataset.paso; pintar(); }));
+    el.querySelectorAll('[data-ir-paso]').forEach((b) => (b.onclick = () => { const i = SQA_PASOS.findIndex((x) => x.id === pasoSqa) + +b.dataset.irPaso; if (SQA_PASOS[i]) { pasoSqa = SQA_PASOS[i].id; pintar(); } }));
+    el.querySelectorAll('[data-q]').forEach((t) => t.addEventListener('input', () => { mut((m) => { m.sqa[t.dataset.q] = t.value; }); refrescarPapel(); }));
+    el.querySelectorAll('[data-rol]').forEach((t) => t.addEventListener('input', () => { mut((m) => { m.sqa.roles[t.dataset.rol] = t.value; }); refrescarPapel(); }));
+    el.querySelectorAll('[data-asignar]').forEach((b) => (b.onclick = () => { const [k, n] = b.dataset.asignar.split(/:(.+)/); mut((m) => { m.sqa.roles[k] = n; }); pintar(); }));
+    el.querySelectorAll('[data-est]').forEach((c) => (c.onclick = () => mut((m) => { const s2 = new Set(m.sqa.estandares); s2.has(c.dataset.est) ? s2.delete(c.dataset.est) : s2.add(c.dataset.est); m.sqa.estandares = [...s2]; })));
+    el.querySelectorAll('[data-act]').forEach((c) => c.addEventListener('change', () => mut((m) => { const id = c.dataset.act, propia = m.sqa.extra.some((y) => y.id === id); if (propia) { if (!c.checked) m.sqa.extra = m.sqa.extra.filter((y) => y.id !== id); } else { const s2 = new Set(m.sqa.actividades); c.checked ? s2.add(id) : s2.delete(id); m.sqa.actividades = [...s2]; } })));
+    el.querySelectorAll('[data-frec]').forEach((c) => c.addEventListener('change', () => { mut((m) => { m.sqa.frec[c.dataset.frec] = c.value; }); refrescarPapel(); }));
+    el.querySelectorAll('[data-resp]').forEach((c) => c.addEventListener('change', () => { mut((m) => { m.sqa.resp[c.dataset.resp] = c.value; }); refrescarPapel(); }));
+    el.querySelector('#mj-add-act')?.addEventListener('submit', (ev) => { ev.preventDefault(); const t = new FormData(ev.target).get('t').trim(); if (t) mut((m) => { const id = 'x' + Date.now().toString(36); m.sqa.extra.push({ id, texto: t, cuando: 'cada sprint' }); }, true); });
+    el.querySelectorAll('[data-quitar-act]').forEach((b) => (b.onclick = () => mut((m) => { m.sqa.extra = m.sqa.extra.filter((y) => y.id !== b.dataset.quitarAct); }, true)));
+    el.querySelectorAll('[data-kpi-sqa]').forEach((b) => (b.onclick = () => mut((m) => { const s2 = new Set(m.sqa.kpis); s2.has(b.dataset.kpiSqa) ? s2.delete(b.dataset.kpiSqa) : s2.add(b.dataset.kpiSqa); m.sqa.kpis = [...s2]; })));
+    el.querySelector('#mj-add-riesgo')?.addEventListener('click', () => mut((m) => { m.sqa.riesgos = [...riesgosDe(m.sqa), { t: '', m: '', n: 'medio' }]; }, true));
+    el.querySelectorAll('[data-quitar-r]').forEach((b) => (b.onclick = () => mut((m) => { m.sqa.riesgos = riesgosDe(m.sqa).filter((_, i) => i !== +b.dataset.quitarR); }, true)));
+    el.querySelectorAll('[data-r]').forEach((i) => { const ev = i.tagName === 'SELECT' ? 'change' : 'input'; i.addEventListener(ev, () => { const [n, c] = i.dataset.r.split(':'); mut((m) => { const r = riesgosDe(m.sqa).map((x) => ({ ...x })); r[+n][c] = i.value; m.sqa.riesgos = r; }); if (c === 'n') i.closest('.mj-riesgo').dataset.n = i.value; refrescarPapel(); }); });
+    el.querySelectorAll('[data-sug]').forEach((b) => (b.onclick = () => { const bd = borradorSqa(store.get(), kpis, equipo()); const k = b.dataset.sug; mut((m) => { if (k === 'proposito') { m.sqa.objetivo = bd.objetivo; m.sqa.alcance = bd.alcance; } else if (k === 'riesgos') m.sqa.riesgos = bd.riesgos; else if (k === 'criterios') m.sqa.criterios = bd.criterios; }, true); pintar(); toast('Sugerencia cargada: edítala con tu caso'); }));
+    el.querySelector('#mj-sqa-gen')?.addEventListener('click', () => { mut((m) => { Object.assign(m.sqa, borradorSqa(store.get(), kpis, equipo())); }, true); toast('Plan generado con tus datos: revisa cada paso'); });
     el.querySelector('#mj-sqa-copiar')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(sqaTexto()); toast('Plan copiado'); } catch { toast('El navegador bloqueó el portapapeles'); } });
     el.querySelector('#mj-sqa-bajar')?.addEventListener('click', () => { descargar('plan-sqa.md', '# Plan de aseguramiento de calidad (SQA)\n' + sqaTexto() + `\n---\n\n_${AVISO}_\n`, 'text/markdown'); toast('Plan SQA descargado'); });
   }

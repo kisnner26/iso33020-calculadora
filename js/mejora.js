@@ -273,25 +273,93 @@ export const ACTIVIDADES_SQA = [
   { id: 'mejora', texto: 'Ciclo de mejora PDCA/DMAIC sobre el KPI más débil', cuando: 'cada sprint' },
 ];
 
+export const FRECUENCIAS = ['cada cambio', 'cada push', 'diaria', 'semanal', 'cada sprint', 'cada entrega', 'continuo'];
+export const SQA_PASOS = [
+  { id: 'proposito', nombre: 'Propósito', corto: 'Objetivo y alcance' },
+  { id: 'estandares', nombre: 'Estándares', corto: 'Marcos que se siguen' },
+  { id: 'actividades', nombre: 'Actividades', corto: 'Qué se hace y quién' },
+  { id: 'roles', nombre: 'Roles', corto: 'Responsables' },
+  { id: 'metricas', nombre: 'Métricas', corto: 'KPI y puertas de calidad' },
+  { id: 'riesgos', nombre: 'Riesgos', corto: 'Qué puede fallar' },
+  { id: 'criterios', nombre: 'Aceptación', corto: 'Cuándo está listo' },
+];
+const MITIGACION = {
+  'ci-exito': 'Estabilizar o aislar las pruebas que más fallan y exigir CI verde antes de fusionar.',
+  'ci-dur': 'Cachear dependencias y paralelizar los trabajos del pipeline.',
+  'pr-testing': 'Hacer obligatoria la etiqueta testing-ok en la plantilla de pull request.',
+  'pr-revision': 'Exigir al menos una revisión por pares con CODEOWNERS.',
+  'pr-ciclo': 'Acotar el tamaño de los cambios y asignar revisor al abrir el PR.',
+  bugs: 'Priorizar el cierre de defectos abiertos en cada sprint.',
+  'docs-pruebas': 'Documentar cada prueba nueva en docs/pruebas como parte de terminar la tarea.',
+  'tareas-cierre': 'Revisar el tablero en cada daily y cerrar o replanificar lo atrasado.',
+  'tareas-vencidas': 'Replanificar o cerrar las tareas vencidas y revisar fechas realistas.',
+  'tareas-pruebas': 'Reservar capacidad de cada sprint para tareas de verificación.',
+  'tareas-bloqueadas': 'Revisar impedimentos a diario y escalar los que superen dos días.',
+  'tiempo-cierre': 'Dividir las tareas grandes y limitar el trabajo en curso.',
+  asignadas: 'No pasar una tarea a En curso sin responsable.',
+  'bugs-clickup': 'Triage semanal de la lista Bugs y asignación inmediata.',
+  'pr-abiertos': 'Limitar PR abiertos por persona y revisar a diario.',
+  'nivel-iso': 'Cerrar las brechas priorizadas de la autoevaluación ISO/IEC 33020.',
+};
+
 export const SQA_INICIAL = () => ({
-  objetivo: '', alcance: '', riesgos: '', criterios: '',
+  objetivo: '', alcance: '', criterios: '',
   estandares: ['25010', '33020', 'cmmi', 'pu'],
   actividades: ['revisiones', 'ci', 'pruebas', 'kpis', 'defectos', 'mejora'],
+  extra: [], frec: {}, resp: {},
+  kpis: ['ci-exito', 'pr-testing', 'pr-revision', 'bugs', 'tareas-vencidas'],
+  riesgos: [],
   roles: { calidad: '', desarrollo: '', pruebas: '' },
 });
 
-/** Borrador del SQA Plan con los datos de la evaluación y de los KPI. */
-export function borradorSqa(e, kpis) {
+/** Los riesgos antiguos eran un texto; ahora son una lista {t, m, n}. */
+export function riesgosDe(q) {
+  const r = q?.riesgos;
+  if (Array.isArray(r)) return r;
+  return typeof r === 'string' && r.trim() ? [{ t: r.trim(), m: '', n: 'medio' }] : [];
+}
+export const actividadesDe = (q) => [...ACTIVIDADES_SQA, ...(q?.extra || [])];
+export const frecuenciaDe = (q, a) => q?.frec?.[a.id] || a.cuando;
+
+/** Puertas de calidad: los KPI elegidos frente a su meta, con el estado de hoy. */
+export function puertasSqa(q, kpis) {
+  const lista = (q?.kpis || []).map((id) => kpis.find((k) => k.id === id)).filter(Boolean);
+  const medidas = lista.filter((k) => k.estado !== 'sin');
+  return { lista, ok: medidas.filter((k) => k.estado === 'ok').length, medidas: medidas.length, total: lista.length };
+}
+
+/** Qué secciones del plan están completas. */
+export function completitudSqa(q = {}) {
+  const t = (x, n) => String(x || '').trim().length >= n;
+  const ok = {
+    proposito: t(q.objetivo, 20) && t(q.alcance, 20),
+    estandares: (q.estandares || []).length >= 2,
+    actividades: (q.actividades || []).length + (q.extra || []).length >= 3,
+    roles: !!(q.roles?.calidad && q.roles?.desarrollo && q.roles?.pruebas),
+    metricas: (q.kpis || []).length >= 3,
+    riesgos: riesgosDe(q).some((r) => t(r.t, 5) && t(r.m, 5)),
+    criterios: t(q.criterios, 20),
+  };
+  const lista = SQA_PASOS.map((p) => ({ ...p, ok: !!ok[p.id] }));
+  return { lista, hechas: lista.filter((x) => x.ok).length, pct: Math.round((100 * lista.filter((x) => x.ok).length) / lista.length) };
+}
+
+/** Borrador del SQA Plan con los datos de la evaluación, los KPI y el equipo real. */
+export function borradorSqa(e, kpis, equipo = []) {
   const proyecto = 'sistema-evaluaciones';
-  const peores = resumenKpis(kpis).peores.slice(0, 3).map((k) => `${k.nombre} (${fmt(k.valor, k.unidad)}, meta ${fmt(k.meta, k.unidad)})`);
+  const peores = resumenKpis(kpis).peores;
+  const [a, b] = [e?.pareja?.a, e?.pareja?.b];
+  const otros = equipo.filter((n) => n && n !== a && n !== b);
   return {
     objetivo: `Asegurar que ${proyecto} cumple los criterios de calidad definidos (ISO/IEC 25010) mediante verificación continua, medición con KPI y ciclos de mejora.`,
     alcance: 'Proceso de verificación y pruebas del producto: pull requests, integración continua, pruebas documentadas y gestión de defectos.',
-    riesgos: peores.length ? `Riesgos detectados por los KPI: ${peores.join('; ')}. Se mitigan con un ciclo PDCA sobre el indicador más débil y revisión semanal.` : 'Sin riesgos críticos medidos todavía; se revisan con cada medición semanal de KPI.',
     criterios: 'Un cambio se acepta si pasa el CI, tiene revisión por pares, cuenta con evidencia de pruebas y no introduce defectos abiertos de severidad alta.',
-    roles: { calidad: [e?.pareja?.a].filter(Boolean).join('') , desarrollo: [e?.pareja?.b].filter(Boolean).join(''), pruebas: [e?.pareja?.a, e?.pareja?.b].filter(Boolean).join(' y ') },
+    riesgos: peores.slice(0, 4).map((k) => ({ t: `${k.nombre}: ${fmt(k.valor, k.unidad)} frente a la meta ${k.mejor === 'menor' ? '≤' : '≥'} ${fmt(k.meta, k.unidad)}.`, m: MITIGACION[k.id] || 'Abrir un ciclo PDCA sobre este indicador.', n: k.cumple !== null && k.cumple < 50 ? 'alto' : 'medio' })),
+    kpis: [...new Set([...peores.slice(0, 3).map((k) => k.id), 'ci-exito', 'pr-testing', 'pr-revision', 'bugs', 'tareas-vencidas'])].slice(0, 6),
+    roles: { calidad: a || otros[0] || '', desarrollo: b || otros[1] || '', pruebas: [a, b].filter(Boolean).join(' y ') || otros[2] || '' },
   };
 }
+export { MITIGACION };
 
 /* ---------- Exportación ---------- */
 
@@ -319,11 +387,16 @@ export function construirMarkdownMejora(e, kpis, aviso = '') {
   }
   const q = m.sqa;
   if (q) {
-    const est = ESTANDARES.filter((x) => q.estandares?.includes(x.id)), act = ACTIVIDADES_SQA.filter((x) => q.actividades?.includes(x.id));
-    L.push('## 4. Plan de aseguramiento de calidad (SQA)', '', '**Objetivo.** ' + (q.objetivo || '_Sin completar_'), '', '**Alcance.** ' + (q.alcance || '_Sin completar_'), '');
-    L.push('**Estándares aplicables**', '', ...est.map((x) => `- ${x.nombre}: ${x.uso}`), '', '**Actividades de aseguramiento**', '', '| Actividad | Frecuencia |', '|---|---|', ...act.map((x) => `| ${x.texto} | ${x.cuando} |`), '');
+    const est = ESTANDARES.filter((x) => q.estandares?.includes(x.id)), act = actividadesDe(q).filter((x) => (q.actividades || []).includes(x.id) || (q.extra || []).some((y) => y.id === x.id));
+    const pu = puertasSqa(q, kpis), rs = riesgosDe(q), comp = completitudSqa(q);
+    L.push('## 4. Plan de aseguramiento de calidad (SQA)', '', `Completitud del plan: ${comp.pct} %.`, '', '**Objetivo.** ' + (q.objetivo || '_Sin completar_'), '', '**Alcance.** ' + (q.alcance || '_Sin completar_'), '');
+    L.push('**Estándares aplicables**', '', ...est.map((x) => `- ${x.nombre}: ${x.uso}`), '', '**Actividades de aseguramiento**', '', '| Actividad | Frecuencia | Responsable |', '|---|---|---|', ...act.map((x) => `| ${celda(x.texto)} | ${frecuenciaDe(q, x)} | ${celda(q.resp?.[x.id]) || 'por asignar'} |`), '');
     L.push('**Roles**', '', `- Responsable de calidad: ${q.roles?.calidad || 'por asignar'}`, `- Desarrollo: ${q.roles?.desarrollo || 'por asignar'}`, `- Pruebas: ${q.roles?.pruebas || 'por asignar'}`, '');
-    L.push('**Métricas de control.** ' + (kpis.filter((k) => k.estado !== 'sin').slice(0, 6).map((k) => k.nombre).join(', ') || 'las definidas en la sección 1'), '', '**Criterios de aceptación.** ' + (q.criterios || '_Sin completar_'), '', '**Riesgos.** ' + (q.riesgos || '_Sin completar_'), '');
+    L.push('**Métricas y puertas de calidad**', '', pu.total ? '| KPI | Valor hoy | Umbral | Estado |\n|---|---|---|---|' : '_Sin KPI elegidos_');
+    for (const k of pu.lista) L.push(`| ${celda(k.nombre)} | ${fmt(k.valor, k.unidad)} | ${k.mejor === 'menor' ? '≤' : '≥'} ${fmt(k.meta, k.unidad)} | ${({ ok: 'En meta', alerta: 'Alerta', mal: 'Fuera de meta', sin: 'Sin datos' })[k.estado]} |`);
+    L.push('', `**Criterios de aceptación.** ${q.criterios || '_Sin completar_'}`, '', '**Riesgos y mitigación**', '');
+    if (rs.length) L.push('| Riesgo | Nivel | Mitigación |', '|---|---|---|', ...rs.map((r) => `| ${celda(r.t)} | ${r.n || 'medio'} | ${celda(r.m) || '_por definir_'} |`), '');
+    else L.push('_Sin riesgos registrados_', '');
   }
   if (aviso) L.push('---', '', `_${aviso}_`, '');
   return L.join('\n');

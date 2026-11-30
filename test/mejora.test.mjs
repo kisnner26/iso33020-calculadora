@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ctxClickUp, dpmoDeClickUp, rachaCi, tasaAcumulada, lineaBase, compararBase, dpmo, nivelSigma, rendimiento, estadoKpi, cumplimiento, medirKpis, resumenKpis, tendencia, registrarMedicion, serieDe, borradorCiclo, avanceCiclo, construirMarkdownMejora, CICLOS, KPIS } from '../js/mejora.js';
+import { SQA_INICIAL, borradorSqa, completitudSqa, puertasSqa, riesgosDe, ctxClickUp, dpmoDeClickUp, rachaCi, tasaAcumulada, lineaBase, compararBase, dpmo, nivelSigma, rendimiento, estadoKpi, cumplimiento, medirKpis, resumenKpis, tendencia, registrarMedicion, serieDe, borradorCiclo, avanceCiclo, construirMarkdownMejora, CICLOS, KPIS } from '../js/mejora.js';
 
 test('dpmo: defectos por millón de oportunidades', () => {
   assert.equal(dpmo(42, 500, 6), 14000);
@@ -95,4 +95,18 @@ test('datos reales de ClickUp y GitHub alimentan KPI, DPMO y comparación', () =
   assert.equal(cmp.find((x) => x.id === 'bugs').mejora, 'mejora');
   assert.equal(cmp.find((x) => x.id === 'ci-exito').mejora, 'igual');
   assert.deepEqual(compararBase(null, k2), []);
+});
+
+test('SQA: completitud, puertas de calidad, riesgos y borrador', () => {
+  assert.equal(completitudSqa(SQA_INICIAL()).hechas, 3);   // estándares, actividades y métricas ya traen valores
+  const k = medirKpis({ g: G, c: ctxClickUp({ resumen: C, listas: {} }), e: { nivel: 2 } });
+  const bd = borradorSqa({ pareja: { a: 'Ana', b: 'Beto' } }, k, ['Ana', 'Beto', 'Caro']);
+  const q = { ...SQA_INICIAL(), ...bd };
+  const c = completitudSqa(q);
+  assert.equal(c.pct, 100, JSON.stringify(c.lista.filter((x) => !x.ok)));
+  assert.ok(q.riesgos.length > 0 && q.riesgos.every((r) => r.m.length > 5));
+  const pu = puertasSqa(q, k);
+  assert.ok(pu.total === q.kpis.length && pu.ok <= pu.medidas);
+  assert.deepEqual(riesgosDe({ riesgos: 'texto antiguo largo' }), [{ t: 'texto antiguo largo', m: '', n: 'medio' }]);
+  assert.deepEqual(riesgosDe({}), []);
 });
