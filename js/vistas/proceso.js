@@ -15,6 +15,15 @@ const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&l
 const OPC = [['cumplido', 'Cumplido'], ['parcial', 'Parcial'], ['no', 'No']];
 const norm = (s) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
+const sv = (d) => `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICONOS_HK = {
+  res: sv('<circle cx="12" cy="12" r="8.5"/><path d="M8 12.2l2.8 2.8L16.2 9.4"/>'),
+  atr: sv('<rect x="4" y="4" width="4.5" height="4.5" rx="1"/><rect x="9.8" y="4" width="4.5" height="4.5" rx="1"/><rect x="15.5" y="4" width="4.5" height="4.5" rx="1"/><rect x="4" y="9.8" width="4.5" height="4.5" rx="1"/><rect x="9.8" y="9.8" width="4.5" height="4.5" rx="1"/><rect x="15.5" y="9.8" width="4.5" height="4.5" rx="1"/><rect x="4" y="15.5" width="4.5" height="4.5" rx="1"/><rect x="9.8" y="15.5" width="4.5" height="4.5" rx="1"/><rect x="15.5" y="15.5" width="4.5" height="4.5" rx="1"/>'),
+  niv: sv('<path d="M4 20h5v-5h5v-5h6"/><path d="M16 6l4 4-4 4" transform="translate(0 -3)"/>'),
+  tar: sv('<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3h6v1.5M8.8 12.5l2.2 2.2 4-4.2"/>'),
+  ci: sv('<path d="M20 11a8 8 0 0 0-14.3-4.5L4 8.5"/><path d="M4 4v4.5h4.5M4 13a8 8 0 0 0 14.3 4.5l1.7-2"/><path d="M20 20v-4.5h-4.5"/>'),
+};
+
 export async function montar(el) {
   const e = store.get();
   el.innerHTML = `<div class="hoja proceso">
@@ -47,8 +56,8 @@ export async function montar(el) {
     const lis = (st.ratings && Object.keys(st.ratings).length) || 0;
     const nivel = nivelAlcanzado(st.ratings).nivel;
     const tareas = clickup.datos?.resumen?.total ?? 0, runs = github.datos?.ci?.total ?? 0;
-    el.querySelector('#hero-kpis').innerHTML = [['Resultados', ok, '/6', '#2fa57c'], ['Atributos', lis, '/9', '#f0a33a'], ['Nivel ISO', nivel, '', '#7d8cff'], ['Tareas', tareas, '', '#e8577e'], ['Runs de CI', runs, '', '#35c4c4']]
-      .map(([t, v, suf, c]) => `<div class="hk" style="--c:${c}"><small>${t}</small><b class="mono"><span data-cuenta="${v}">${v}</span>${suf}</b><i></i></div>`).join('');
+    el.querySelector('#hero-kpis').innerHTML = [['Resultados', ok, '/6', '#2fa57c', 'res'], ['Atributos', lis, '/9', '#f0a33a', 'atr'], ['Nivel ISO', nivel, '', '#7d8cff', 'niv'], ['Tareas', tareas, '', '#e8577e', 'tar'], ['Runs de CI', runs, '', '#35c4c4', 'ci']]
+      .map(([t, v, suf, c, ic]) => `<div class="hk" style="--c:${c}"><small>${t}</small><b class="mono"><span data-cuenta="${v}">${v}</span>${suf}</b><i aria-hidden="true">${ICONOS_HK[ic]}</i></div>`).join('');
     if (!el._heroListo) { animarNumeros(el.querySelector('#hero-kpis')); el._heroListo = true; }
     // Ruta: seis nodos unidos por una línea con pulso
     const nodos = RESULTADOS.map((r, i) => {

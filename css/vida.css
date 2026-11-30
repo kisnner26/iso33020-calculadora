@@ -275,3 +275,9 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .pv-ir { background: linear-gradient(#ffc766, #f0a33a); color: #3a2200; box-shadow: 0 5px 0 #a8681a, 0 0 22px rgba(240,163,58,.45); }
 .pv-teclas button:active { transform: translateY(4px); box-shadow: 0 1px 0 #8d897b; }
 @media (max-width: 640px) { .pv-cinta li { flex-wrap: wrap; } .pv-x { max-width: 100%; text-align: left; } .pv-pts { display: none; } }
+
+/* iconos de los visores del héroe: tecla redonda en relieve */
+.hk { margin-bottom: 16px; }
+.hk i { display: grid; place-items: center; width: 28px; height: 28px; margin-left: -14px; bottom: -14px; border-radius: 50%; color: var(--c); background: linear-gradient(#fbf9f2, #d3cfc2); box-shadow: 0 3px 0 #9a968a, 0 0 0 2px #232427, 0 0 14px color-mix(in srgb, var(--c) 55%, transparent), inset 0 1px 0 #fff; transition: transform .2s; }
+.hk:hover i { transform: translateY(-3px) scale(1.08); }
+.hk i svg { filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c) 60%, transparent)); }
