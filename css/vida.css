@@ -231,3 +231,13 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 @keyframes confeti { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), calc(var(--dy) + 220px)) rotate(var(--r)); opacity: 0; } }
 .pil-botones { display: flex; flex-wrap: wrap; gap: 8px; } .pil-acc { display: grid; gap: 12px; margin-top: auto; }
 @media (max-width: 860px) { .pil-medio { grid-template-columns: 1fr; } }
+
+/* ===== Piloto: cálculo en vivo ===== */
+.pil-ticker { display: flex; gap: 12px; align-items: center; padding: 8px 14px; border-radius: 10px; background: rgba(255,255,255,.05); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; font-size: 12px; overflow: hidden; white-space: nowrap; }
+.pil-ticker span { color: var(--shift); letter-spacing: .14em; font-weight: 700; flex: none; } .pil-ticker b { color: #cfcdd6; font-weight: 400; overflow: hidden; text-overflow: ellipsis; } .pil-ticker b.tic { animation: tic .22s ease-out; } @keyframes tic { from { transform: translateY(8px); opacity: 0; } }
+.pil-lcd { overflow: hidden; } .pil-lcd.calculando::after { content: ''; position: absolute; top: 0; bottom: 0; width: 26%; left: -30%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); animation: escanea 1.1s linear infinite; pointer-events: none; } @keyframes escanea { to { left: 110%; } }
+.pil-lcd.calculando small::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--rojo); animation: parpadeo .4s steps(2) infinite; }
+.pil-lcd.calculando .pil-dig .siete .seg.on { filter: drop-shadow(0 0 5px rgba(37,48,122,.6)); }
+.tec.gira { background: linear-gradient(180deg, #fff, #ecebe5); } .tec.gira b { filter: blur(1.4px); color: var(--tinta-2); animation: ruleta-y .14s linear infinite; } @keyframes ruleta-y { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
+.pil-pasos li.corriendo { animation: late-fila 1.2s ease-in-out infinite; } @keyframes late-fila { 50% { background: rgba(240,163,58,.24); } }
+.pil-cinta { position: relative; } .pil-cinta::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--shift), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: escanea-h 1.2s linear infinite; z-index: 2; } @keyframes escanea-h { from { background-position: -40% 0; } to { background-position: 140% 0; } }

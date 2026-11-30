@@ -117,14 +117,37 @@ export function abrirPiloto() {
       <ol class="pil-pasos">${PASOS.map((p, i) => `<li data-i="${i}" class="pendiente" style="--i:${i}"><span class="pil-ic" aria-hidden="true">${i + 1}</span><div><b>${p.t}</b><small>${p.d}</small></div></li>`).join('')}</ol></aside>
       <section class="pil-cuerpo"><div class="pil-lcd" aria-live="polite"><small class="mono" id="pil-k">PASO 1 / ${PASOS.length}</small><span class="pil-dig" id="pil-dig"></span><i id="pil-bar"></i></div>
         <h2 id="pil-t">${PASOS[0].t}</h2><p class="pil-nota" id="pil-n">${PASOS[0].d}…</p>
+        <div class="pil-ticker mono" aria-hidden="true"><span id="pil-tick-k">LEYENDO</span><b id="pil-tick-t">…</b></div>
         <div class="pil-medio"><div class="pil-cinta"><div class="cinta-cab mono"><span>CINTA DE CÁLCULO</span><span>${new Date().toLocaleDateString('es')}</span></div><div id="cinta-l" aria-live="polite"></div><div class="cinta-borde" aria-hidden="true"></div></div>
           <div class="pil-teclado" aria-label="Atributos calificados"><div class="tec-cab mono">TECLADO ISO</div><div class="tec-grid">${ATRIBUTOS.map((a) => `<span class="tec" data-id="${a.id}" data-l="${teclas[a.id] || ''}"><small class="mono">${a.id}</small><b>${teclas[a.id] || ''}</b></span>`).join('')}</div><div class="tec-nivel mono" id="tec-nivel">NIVEL –</div></div></div>
         <div class="pil-acc" id="pil-acc"><button type="button" class="btn" id="pil-cancelar">Detener</button></div></section></div>`;
     q('#pil-cancelar').onclick = () => { cancelar = true; };
     digitos(0);
   }
-  function digitos(pct) { const e = q('#pil-dig'); if (e) { e.innerHTML = sieteSegmentos(String(pct).padStart(3, ' '), { alto: 64, ancho: 36, sep: 9 }) + '<em class="mono">%</em>'; e.classList.remove('rueda'); void e.offsetWidth; e.classList.add('rueda'); } }
-  function progreso() { const hechos = estado.filter((x) => x.s === 'hecho' || x.s === 'revisar').length, pct = Math.round((100 * hechos) / PASOS.length); digitos(pct); const b = q('#pil-bar'); if (b) b.style.width = pct + '%'; return { hechos, pct }; }
+  /** Mientras un paso calcula: el visor escanea, el porcentaje avanza solo y el rótulo recorre datos reales. */
+  let reloj = null, rueda = null, pctMostrado = 0;
+  function empezarCalculo(i) {
+    const lcd = q('.pil-lcd'); lcd?.classList.add('calculando');
+    const pool = [...Object.values(medirCmmi().textos || {}), ...autoPropuesta().flatMap((p) => p.evidencias.map((e) => e.texto))].filter((t) => t && t !== 'Sin datos');
+    const k = ['LEYENDO', 'MIDIENDO', 'COMPARANDO', 'SUMANDO'][i % 4]; q('#pil-tick-k').textContent = k;
+    let n = 0; clearInterval(reloj);
+    reloj = setInterval(() => { const t = pool.length ? pool[n++ % pool.length] : 'datos del proyecto'; const e = q('#pil-tick-t'); if (e) { e.textContent = t; e.classList.remove('tic'); void e.offsetWidth; e.classList.add('tic'); } }, animado() ? 220 : 9999);
+    // El porcentaje sube poco a poco hacia el siguiente hito
+    const meta = Math.round((100 * (i + 1)) / PASOS.length) - 2; clearInterval(rueda);
+    rueda = setInterval(() => { if (pctMostrado < meta) { pctMostrado++; digitos(pctMostrado, true); const b = q('#pil-bar'); if (b) b.style.width = pctMostrado + '%'; } }, animado() ? 55 : 9999);
+    if (PASOS[i].t === 'Atributos ISO 33020') ruleta(true);
+  }
+  function pararCalculo() { clearInterval(reloj); clearInterval(rueda); q('.pil-lcd')?.classList.remove('calculando'); ruleta(false); }
+  /** Ruleta del teclado: las teclas sin letra giran N/P/L/F antes de recibir la suya. */
+  let giro = null;
+  function ruleta(on) {
+    clearInterval(giro); const ts = [...d.querySelectorAll('.tec')].filter((t) => !t.dataset.l);
+    if (!on || !animado()) { ts.forEach((t) => t.classList.remove('gira')); return; }
+    ts.forEach((t) => t.classList.add('gira'));
+    giro = setInterval(() => ts.forEach((t) => { if (!t.dataset.l) t.querySelector('b').textContent = 'NPLF'[Math.floor(Math.random() * 4)]; }), 70);
+  }
+  function digitos(pct, suave) { const e = q('#pil-dig'); if (e) { e.innerHTML = sieteSegmentos(String(pct).padStart(3, ' '), { alto: 64, ancho: 36, sep: 9 }) + '<em class="mono">%</em>'; if (!suave) { e.classList.remove('rueda'); void e.offsetWidth; e.classList.add('rueda'); } } }
+  function progreso() { const hechos = estado.filter((x) => x.s === 'hecho' || x.s === 'revisar').length, pct = Math.round((100 * hechos) / PASOS.length); pctMostrado = pct; digitos(pct); const b = q('#pil-bar'); if (b) b.style.width = pct + '%'; return { hechos, pct }; }
   function pasoActual(i) { q('#pil-k').textContent = `PASO ${Math.min(i + 1, PASOS.length)} / ${PASOS.length}`; q('#pil-t').textContent = PASOS[i].t; q('#pil-n').textContent = PASOS[i].d + '…'; }
   function marcar(i, s, detalle) {
     const li = q(`.pil-pasos li[data-i="${i}"]`); li.className = s; if (detalle) li.querySelector('small').textContent = detalle;
@@ -166,15 +189,16 @@ export function abrirPiloto() {
   async function iniciar() {
     hablar('Empiezo a resolver la actividad paso por paso.');
     for (let i = 0; i < PASOS.length && !cancelar; i++) {
-      pasoActual(i); marcar(i, 'corriendo'); hablar(`${PASOS[i].t}. ${PASOS[i].d}.`); await dormir(520);
+      pasoActual(i); marcar(i, 'corriendo'); hablar(`${PASOS[i].t}. ${PASOS[i].d}.`); empezarCalculo(i); await dormir(900);
       let r; try { r = await PASOS[i].run(); } catch (err) { r = { ok: false, detalle: 'Error: ' + err.message, revisar: ['Falló este paso'] }; }
+      await dormir(PASOS[i].t === 'Atributos ISO 33020' ? 1100 : 450); pararCalculo();
       estado[i] = { s: r.revisar?.length ? 'revisar' : 'hecho', detalle: r.detalle || '', revisar: r.revisar || [], ir: r.ir };
       marcar(i, estado[i].s, r.detalle); await linea(i, r.detalle || '', estado[i].s); progreso(); hablar(r.detalle || '');
       if (PASOS[i].t === 'Atributos ISO 33020') await animarTeclas();
       if (PASOS[i].t === 'Nivel de capacidad' && r.nivel !== undefined) { q('#tec-nivel').textContent = `NIVEL ${r.nivel}`; }
       await dormir(260);
     }
-    registrarHito('piloto'); final();
+    pararCalculo(); registrarHito('piloto'); final();
     const rev = estado.reduce((n, x) => n + x.revisar.length, 0);
     hablar(rev ? `Terminé. Es un borrador y tienes ${rev} puntos por revisar.` : 'Terminé. Todo quedó resuelto.');
     if (cancelar) toast('Piloto detenido; lo hecho hasta aquí se conserva');
