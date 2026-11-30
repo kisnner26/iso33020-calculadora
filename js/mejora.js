@@ -62,6 +62,11 @@ export const KPIS = [
   { id: 'tareas-cierre', nombre: 'Tareas cerradas', car: 'Idoneidad funcional', unidad: '%', mejor: 'mayor', meta: 80, fuente: 'ClickUp', formula: 'tareas cerradas / tareas totales × 100', lee: (_g, c) => (c?.total ? (100 * c.cerradas) / c.total : null), por: 'Avance real del trabajo planificado.' },
   { id: 'tareas-vencidas', nombre: 'Tareas abiertas vencidas', car: 'Fiabilidad', unidad: '%', mejor: 'menor', meta: 10, fuente: 'ClickUp', formula: 'vencidas abiertas / abiertas × 100', lee: (_g, c) => (c?.abiertas ? (100 * c.vencidas_abiertas) / c.abiertas : c ? 0 : null), por: 'Trabajo que ya debió terminar y sigue abierto.' },
   { id: 'tareas-pruebas', nombre: 'Tareas de pruebas', car: 'Idoneidad funcional', unidad: '%', mejor: 'mayor', meta: 20, fuente: 'ClickUp', formula: 'tareas relacionadas con pruebas / totales × 100', lee: (_g, c) => (c?.total ? (100 * c.relacionadas_con_pruebas) / c.total : null), por: 'Esfuerzo dedicado a verificar el producto.' },
+  { id: 'tareas-bloqueadas', nombre: 'Tareas bloqueadas', car: 'Fiabilidad', unidad: '%', mejor: 'menor', meta: 5, fuente: 'ClickUp', formula: 'tareas en estado blocked / totales × 100', lee: (_g, c) => (c?.total ? (100 * (c.por_estado?.blocked || 0)) / c.total : null), por: 'Trabajo detenido por dependencias o impedimentos.' },
+  { id: 'tiempo-cierre', nombre: 'Tiempo medio de cierre', car: 'Eficiencia de desempeño', unidad: 'h', mejor: 'menor', meta: 168, fuente: 'ClickUp', formula: 'promedio de horas entre crear y cerrar una tarea', lee: (_g, c) => num(c?.tiempo_medio_cierre_h), por: 'Cuánto tarda una tarea en llegar a cerrada.' },
+  { id: 'asignadas', nombre: 'Tareas con responsable', car: 'Mantenibilidad', unidad: '%', mejor: 'mayor', meta: 95, fuente: 'ClickUp', formula: 'tareas con asignado / totales × 100', lee: (_g, c) => num(c?.con_asignado_pct), por: 'Sin responsable nadie responde por la calidad de la tarea.' },
+  { id: 'bugs-clickup', nombre: 'Bugs abiertos en ClickUp', car: 'Fiabilidad', unidad: '', mejor: 'menor', meta: 3, fuente: 'ClickUp', formula: 'tareas abiertas en la lista Bugs', lee: (_g, c) => { const l = Object.values(c?.listas || {}).find((x) => /bug/i.test(x.nombre)); return l ? l.abiertas : null; }, por: 'Defectos registrados que todavía no se cierran.' },
+  { id: 'pr-abiertos', nombre: 'PR abiertos', car: 'Mantenibilidad', unidad: '', mejor: 'menor', meta: 10, fuente: 'GitHub', formula: 'pull requests abiertos ahora', lee: (g) => num(g?.pr?.abiertos), por: 'Muchos PR abiertos indican cuello de botella en la revisión.' },
   { id: 'nivel-iso', nombre: 'Nivel ISO/IEC 33020', car: 'Mantenibilidad', unidad: '', mejor: 'mayor', meta: 3, fuente: 'Calculadora', formula: 'nivel de capacidad alcanzado (0–5)', lee: (_g, _c, e) => e?.nivel ?? null, por: 'Madurez del proceso de verificación.' },
 ];
 
@@ -125,6 +130,33 @@ export function registrarMedicion(historial, kpis, fecha = new Date().toISOStrin
   return [...sin, { f: fecha, v }].slice(-90);
 }
 export const serieDe = (historial, id) => (historial || []).map((h) => h.v?.[id] ?? null);
+
+/** Resumen de ClickUp con las listas incluidas, listo para medirKpis. */
+export const ctxClickUp = (datos) => (datos?.resumen ? { ...datos.resumen, listas: datos.listas || {} } : null);
+
+/** Defectos y unidades para DPMO tomados de la lista Bugs de ClickUp: bugs registrados sobre el resto de tareas. */
+export function dpmoDeClickUp(datos) {
+  const l = Object.values(datos?.listas || {}).find((x) => /bug/i.test(x.nombre));
+  const total = datos?.resumen?.total;
+  if (!l || !total || total <= l.total) return null;
+  return { defectos: l.total, unidades: total - l.total, oportunidades: 1 };
+}
+/** Racha del CI: últimos n runs como aciertos/fallos. */
+export const rachaCi = (ci, n = 28) => (ci?.serie || []).slice(-n);
+/** Tasa de éxito acumulada run a run (para la minigráfica del KPI de CI). */
+export function tasaAcumulada(serie) { let ok = 0; return (serie || []).map((r, i) => { if (r.ok) ok++; return (100 * ok) / (i + 1); }); }
+
+/** Línea base: valores de los KPI medidos en un momento, para compararlos después. */
+export const lineaBase = (kpis, fecha = new Date().toISOString().slice(0, 10)) => ({ f: fecha, v: Object.fromEntries(kpis.filter((k) => k.valor !== null && k.valor !== undefined).map((k) => [k.id, Math.round(k.valor * 100) / 100])) });
+/** Compara la línea base con la medición actual. */
+export function compararBase(base, kpis) {
+  if (!base?.v) return [];
+  return kpis.filter((k) => base.v[k.id] !== undefined && k.valor !== null && k.valor !== undefined).map((k) => {
+    const antes = base.v[k.id], d = k.valor - antes;
+    const mejora = Math.abs(d) < 1e-9 ? 'igual' : (k.mejor === 'menor' ? d < 0 : d > 0) ? 'mejora' : 'empeora';
+    return { id: k.id, nombre: k.nombre, unidad: k.unidad, antes, ahora: k.valor, delta: d, mejora };
+  });
+}
 
 /* ---------- Ciclos PDCA y DMAIC ---------- */
 
@@ -282,6 +314,8 @@ export function construirMarkdownMejora(e, kpis, aviso = '') {
   if (c?.metodo && CICLOS[c.metodo]) {
     L.push('', `## 3. Ciclo de mejora ${c.metodo}`, '', `Avance de la lista de cotejo: ${avanceCiclo(c.metodo, c)} %.`, '');
     for (const f of CICLOS[c.metodo].fases) L.push(`### ${f.id} · ${f.nombre}`, '', (c.texto?.[c.metodo]?.[f.id] || '_Sin completar_'), '');
+    const cmp = compararBase(c.base, kpis);
+    if (cmp.length) { L.push(`### Antes y después (línea base del ${c.base.f})`, '', '| KPI | Antes | Ahora | Cambio |', '|---|---|---|---|'); for (const x of cmp) L.push(`| ${celda(x.nombre)} | ${fmt(x.antes, x.unidad)} | ${fmt(x.ahora, x.unidad)} | ${x.mejora} |`); L.push(''); }
   }
   const q = m.sqa;
   if (q) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dpmo, nivelSigma, rendimiento, estadoKpi, cumplimiento, medirKpis, resumenKpis, tendencia, registrarMedicion, serieDe, borradorCiclo, avanceCiclo, construirMarkdownMejora, CICLOS, KPIS } from '../js/mejora.js';
+import { ctxClickUp, dpmoDeClickUp, rachaCi, tasaAcumulada, lineaBase, compararBase, dpmo, nivelSigma, rendimiento, estadoKpi, cumplimiento, medirKpis, resumenKpis, tendencia, registrarMedicion, serieDe, borradorCiclo, avanceCiclo, construirMarkdownMejora, CICLOS, KPIS } from '../js/mejora.js';
 
 test('dpmo: defectos por millón de oportunidades', () => {
   assert.equal(dpmo(42, 500, 6), 14000);
@@ -77,4 +77,22 @@ test('markdown de mejora incluye KPI, DPMO, ciclo y SQA', () => {
   const e = { pareja: { a: 'A', b: 'B' }, fecha: '2026-11-30', mejora: { dpmo: { caso: 'x', defectos: 42, unidades: 500, oportunidades: 6 }, ciclo: { metodo: 'PDCA', texto: { PDCA: borradorCiclo('PDCA', 'form') } }, sqa: { objetivo: 'obj', estandares: ['25010'], actividades: ['ci'], roles: {} } } };
   const md = construirMarkdownMejora(e, k, 'aviso');
   for (const t of ['## 1. KPI', '14.000', 'Nivel sigma', '## 3. Ciclo de mejora PDCA', '## 4. Plan de aseguramiento', 'ISO/IEC 25010', 'aviso']) assert.ok(md.includes(t), t);
+});
+
+test('datos reales de ClickUp y GitHub alimentan KPI, DPMO y comparación', () => {
+  const cu = { resumen: { total: 100, cerradas: 60, abiertas: 40, vencidas_abiertas: 10, relacionadas_con_pruebas: 25, por_estado: { blocked: 8 }, tiempo_medio_cierre_h: 100, con_asignado_pct: 96 }, listas: { a: { nombre: 'Bugs', total: 7, abiertas: 2 }, b: { nombre: 'Sprint', total: 93, abiertas: 5 } } };
+  const k = medirKpis({ g: { ...G, pr: { ...G.pr, abiertos: 12 } }, c: ctxClickUp(cu), e: { nivel: 2 } });
+  const por = (id) => k.find((x) => x.id === id);
+  assert.equal(por('tareas-bloqueadas').valor, 8); assert.equal(por('tareas-bloqueadas').estado, 'mal');
+  assert.equal(por('tiempo-cierre').estado, 'ok'); assert.equal(por('asignadas').estado, 'ok');
+  assert.equal(por('bugs-clickup').valor, 2); assert.equal(por('pr-abiertos').estado, 'alerta');
+  assert.deepEqual(dpmoDeClickUp(cu), { defectos: 7, unidades: 93, oportunidades: 1 });
+  assert.equal(dpmoDeClickUp({}), null);
+  assert.equal(tasaAcumulada([{ ok: true }, { ok: false }, { ok: true }, { ok: true }]).at(-1), 75);
+  assert.equal(rachaCi({ serie: Array.from({ length: 40 }, () => ({ ok: true })) }, 28).length, 28);
+  const base = lineaBase(k, '2026-11-30'), k2 = medirKpis({ g: { ...G, bugs: 1 }, c: ctxClickUp(cu), e: { nivel: 2 } });
+  const cmp = compararBase(base, k2);
+  assert.equal(cmp.find((x) => x.id === 'bugs').mejora, 'mejora');
+  assert.equal(cmp.find((x) => x.id === 'ci-exito').mejora, 'igual');
+  assert.deepEqual(compararBase(null, k2), []);
 });

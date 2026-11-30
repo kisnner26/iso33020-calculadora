@@ -13,7 +13,7 @@ import { descargar } from '../ui/descarga.js';
 import { crearEnlace } from '../compartir.js';
 import { github } from '../github.js';
 import { clickup } from '../clickup.js';
-import { medirKpis, resumenKpis, fmt, dpmo as calcDpmo, nivelSigma, CICLOS, avanceCiclo } from '../mejora.js';
+import { ctxClickUp, medirKpis, resumenKpis, fmt, dpmo as calcDpmo, nivelSigma, CICLOS, avanceCiclo } from '../mejora.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ESTADO_RES = { cumplido: 'Cumplido', parcial: 'Parcial', no: 'No cumplido' };
@@ -21,7 +21,7 @@ const ESTADO_RES = { cumplido: 'Cumplido', parcial: 'Parcial', no: 'No cumplido'
 /** Sección «Mejora continua» del documento: KPI medidos, DPMO y ciclo de mejora. */
 function mejoraDoc(e, n) {
   const m = e.mejora || {};
-  const kpis = medirKpis({ g: github.datos, c: clickup.datos?.resumen, e: { nivel: nivelAlcanzado(e.ratings).nivel } }, m.metas || {}, m.propios || []);
+  const kpis = medirKpis({ g: github.datos, c: ctxClickUp(clickup.datos), e: { nivel: nivelAlcanzado(e.ratings).nivel } }, m.metas || {}, m.propios || []);
   const r = resumenKpis(kpis), medidos = kpis.filter((k) => k.estado !== 'sin');
   if (!medidos.length && !m.dpmo && !m.ciclo?.metodo) return '';
   const ET = { ok: 'En meta', alerta: 'Alerta', mal: 'Fuera de meta' };
