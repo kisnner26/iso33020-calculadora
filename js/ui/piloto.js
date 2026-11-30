@@ -209,10 +209,10 @@ export function abrirPiloto() {
     const res = RESULTADOS.filter((r) => !e.resultados[r.id] && resultadoSugerido(r.id).estado !== 'sin').length;
     const jui = NIVELES_CMMI.filter((n) => !e.cmmi?.juicios?.[n.nivel]?.est).length;
     const filas = [['Datos', 'Se leen GitHub y ClickUp (no se escribe nada en ellos)'], ['Pareja', e.pareja.a && e.pareja.b ? 'Ya está registrada' : 'No la decido yo: te la dejo marcada para revisar'], ['Resultados a–f', `${res} se marcarán con la evidencia sugerida`], ['Atributos ISO', `${prop} sin calificar recibirán letra, justificación y evidencia`], ['CMMI', `${jui} niveles recibirán una valoración con los datos`], ['Brechas e informes', 'Se prepararán; no se entrega nada']];
-    d.innerHTML = `<div class="pil previa"><section class="pil-cuerpo"><small class="mono pil-k">VISTA PREVIA</small><h2>Esto es lo que voy a hacer</h2><p class="pil-nota">Solo rellena un borrador. Lo ya calificado no se toca y todo se puede deshacer.</p>
-      <ul class="pil-prev">${filas.map(([t, x]) => `<li><b>${t}</b><span>${esc(x)}</span></li>`).join('')}</ul>
+    d.innerHTML = `<div class="pil previa"><section class="pil-cuerpo"><header class="pv-cab"><span class="emb" data-e="vivo"><span class="emb-lcd"><span class="emb-txt">AUTO</span><u></u></span><span class="emb-keys"><i></i><i></i><i></i><i></i><i></i><i class="on">=</i></span></span><div class="pv-lcd"><small class="mono">VISTA PREVIA · NADA SE ENTREGA</small><h2>Esto es lo que voy a hacer<u></u></h2></div></header><p class="pil-nota">Solo rellena un borrador. Lo ya calificado no se toca y todo se puede deshacer.</p>
+      <ol class="pv-cinta">${filas.map(([t, x], i) => `<li style="animation-delay:${i * 70}ms"><span class="pv-n mono">${String(i + 1).padStart(2, '0')}</span><b>${t}</b><i class="pv-pts"></i><span class="pv-x">${esc(x)}</span></li>`).join('')}</ol>
       ${vozOk ? `<label class="pil-voz"><input type="checkbox" id="pil-voz" ${localStorage.getItem('iso33020:piloto-voz') === '1' ? 'checked' : ''}> Narrar con voz mientras trabajo</label>` : ''}
-      <div class="pil-acc"><button type="button" class="btn primario" id="pil-ir">Empezar</button><button type="button" class="btn" id="pil-no">Cancelar</button></div></section></div>`;
+      <div class="pv-teclas"><button type="button" class="pv-no" id="pil-no"><span class="mono">C</span>Cancelar</button><button type="button" class="pv-ir" id="pil-ir"><span class="mono">=</span>Empezar</button></div></section></div>`;
     q('#pil-voz')?.addEventListener('change', (ev) => localStorage.setItem('iso33020:piloto-voz', ev.target.checked ? '1' : '0'));
     q('#pil-no').onclick = () => d.close();
     q('#pil-ir').onclick = async () => { await intro(); base(); iniciar(); };

@@ -256,3 +256,22 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 @keyframes emb-tecla { 50% { transform: translateY(2px); box-shadow: 0 0 0 transparent, 0 0 16px var(--col); } }
 .emb.grande { width: 120px; height: 138px; padding: 12px 12px 11px; border-radius: 22px; gap: 10px; } .emb.grande .emb-lcd { height: 42px; font-size: 21px; } .emb.grande .emb-lcd u { margin-bottom: 10px; }
 .pil-marca .emb { width: 52px; height: 60px; padding: 6px; border-radius: 11px; gap: 4px; } .pil-marca .emb-lcd { height: 19px; font-size: 8px; padding: 0 3px; } .pil-marca .emb-lcd u { width: 4px; margin-bottom: 4px; } .pil-marca .emb-keys { gap: 3px; } .pil-marca .emb-keys i { font-size: 9px; border-radius: 3px; box-shadow: 0 1px 0 #8d897b, inset 0 1px 0 #fff; }
+
+/* vista previa: cinta de calculadora */
+.pil.previa .pil-cuerpo { gap: 14px; }
+.pv-cab { display: flex; gap: 16px; align-items: center; }
+.pv-cab .emb { width: 62px; height: 72px; padding: 7px; border-radius: 13px; gap: 5px; } .pv-cab .emb-lcd { height: 22px; font-size: 9px; padding: 0 4px; } .pv-cab .emb-lcd u { width: 4px; margin-bottom: 5px; } .pv-cab .emb-keys { gap: 3px; } .pv-cab .emb-keys i { font-size: 10px; border-radius: 3px; }
+.pv-lcd { flex: 1; min-width: 0; padding: 12px 18px; border-radius: 12px; background: #16201b; box-shadow: inset 0 3px 10px rgba(0,0,0,.75), 0 0 0 2px #3a3b3f; color: #4ee0a8; font-family: var(--fuente-mono); text-shadow: 0 0 10px rgba(78,224,168,.6); }
+.pv-lcd small { display: block; font-size: 10.5px; letter-spacing: .16em; opacity: .75; } .pv-lcd h2 { margin: 4px 0 0; font-size: 21px; line-height: 1.2; color: #4ee0a8; font-family: var(--fuente-mono); letter-spacing: 0; } .pv-lcd u { display: inline-block; width: .55em; height: 1em; margin-left: 6px; vertical-align: -2px; background: #4ee0a8; animation: emb-cur 1s steps(2) infinite; }
+.pv-cinta { list-style: none; margin: 0; padding: 12px 16px; display: grid; gap: 2px; border-radius: 10px; background: #f3efe3; color: #2a2a2e; box-shadow: inset 0 2px 8px rgba(0,0,0,.15); background-image: repeating-linear-gradient(transparent 0 33px, rgba(0,0,0,.05) 33px 34px); }
+.pv-cinta li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; font-size: 13.5px; animation: entra-hero .4s both; }
+.pv-n { color: #b0482f; font-size: 11px; } .pv-cinta b { color: #1c1c20; white-space: nowrap; }
+.pv-pts { flex: 1; min-width: 12px; border-bottom: 2px dotted rgba(0,0,0,.25); transform: translateY(-3px); }
+.pv-x { color: #4a4a50; text-align: right; max-width: 58%; }
+.pv-teclas { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
+.pv-teclas button { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 14px; border: 0; border-radius: 14px; font: 700 15px var(--fuente-ui, inherit); cursor: pointer; transition: transform .1s, box-shadow .1s; }
+.pv-teclas span { font-size: 22px; }
+.pv-no { background: linear-gradient(#ece9df, #c4c0b2); color: #3a3a3e; box-shadow: 0 5px 0 #8d897b, 0 8px 14px rgba(0,0,0,.35); }
+.pv-ir { background: linear-gradient(#ffc766, #f0a33a); color: #3a2200; box-shadow: 0 5px 0 #a8681a, 0 0 22px rgba(240,163,58,.45); }
+.pv-teclas button:active { transform: translateY(4px); box-shadow: 0 1px 0 #8d897b; }
+@media (max-width: 640px) { .pv-cinta li { flex-wrap: wrap; } .pv-x { max-width: 100%; text-align: left; } .pv-pts { display: none; } }
