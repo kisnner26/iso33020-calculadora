@@ -171,3 +171,22 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .hchip small { color: #8e8d86; } .hchip b { font-size: 14px; }
 .hero-a .hero-txt h1 { font-size: 40px; }
 @media (max-width: 1100px) { .hero-p, .hero-a { grid-template-columns: 1fr; } .hero-kpis { grid-template-columns: repeat(3, 1fr); } }
+
+/* ===== Chat: la columna lateral es un solo panel, sin tarjetas sueltas ni recortes ===== */
+.chat-lado { background: linear-gradient(180deg, var(--papel-top), var(--papel)); border-radius: var(--radio-panel); box-shadow: var(--sombra-chasis); padding: 4px 22px; gap: 0; align-content: start; overflow: auto; color: var(--tinta); }
+.chat-lado .panel-i { background: none; box-shadow: none; border-radius: 0; padding: 18px 0; animation: none; border-bottom: 1px dashed var(--papel-borde); }
+.chat-lado .panel-i:last-child { border-bottom: 0; }
+.chat-lado .panel-i h2 { margin-bottom: 12px; }
+.chat-lado .tecla-r { box-shadow: none; }
+.chat-lado::-webkit-scrollbar { width: 8px; } .chat-lado::-webkit-scrollbar-thumb { background: var(--papel-borde); border-radius: 8px; }
+
+/* ===== Piloto: cinta de calculadora y pasos conectados ===== */
+.pil-pasos { position: relative; } .pil-pasos li { position: relative; z-index: 1; }
+.pil-pasos::before { content: ''; position: absolute; left: 24px; top: 14px; bottom: 14px; width: 2px; background: repeating-linear-gradient(180deg, rgba(255,255,255,.18) 0 4px, transparent 4px 8px); }
+.pil-pasos li.corriendo .pil-ic { border: 0; background: var(--shift); animation: late-hex 1s ease-in-out infinite; box-shadow: 0 0 0 4px rgba(240,163,58,.25), 0 0 14px var(--shift); color: transparent; }
+.pil-pasos li.hecho .pil-ic { box-shadow: 0 0 12px rgba(47,165,124,.5); }
+.pil-cinta { position: relative; margin-top: 4px; padding: 14px 18px 22px; background: linear-gradient(180deg, #fbfaf6, #f0eee6); color: #26262b; font-family: var(--fuente-mono); font-size: 12.5px; border-radius: 6px 6px 0 0; box-shadow: 0 10px 26px rgba(0,0,0,.45); max-height: 300px; overflow: auto; flex: 1; animation: entra-hero .5s both; }
+.cinta-cab { display: flex; justify-content: space-between; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 2px dashed #bdbbb2; font-size: 10.5px; letter-spacing: .14em; color: #6b6a63; }
+.cinta-l { display: grid; grid-template-columns: 28px 1fr; gap: 2px 8px; padding: 5px 0; border-bottom: 1px dotted #cfcdc4; animation: cinta .35s both; } .cinta-l span { color: #8a8983; } .cinta-l b { font-weight: 700; } .cinta-l em { grid-column: 2; font-style: normal; color: #55544e; line-height: 1.4; }
+.cinta-l.corriendo em { color: var(--rojo); animation: parpadeo 1s steps(2) infinite; } .cinta-l.revisar b::after { content: ' ·  REVISAR'; color: #b8761c; font-size: 10px; } .cinta-l.hecho b::after { content: ' ✓'; color: var(--verde); }
+.cinta-borde { position: absolute; left: 0; right: 0; bottom: -9px; height: 10px; background: linear-gradient(135deg, #f0eee6 25%, transparent 25%) 0 0 / 14px 14px, linear-gradient(225deg, #f0eee6 25%, transparent 25%) 0 0 / 14px 14px; }

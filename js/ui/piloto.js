@@ -81,7 +81,9 @@ export function abrirPiloto() {
         ${fin ? `<h2>${rev.length ? 'Borrador listo, falta tu revisión' : 'Todo resuelto'}</h2><p class="pil-nota">Lo rellené con tus datos reales. Es un borrador: léelo antes de entregarlo. Puedes deshacerlo.</p>
           ${rev.length ? `<ul class="pil-rev">${rev.map((r) => `<li><span>${esc(r.t)}</span>${r.ir ? `<button type="button" class="btn" data-ir="${r.ir}">Ir</button>` : ''}</li>`).join('')}</ul>` : ''}
           <div class="pil-acc"><button type="button" class="btn primario" data-ir="calculadora">Revisar en la calculadora</button><button type="button" class="btn" data-ir="informe">Ver informe ISO</button><button type="button" class="btn" data-ir="cmmi">Ver CMMI</button><button type="button" class="btn" id="pil-deshacer">Deshacer lo hecho</button><button type="button" class="btn" id="pil-cerrar">Cerrar</button></div>`
-        : `<h2>${esc(PASOS[Math.min(hechos, PASOS.length - 1)].t)}</h2><p class="pil-nota">${esc(PASOS[Math.min(hechos, PASOS.length - 1)].d)}…</p><div class="pil-acc"><button type="button" class="btn" id="pil-cancelar">Detener</button></div>`}</section></div>`;
+        : `<h2>${esc(PASOS[Math.min(hechos, PASOS.length - 1)].t)}</h2><p class="pil-nota">${esc(PASOS[Math.min(hechos, PASOS.length - 1)].d)}…</p>
+          <div class="pil-cinta" aria-live="polite"><div class="cinta-cab mono"><span>CINTA DE CÁLCULO</span><span>${new Date().toLocaleDateString('es')}</span></div>${estado.map((x, i) => (x.s === 'pendiente' ? '' : `<div class="cinta-l ${x.s}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${PASOS[i].t}</b><em>${x.s === 'corriendo' ? 'trabajando…' : esc(x.detalle)}</em></div>`)).join('')}<div class="cinta-borde" aria-hidden="true"></div></div>
+          <div class="pil-acc"><button type="button" class="btn" id="pil-cancelar">Detener</button></div>`}</section></div>`;
     d.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { d.close(); ir(b.dataset.ir); }));
     d.querySelector('#pil-cerrar')?.addEventListener('click', () => d.close());
     d.querySelector('#pil-cancelar')?.addEventListener('click', () => { cancelar = true; });
