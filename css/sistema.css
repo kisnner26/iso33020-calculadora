@@ -98,3 +98,15 @@ dialog.ajustes { width: 580px; } dialog.ajustes .acciones:not(.izq) { position: 
 .tarjeta *, .bloque *, .ficha-res *, .pregunta * { overflow-wrap: anywhere; }
 .bloque input, .bloque select { max-width: 100%; min-width: 0; }
 .vista { overflow-x: hidden; }
+
+/* CMMI: los gráficos se adaptan al panel y nunca se salen */
+.graf-c > * { min-width: 0; }
+.graf-c .panel-i { overflow: hidden; }
+.trio { gap: 10px; }
+.trio figure { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; }
+.trio svg { width: 100%; max-width: 124px; height: auto; aspect-ratio: 1; }
+.trio figcaption { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.graf-c svg { max-width: 100%; }
+.kpis-c > *, .stepper > *, .cols-c > * { min-width: 0; }
+.graf-c .panel-i { justify-content: flex-start; } .graf-c .anillos .trio { flex: 1; align-items: center; }
+.graf-c { align-items: stretch; }
