@@ -14,19 +14,53 @@
   },
   "devDependencies": {
     "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^26.0.12"
   },
   "build": {
     "appId": "edu.uam.iso33020.calculadora",
     "productName": "Calculadora ISO 33020",
     "asar": false,
-    "files": ["main.js", "app/**/*", "icono.png", "package.json"],
-    "directories": { "output": "dist" },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "icono.png",
+      "package.json"
+    ],
+    "directories": {
+      "output": "dist"
+    },
     "artifactName": "ISO33020-Calculadora-${os}-${arch}.${ext}",
-    "mac": { "category": "public.app-category.education", "target": ["dmg"], "identity": null, "icon": "icono.png" },
-    "dmg": { "title": "Calculadora ISO 33020" },
-    "win": { "target": ["nsis"], "icon": "icono.png" },
-    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "perMachine": false, "createDesktopShortcut": true },
-    "linux": { "target": ["AppImage"], "category": "Education", "icon": "icono.png" }
+    "mac": {
+      "category": "public.app-category.education",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "identity": null,
+      "icon": "icono.png"
+    },
+    "dmg": {
+      "title": "Calculadora ISO 33020",
+      "writeUpdateInfo": false
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "icono.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Education",
+      "icon": "icono.png"
+    }
   }
 }

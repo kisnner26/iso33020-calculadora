@@ -33,7 +33,14 @@ jobs:
         run: node preparar.mjs
       - name: Compilar instaladores
         working-directory: escritorio
-        run: npx electron-builder ${{ matrix.args }} --publish never
+        shell: bash
+        run: |
+          for i in 1 2 3; do
+            rm -rf dist
+            npx electron-builder ${{ matrix.args }} --publish never && exit 0
+            echo "Intento $i falló; se reintenta"; sleep 10
+          done
+          exit 1
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - uses: actions/upload-artifact@v4
@@ -42,6 +49,7 @@ jobs:
           path: |
             escritorio/dist/*.dmg
             escritorio/dist/*.exe
+            escritorio/dist/*.zip
           if-no-files-found: error
   publicar:
     needs: compilar
