@@ -1,3 +1,4 @@
+import { hablar as hablarVoz, callar, vozDisponible } from './voz.js';
 // Piloto automático: resuelve la actividad paso por paso con los datos reales y deja un borrador que la persona revisa.
 // Todo se aplica con deshacer disponible; no se entrega nada: solo se rellena.
 import { store } from '../store.js';
@@ -18,8 +19,8 @@ import { ATRIBUTOS } from '../modelo.js';
 import { registrarHito } from '../hitos.js';
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, document.documentElement.dataset.anim === 'ninguna' ? 0 : ms));
-const vozOk = typeof speechSynthesis !== 'undefined';
-const hablar = (t) => { if (!vozOk || localStorage.getItem('iso33020:piloto-voz') !== '1') return; try { const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.05; speechSynthesis.speak(u); } catch { /* sin voz */ } };
+const vozOk = vozDisponible;
+const hablar = (t) => { if (!vozOk || localStorage.getItem('iso33020:piloto-voz') !== '1') return; hablarVoz(t); };
 const delLetra = (l) => (l === 'L' || l === 'F' ? 'alcanzado' : l === 'P' ? 'parcial' : l === 'N' ? 'no' : null);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
@@ -83,7 +84,7 @@ export function abrirPiloto() {
   document.getElementById('ventana').append(d);
   const estado = PASOS.map(() => ({ s: 'pendiente', detalle: '', revisar: [] }));
   const q = (sel) => d.querySelector(sel);
-  d.addEventListener('close', () => { try { if (vozOk) speechSynthesis.cancel(); } catch { /* sin voz */ } d.remove(); });
+  d.addEventListener('close', () => { callar(); d.remove(); });
 
   /* ---------- Intro: encendido de la calculadora, cuenta atrás y cascada de teclas ---------- */
   async function intro() {

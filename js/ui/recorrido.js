@@ -1,3 +1,4 @@
+import { hablar as hablarVoz, callar, vozDisponible } from './voz.js';
 // Recorrido guiado para presentar en clase: recorre las pestañas con un subtítulo y, si quieres, con voz.
 import { ir } from '../main.js';
 
@@ -19,8 +20,8 @@ export function iniciarRecorrido() {
   let i = 0, auto = false, temporizador = null;
   const barra = document.createElement('div'); barra.id = 'recorrido'; barra.className = 'recorrido'; barra.setAttribute('role', 'dialog'); barra.setAttribute('aria-label', 'Recorrido de presentación');
   app.append(barra);
-  const voz = () => localStorage.getItem('iso33020:piloto-voz') === '1' && typeof speechSynthesis !== 'undefined';
-  const hablar = (t) => { if (!voz()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = 1.02; speechSynthesis.speak(u); } catch { /* sin voz */ } };
+  const voz = () => localStorage.getItem('iso33020:piloto-voz') === '1' && vozDisponible;
+  const hablar = (t) => { if (!voz()) return; callar(); hablarVoz(t); };
   function mostrar() {
     const p = PASOS[i]; ir(p.vista);
     barra.innerHTML = `<div class="rec-prog" aria-hidden="true">${PASOS.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
@@ -35,7 +36,7 @@ export function iniciarRecorrido() {
   }
   function siguiente() { if (i >= PASOS.length - 1) return salir(); i++; mostrar(); }
   function tecla(e) { if (e.key === 'ArrowRight') { e.preventDefault(); siguiente(); } else if (e.key === 'ArrowLeft') { e.preventDefault(); i = Math.max(0, i - 1); mostrar(); } else if (e.key === 'Escape') salir(); else if (e.key === ' ' && !/INPUT|TEXTAREA|BUTTON/.test(e.target.tagName)) { e.preventDefault(); auto = !auto; mostrar(); } }
-  function salir() { clearTimeout(temporizador); try { if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel(); } catch { /* sin voz */ } removeEventListener('keydown', tecla, true); barra.remove(); if (!ya) app.classList.remove('presentacion'); }
+  function salir() { clearTimeout(temporizador); callar(); removeEventListener('keydown', tecla, true); barra.remove(); if (!ya) app.classList.remove('presentacion'); }
   addEventListener('keydown', tecla, true);
   mostrar();
 }
