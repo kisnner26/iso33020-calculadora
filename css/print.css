@@ -15,3 +15,18 @@
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 @media print { .cmmi-analisis { display: none !important; } .cmmi-doc { display: block !important; } .cmmi-v .tab-cab { display: none; } .graf-doc { grid-template-columns: 1fr 1.2fr; } }
+
+/* informe impreso: flujo continuo, sin hojas vacías */
+@media print {
+  .pag { break-after: auto !important; page-break-after: auto !important; padding: 0 !important; margin: 0 !important; border-radius: 0 !important; }
+  .pag + .pag { margin-top: 8mm !important; }
+  .pag.portada { height: 255mm; min-height: 0 !important; display: flex; flex-direction: column; break-after: page !important; page-break-after: always !important; overflow: hidden; }
+  .pag.portada h1 { margin-top: 55mm !important; }
+  .pag.portada .aviso-p { margin-top: auto; }
+  .pag h2, .pag h3 { break-after: avoid; page-break-after: avoid; }
+  .tabla-a { break-inside: auto !important; page-break-inside: auto !important; width: 100%; }
+  .tabla-a tr, .pag li, .nivel-i, .escala-i { break-inside: avoid; page-break-inside: avoid; }
+  .tabla-a thead { display: table-header-group; }
+  .nivel-i { margin-bottom: 4mm; }
+  .pag p, .pag li { orphans: 3; widows: 3; }
+}
