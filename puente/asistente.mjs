@@ -18,6 +18,7 @@ const CMD_CODEX = process.env.ASISTENTE_CODEX || 'codex';
 const MODELO = process.env.ASISTENTE_MODELO || 'claude-sonnet-5-5';
 const ESFUERZO = process.env.ASISTENTE_ESFUERZO || 'low';
 const SITIO = (process.env.ASISTENTE_SITIO || 'https://kisnner26.github.io/iso33020-calculadora/').replace(/\/?$/, '/');
+const DIR_LOCAL = process.env.ASISTENTE_DIR ? resolve(process.env.ASISTENTE_DIR) : null; // app de escritorio: sirve los archivos empaquetados en vez de bajarlos de Pages
 const REPO = process.env.ASISTENTE_REPO || 'Nell16/sistema-evaluaciones';
 const CARPETA = join(homedir(), '.iso33020');
 const ARCHIVO = join(CARPETA, 'puente.json');
@@ -291,6 +292,13 @@ async function servirSitio(ruta, res) {
   let rel = ruta.replace(/^\/app\/?/, '').split('?')[0];
   if (!rel || rel.endsWith('/')) rel += 'index.html';
   if (rel.includes('..')) { res.writeHead(400); return res.end(); }
+  if (DIR_LOCAL) {
+    const f = resolve(DIR_LOCAL, rel);
+    if (f !== DIR_LOCAL && !f.startsWith(DIR_LOCAL + sep)) { res.writeHead(400); return res.end(); }
+    if (!existsSync(f) || !statSync(f).isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('No se pudo cargar ' + rel); }
+    res.writeHead(200, { 'Content-Type': MIME[rel.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    return res.end(readFileSync(f));
+  }
   const hit = cacheSitio.get(rel);
   let cuerpo = hit && Date.now() - hit.t < 60_000 ? hit : null;
   if (!cuerpo) {

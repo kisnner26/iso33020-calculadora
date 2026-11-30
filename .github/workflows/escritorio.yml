@@ -1,0 +1,62 @@
+name: Aplicación de escritorio
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['escritorio/**', 'puente/**', '.github/workflows/escritorio.yml']
+permissions:
+  contents: write
+concurrency:
+  group: escritorio
+  cancel-in-progress: true
+jobs:
+  compilar:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { so: macos-latest, nombre: mac, args: '--mac --arm64 --x64' }
+          - { so: windows-latest, nombre: win, args: '--win --x64' }
+    runs-on: ${{ matrix.so }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependencias
+        working-directory: escritorio
+        run: npm install --no-audit --no-fund
+      - name: Copiar la aplicación web
+        working-directory: escritorio
+        run: node preparar.mjs
+      - name: Compilar instaladores
+        working-directory: escritorio
+        run: npx electron-builder ${{ matrix.args }} --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.nombre }}
+          path: |
+            escritorio/dist/*.dmg
+            escritorio/dist/*.exe
+          if-no-files-found: error
+  publicar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: instaladores
+          merge-multiple: true
+      - name: Publicar versión
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -la instaladores
+          gh release delete escritorio --cleanup-tag --yes || true
+          gh release create escritorio instaladores/* --title "Aplicación de escritorio" --latest \
+            --notes "Instaladores de la calculadora ISO/IEC 33020 para macOS (Apple Silicon e Intel) y Windows. Compilados automáticamente desde main."

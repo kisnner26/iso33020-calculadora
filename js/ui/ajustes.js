@@ -9,7 +9,25 @@ import { tokenCu, miembrosClickUp } from '../clickup-api.js';
 import { OPCIONES, DEFECTO, leerApariencia, guardarApariencia, aplicarApariencia } from '../apariencia.js';
 
 const PROV = { claude: 'Claude Code', codex: 'Codex' };
-const TABS = [['asistente', 'Asistente'], ['apariencia', 'Apariencia'], ['conexiones', 'Conexiones'], ['general', 'General']];
+const REPO_APP = 'https://github.com/kisnner26/iso33020-calculadora/releases/latest/download/';
+const INSTALADORES = [
+  { id: 'mac-arm64', so: 'mac', nombre: 'macOS · Apple Silicon', nota: 'Macs con chip M1, M2, M3 o M4', archivo: 'ISO33020-Calculadora-mac-arm64.dmg' },
+  { id: 'mac-x64', so: 'mac', nombre: 'macOS · Intel', nota: 'Macs anteriores a 2020', archivo: 'ISO33020-Calculadora-mac-x64.dmg' },
+  { id: 'win-x64', so: 'win', nombre: 'Windows 10 y 11', nota: 'Instalador para 64 bits', archivo: 'ISO33020-Calculadora-win-x64.exe' },
+];
+const enEscritorio = () => /Electron\//.test(navigator.userAgent);
+const soActual = () => { const u = (navigator.userAgentData?.platform || navigator.platform || navigator.userAgent || '').toLowerCase(); return /win/.test(u) ? 'win' : /mac|iphone|ipad/.test(u) ? 'mac' : 'otro'; };
+function seccionEscritorio() {
+  if (enEscritorio()) return `<div class="esc-estado"><span class="esc-ok" aria-hidden="true"></span><div><b>Ya usas la aplicación de escritorio</b><small>Es la misma calculadora, con su propio puente del asistente integrado. Tus datos se guardan en este equipo.</small></div></div>`;
+  const so = soActual(), orden = [...INSTALADORES].sort((a, b) => (b.so === so) - (a.so === so));
+  return `<p class="esc-intro">Instala la calculadora como un programa más: abre en su propia ventana, funciona con el mismo diseño y las mismas funciones, e incluye el puente del asistente sin pasos extra.</p>
+    <div class="esc-lista">${orden.map((i, n) => `<a class="esc-card ${i.so === so && n === 0 ? 'rec' : ''}" href="${REPO_APP}${i.archivo}" rel="noopener"><span class="esc-ic mono">${i.so === 'mac' ? '' : '⊞'}</span><span><b>${i.nombre}</b><small>${i.nota}${i.so === so && n === 0 ? ' · recomendado para tu equipo' : ''}</small></span><em class="btn primario">Descargar</em></a>`).join('')}</div>
+    <div class="esc-ayuda"><b>Primera vez que lo abres</b>
+      <p><span class="mono">macOS</span> Abre el .dmg, arrastra la app a Aplicaciones. Como no está firmada por Apple, la primera vez pulsa clic derecho sobre la app y elige Abrir.</p>
+      <p><span class="mono">Windows</span> Si aparece SmartScreen, pulsa Más información y luego Ejecutar de todos modos.</p></div>
+    <p class="esc-nota">Las descargas se publican desde <a href="https://github.com/kisnner26/iso33020-calculadora/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> y se recompilan solas cuando cambia la aplicación.</p>`;
+}
+const TABS = [['asistente', 'Asistente'], ['apariencia', 'Apariencia'], ['conexiones', 'Conexiones'], ['escritorio', 'Escritorio'], ['general', 'General']];
 let tabActual = 'asistente';
 
 function bloqueAsistente() {
@@ -58,6 +76,7 @@ export function abrirAjustes(tab) {
           <input type="password" id="aj-cu" autocomplete="off" placeholder="pk_…">
           <span class="aj-fila"><span><input type="checkbox" id="aj-cu-rec"> Recordar en este navegador</span><button type="button" class="btn" id="aj-cu-probar">Probar</button></span>
           <small>Solo lectura. Se usa desde tu navegador y no se publica en ningún sitio.</small></label></section>
+      <section class="aj-sec" data-sec="escritorio">${seccionEscritorio()}</section>
       <section class="aj-sec" data-sec="general">
         <label class="aj-fila"><span>Aprobar solas las acciones del agente dentro de la calculadora (GitHub, ClickUp y comandos siempre piden tu aprobación)</span><input type="checkbox" id="aj-agauto"></label>
         <label class="aj-fila"><span>Pasar al siguiente atributo tras calificar</span><input type="checkbox" id="aj-avance"></label>

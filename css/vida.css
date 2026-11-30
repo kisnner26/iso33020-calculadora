@@ -332,3 +332,16 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .pil-ticker b { min-width: 0; flex: 1; }
 .pil-medio { width: 100%; box-sizing: border-box; }
 @media (max-width: 860px) { .pil-teclado { width: 100%; max-width: none; min-width: 0; } .pil-medio { grid-template-columns: minmax(0, 1fr); height: auto; } .pil-medio .pil-cinta { height: 220px; } .pil-teclado { height: 300px; } }
+
+/* instalar la app de escritorio */
+.esc-intro { margin: 0 0 14px; color: var(--tinta-2, #6b6a63); font-size: 13.5px; line-height: 1.55; }
+.esc-lista { display: grid; gap: 10px; margin-bottom: 14px; }
+.esc-card { display: grid; grid-template-columns: 46px 1fr auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--papel-borde, #d6d4cd); color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.esc-card:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px #232427, 0 8px 18px rgba(0,0,0,.15); }
+.esc-card.rec { box-shadow: 0 0 0 2px #f0a33a, 0 6px 16px rgba(240,163,58,.25); }
+.esc-card b { display: block; font-size: 14.5px; } .esc-card small { display: block; color: var(--tinta-2, #6b6a63); font-size: 12px; margin-top: 2px; }
+.esc-ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: linear-gradient(160deg, #26272c, #17181b); color: #4ee0a8; font-size: 22px; box-shadow: inset 0 2px 6px rgba(0,0,0,.5); }
+.esc-card em { font-style: normal; pointer-events: none; }
+.esc-ayuda { padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.04); font-size: 12.5px; line-height: 1.5; } .esc-ayuda p { margin: 6px 0 0; } .esc-ayuda .mono { display: inline-block; min-width: 64px; color: #b0482f; font-weight: 700; }
+.esc-nota { font-size: 12px; color: var(--tinta-2, #6b6a63); }
+.esc-estado { display: flex; gap: 14px; align-items: center; padding: 16px; border-radius: 14px; background: #effaf5; box-shadow: 0 0 0 1px #2fa57c; } .esc-estado small { display: block; color: var(--tinta-2, #6b6a63); margin-top: 2px; } .esc-ok { width: 14px; height: 14px; border-radius: 50%; background: #2fa57c; box-shadow: 0 0 12px #2fa57c; flex: none; }
