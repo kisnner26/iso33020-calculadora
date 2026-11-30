@@ -8,6 +8,7 @@ import { estadoPuente, preguntar, proveedor, asistente, agente, resolverAccion, 
 import { ir } from '../main.js';
 import { abrirAjustes } from '../ui/ajustes.js';
 import { toast } from '../ui/toast.js';
+const EMB = '<span class="emb-lcd"><span class="emb-txt">ISO</span><u></u></span><span class="emb-keys"><i></i><i></i><i></i><i></i><i></i><i class="on"></i></span>';
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const historial = []; // se conserva al cambiar de pantalla
@@ -55,7 +56,7 @@ const SUGERENCIAS = [
 
 export async function montar(el) {
   el.innerHTML = `<div class="hoja asist"><section class="hero-a"><div class="glow g1"></div><div class="glow g2"></div>
-      <div class="orbe" id="orbe" data-e="off" aria-hidden="true"><i></i><i></i><i></i><b>IA</b></div>
+      <div class="emb" id="orbe" data-e="off" data-t="asis" aria-hidden="true">${EMB}</div>
       <div class="hero-txt"><span class="marca-k">Opcional · tu cuenta · modo agente</span><h1>Asistente</h1>
         <p>Pregunta sin dar contexto y deja que actúe: lee, propone y, con tu aprobación, hace.</p></div>
       <div class="hero-chips" id="hero-chips"></div></section>
@@ -94,7 +95,7 @@ export async function montar(el) {
   function pintar() {
     contexto();
     if (!historial.length) {
-      hilo.innerHTML = `<div class="vacio-chat"><div class="orbe grande" data-e="${ok ? 'vivo' : 'off'}" aria-hidden="true"><i></i><i></i><i></i><b>IA</b></div><h2>¿Por dónde empezamos?</h2><p>Conozco el proceso, tus calificaciones y los datos del repositorio y de ClickUp.</p>
+      hilo.innerHTML = `<div class="vacio-chat"><div class="emb grande" data-e="${ok ? 'vivo' : 'off'}" data-t="asis" aria-hidden="true">${EMB}</div><h2>¿Por dónde empezamos?</h2><p>Conozco el proceso, tus calificaciones y los datos del repositorio y de ClickUp.</p>
         <div class="sug-grid">${SUGERENCIAS.map(([t, d, i]) => `<button type="button" class="sug-k" data-r="${i}" style="--i:${i};--c:${['#f0a33a', '#2fa57c', '#7d8cff', '#e8577e'][i % 4]}"><span class="sug-n mono">${i + 1}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`;
       return;
     }

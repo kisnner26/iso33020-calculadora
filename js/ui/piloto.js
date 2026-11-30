@@ -113,7 +113,7 @@ export function abrirPiloto() {
   /* ---------- Panel de trabajo: se construye una vez y se actualiza por partes ---------- */
   function base() {
     const ratings = store.get().ratings; teclas = { ...Object.fromEntries(Object.entries(ratings).map(([k, v]) => [k, v])) };
-    d.innerHTML = `<div class="pil entra" data-fase="run"><aside class="pil-lado"><div class="pil-marca"><span class="orbe" data-e="pensando" id="pil-orbe"><i></i><i></i><b>${iconos.piloto.replace(/width="22" height="22"/, 'width="26" height="26"')}</b></span><div><b>Piloto automático</b><small class="mono" id="pil-est">TRABAJANDO</small></div></div>
+    d.innerHTML = `<div class="pil entra" data-fase="run"><aside class="pil-lado"><div class="pil-marca"><span class="emb" data-e="pensando" data-t="pil" id="pil-orbe"><span class="emb-lcd"><span class="emb-txt">AUTO</span><u></u></span><span class="emb-keys"><i></i><i></i><i></i><i></i><i></i><i class="on">=</i></span></span><div><b>Piloto automático</b><small class="mono" id="pil-est">TRABAJANDO</small></div></div>
       <ol class="pil-pasos">${PASOS.map((p, i) => `<li data-i="${i}" class="pendiente" style="--i:${i}"><span class="pil-ic" aria-hidden="true">${i + 1}</span><div><b>${p.t}</b><small>${p.d}</small></div></li>`).join('')}</ol></aside>
       <section class="pil-cuerpo"><div class="pil-lcd" aria-live="polite"><small class="mono" id="pil-k">PASO 1 / ${PASOS.length}</small><span class="pil-dig" id="pil-dig"></span><i id="pil-bar"></i></div>
         <h2 id="pil-t">${PASOS[0].t}</h2><p class="pil-nota" id="pil-n">${PASOS[0].d}…</p>

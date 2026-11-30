@@ -241,3 +241,18 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .tec.gira { background: linear-gradient(180deg, #fff, #ecebe5); } .tec.gira b { filter: blur(1.4px); color: var(--tinta-2); animation: ruleta-y .14s linear infinite; } @keyframes ruleta-y { from { transform: translateY(-5px); } to { transform: translateY(5px); } }
 .pil-pasos li.corriendo { animation: late-fila 1.2s ease-in-out infinite; } @keyframes late-fila { 50% { background: rgba(240,163,58,.24); } }
 .pil-cinta { position: relative; } .pil-cinta::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: linear-gradient(90deg, transparent, var(--shift), transparent); background-size: 40% 100%; background-repeat: no-repeat; animation: escanea-h 1.2s linear infinite; z-index: 2; } @keyframes escanea-h { from { background-position: -40% 0; } to { background-position: 140% 0; } }
+
+/* emblema: calculadora en miniatura (asistente y piloto) */
+.emb { --col: #6a6a72; position: relative; width: 84px; height: 96px; flex: none; padding: 9px 9px 8px; border-radius: 16px; display: grid; grid-template-rows: auto 1fr; gap: 7px; background: linear-gradient(160deg, #f6f3ea, #c9c5b8); box-shadow: 0 8px 16px rgba(0,0,0,.28), inset 0 2px 0 #fff, inset 0 -4px 7px rgba(0,0,0,.18); }
+.emb[data-e='vivo'] { --col: #35c48f; } .emb[data-e='pensando'] { --col: var(--shift, #f0a33a); } .emb[data-e='par'] { --col: #e8c458; } .emb[data-e='off'] { --col: #c25a55; }
+.emb-lcd { height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: flex-end; gap: 2px; padding: 0 6px; background: #17201c; box-shadow: inset 0 3px 6px rgba(0,0,0,.7); font-family: var(--fuente-mono); font-weight: 700; font-size: 15px; letter-spacing: .06em; color: var(--col); text-shadow: 0 0 8px var(--col); overflow: hidden; }
+.emb-lcd u { width: 7px; height: 2px; background: var(--col); box-shadow: 0 0 6px var(--col); align-self: flex-end; margin-bottom: 7px; animation: emb-cur 1s steps(2) infinite; }
+.emb[data-e='pensando'] .emb-txt { animation: emb-cur .5s steps(2) infinite; }
+@keyframes emb-cur { 50% { opacity: 0; } }
+.emb-keys { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); gap: 5px; }
+.emb-keys i { border-radius: 4px; display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 13px; color: #fff; background: linear-gradient(#e9e6dc, #bdb9ab); box-shadow: 0 2px 0 #8d897b, inset 0 1px 0 #fff; }
+.emb-keys i.on { grid-column: 3; background: linear-gradient(color-mix(in srgb, var(--col) 80%, #fff), var(--col)); box-shadow: 0 2px 0 color-mix(in srgb, var(--col) 55%, #000), 0 0 12px var(--col); animation: emb-tecla 2s ease-in-out infinite; }
+.emb[data-e='pensando'] .emb-keys i.on { animation-duration: .6s; }
+@keyframes emb-tecla { 50% { transform: translateY(2px); box-shadow: 0 0 0 transparent, 0 0 16px var(--col); } }
+.emb.grande { width: 120px; height: 138px; padding: 12px 12px 11px; border-radius: 22px; gap: 10px; } .emb.grande .emb-lcd { height: 42px; font-size: 21px; } .emb.grande .emb-lcd u { margin-bottom: 10px; }
+.pil-marca .emb { width: 52px; height: 60px; padding: 6px; border-radius: 11px; gap: 4px; } .pil-marca .emb-lcd { height: 19px; font-size: 8px; padding: 0 3px; } .pil-marca .emb-lcd u { width: 4px; margin-bottom: 4px; } .pil-marca .emb-keys { gap: 3px; } .pil-marca .emb-keys i { font-size: 9px; border-radius: 3px; box-shadow: 0 1px 0 #8d897b, inset 0 1px 0 #fff; }
