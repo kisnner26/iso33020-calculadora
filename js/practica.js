@@ -94,7 +94,7 @@ export const TAREAS_PRACTICA = [
 const celda = (s) => String(s ?? '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim();
 export function construirMarkdownPractica(e, kpis, ctx, aviso = '') {
   const p = e.mejora?.practica || {}, elegida = HERRAMIENTAS.find((h) => h.id === (p.herramienta || 'propia')) || HERRAMIENTAS[0];
-  const L = ['# Práctica: dashboard de KPI del proceso de desarrollo de software', '', `- Pareja: ${[e.pareja?.a, e.pareja?.b].filter(Boolean).join(' y ') || 'sin registrar'}`, `- Fecha: ${e.fecha}`, ''];
+  const L = ['# Dashboard de KPI del proceso de desarrollo de software', '', `- Pareja: ${[e.pareja?.a, e.pareja?.b].filter(Boolean).join(' y ') || 'sin registrar'}`, `- Fecha: ${e.fecha}`, ''];
   L.push('## 1. Herramienta investigada y configurada', '', '| Herramienta | Tipo | ' + CRITERIOS_HERR.map((c) => c.nombre).join(' | ') + ' | Total |', '|---|---|' + CRITERIOS_HERR.map(() => '---').join('|') + '|---|');
   for (const h of HERRAMIENTAS) L.push(`| ${h.nombre} | ${h.tipo} | ${CRITERIOS_HERR.map((c) => h.p[c.id]).join(' | ')} | ${puntaje(h)}/${CRITERIOS_HERR.length * 5} |`);
   L.push('', `**Herramienta elegida:** ${elegida.nombre}. ${elegida.nota}`, '', '**Configuración realizada**', '');

@@ -17,7 +17,7 @@ import { descargar } from '../ui/descarga.js';
 import { ir } from '../main.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SECCIONES = [['kpis', 'Monitoreo de KPI'], ['dpmo', 'DPMO · Six Sigma'], ['ciclo', 'Ciclo PDCA / DMAIC'], ['sqa', 'Plan SQA'], ['practica', 'Práctica: dashboard']];
+const SECCIONES = [['kpis', 'Monitoreo de KPI'], ['dpmo', 'DPMO · Six Sigma'], ['ciclo', 'Ciclo PDCA / DMAIC'], ['sqa', 'Plan SQA'], ['practica', 'Dashboard KPI']];
 const ET = { ok: 'EN META', alerta: 'ALERTA', mal: 'FUERA', sin: 'SIN DATOS' };
 const COL = { ok: '#2fa57c', alerta: '#f0a33a', mal: '#d4513f', sin: '#8b8b92' };
 let seccion = 'kpis';
@@ -232,26 +232,35 @@ export async function montar(el) {
   function seccionPractica(m) {
     const pr = m.practica, elegida = HERRAMIENTAS.find((h) => h.id === pr.herramienta) || HERRAMIENTAS[0];
     const pasos = pasosConfiguracion({ github: github.datos, clickup: clickup.datos, kpis, historial: m.historial });
-    const iso = coberturaIso(kpis), proc = coberturaProceso(kpis), hechas = TAREAS_PRACTICA.filter((t) => pr.checks[t.id]).length;
+    const iso = coberturaIso(kpis), proc = coberturaProceso(kpis);
+    const nIso = iso.filter((c) => c.cubierta).length, nProc = proc.filter((e) => e.activos.length).length, nPasos = pasos.filter((x) => x.ok).length;
+    const avance = [Math.round((100 * nPasos) / pasos.length), Math.round((100 * nIso) / iso.length), Math.round((100 * nProc) / proc.length)];
     const celdaP = (h, c) => { const v = h.p[c.id]; return `<td><span class="pr-p" data-v="${v}">${v}</span></td>`; };
     const prop = (x, n) => `<button type="button" class="pr-prop ${yaEnDashboard(m, x.nombre) ? 'ya' : ''}" data-prop="${n}" ${yaEnDashboard(m, x.nombre) ? 'disabled' : ''} title="${esc(x.formula)}">${yaEnDashboard(m, x.nombre) ? '✓' : '+'} ${esc(x.nombre)}</button>`;
-    const todos = propuestosTodos();
-    const idx = (x) => todos.findIndex((y) => y.nombre === x.nombre);
-    return `<section class="panel-i mj-sec"><h2>Práctica: dashboard de KPI del proceso de desarrollo <small class="mono">${hechas}/3 tareas</small></h2>
-      <p class="mj-p">Este dashboard es la herramienta de la práctica: aquí está la investigación, la configuración, los aspectos de ISO/IEC 25010 y los del proceso de ingeniería de software que necesitan KPI. Los KPI en uso salen de la pestaña de monitoreo.</p>
-      <div class="pr-tareas">${TAREAS_PRACTICA.map((t, i) => `<label class="${pr.checks[t.id] ? 'ok' : ''}"><input type="checkbox" data-tarea="${t.id}" ${pr.checks[t.id] ? 'checked' : ''}><span class="mono">${i + 1}</span>${esc(t.texto)}</label>`).join('')}</div>
-      <div class="mj-acciones"><button type="button" class="btn primario" id="pr-bajar">Descargar la práctica .md</button><button type="button" class="btn" data-seccion="kpis">Ver el dashboard en vivo</button></div></section>
-    <section class="panel-i mj-sec"><h2><span class="n-paso mono">1</span> Herramienta investigada y configurada</h2>
-      <div class="pr-tabla-w"><table class="pr-tabla"><thead><tr><th>Herramienta</th>${CRITERIOS_HERR.map((c) => `<th>${c.nombre}</th>`).join('')}<th>Total</th></tr></thead><tbody>${[...HERRAMIENTAS].sort((a, b) => puntaje(b) - puntaje(a)).map((h) => `<tr class="${h.id === pr.herramienta ? 'sel' : ''}"><th><label><input type="radio" name="herr" data-herr="${h.id}" ${h.id === pr.herramienta ? 'checked' : ''}> <span><b>${esc(h.nombre)}</b><small>${esc(h.tipo)}</small></span></label></th>${CRITERIOS_HERR.map((c) => celdaP(h, c)).join('')}<td class="mono pr-tot">${puntaje(h)}/${CRITERIOS_HERR.length * 5}</td></tr>`).join('')}</tbody></table></div>
-      <p class="pr-nota"><b>${esc(elegida.nombre)}.</b> ${esc(elegida.nota)} <em>Puntajes de 1 a 5 según la documentación de cada herramienta; elige una para ver su resumen.</em></p>
+    const todos = propuestosTodos(), idx = (x) => todos.findIndex((y) => y.nombre === x.nombre);
+    const tarjetas = [
+      ['t1', 'Herramienta', 'Investigada y configurada', `${nPasos}/${pasos.length} pasos listos`, '#pr-s1'],
+      ['t2', 'Calidad ISO/IEC 25010', 'Aspectos que requieren KPI', `${nIso}/${iso.length} características con KPI`, '#pr-s2'],
+      ['t3', 'Proceso de software', 'Aspectos que requieren KPI', `${nProc}/${proc.length} etapas con KPI`, '#pr-s3'],
+    ];
+    return `<section class="pr-hero">
+      <div class="pr-hero-t"><span class="marca-k">Dashboard de KPI</span><h2>Del proceso de desarrollo de software</h2><p>La herramienta, la calidad que se mide y las etapas del proceso que necesitan indicadores. Todo se calcula con los datos reales de GitHub y ClickUp.</p>
+        <div class="mj-acciones"><button type="button" class="btn primario" id="pr-bajar">Descargar resumen .md</button><button type="button" class="btn" data-seccion="kpis">Ver los KPI en vivo</button></div></div>
+      <div class="pr-hero-c">${tarjetas.map(([id, t, d, est, ancla], i) => `<a class="pr-t ${pr.checks[id] ? 'ok' : ''}" href="${ancla}" data-ancla="${ancla.slice(1)}"><span class="pr-t-n mono">${i + 1}</span><div class="pr-t-anillo">${anillo(avance[i], { tam: 64, color: avance[i] >= 70 ? '#2fa57c' : avance[i] >= 40 ? '#f0a33a' : '#d4513f' })}</div><div class="pr-t-c"><b>${t}</b><small>${d}</small><em class="mono">${est}</em></div><label class="pr-t-ok" title="Marcar como revisada"><input type="checkbox" data-tarea="${id}" ${pr.checks[id] ? 'checked' : ''}><span>Revisada</span></label></a>`).join('')}</div></section>
+    <section class="panel-i mj-sec" id="pr-s1"><h2><span class="n-paso mono">1</span> Herramienta investigada y configurada</h2>
+      <p class="mj-p">Se compararon siete herramientas con seis criterios. Pulsa una para ver su resumen; la mejor para este proyecto sale primero.</p>
+      <div class="pr-podio">${[...HERRAMIENTAS].sort((a, b) => puntaje(b) - puntaje(a)).slice(0, 3).map((h, i) => `<button type="button" class="pr-pod ${h.id === pr.herramienta ? 'sel' : ''}" data-herr="${h.id}"><span class="pr-pos mono">${i + 1}</span><b>${esc(h.nombre)}</b><small>${esc(h.tipo)}</small><div class="pr-pbar"><i style="width:${(100 * puntaje(h)) / (CRITERIOS_HERR.length * 5)}%"></i></div><em class="mono">${puntaje(h)}/${CRITERIOS_HERR.length * 5}</em></button>`).join('')}</div>
+      <div class="pr-tabla-w"><table class="pr-tabla"><thead><tr><th>Herramienta</th>${CRITERIOS_HERR.map((c) => `<th>${c.nombre}</th>`).join('')}<th>Total</th></tr></thead><tbody>${[...HERRAMIENTAS].sort((a, b) => puntaje(b) - puntaje(a)).map((h) => `<tr class="${h.id === pr.herramienta ? 'sel' : ''}" data-herr="${h.id}"><th><span><b>${esc(h.nombre)}</b><small>${esc(h.tipo)}</small></span></th>${CRITERIOS_HERR.map((c) => celdaP(h, c)).join('')}<td class="mono pr-tot">${puntaje(h)}/${CRITERIOS_HERR.length * 5}</td></tr>`).join('')}</tbody></table></div>
+      <div class="pr-nota"><b>${esc(elegida.nombre)}</b><span>${esc(elegida.nota)}</span></div>
       <h3 class="pr-sub">Configuración realizada</h3>
       <div class="pr-pasos">${pasos.map((x) => `<div class="pr-paso ${x.ok ? 'ok' : ''}"><i aria-hidden="true">${x.ok ? '✓' : '·'}</i><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></div>`).join('')}</div></section>
-    <section class="panel-i mj-sec"><h2><span class="n-paso mono">2</span> Calidad ISO/IEC 25010 que requiere KPI <small class="mono">${iso.filter((c) => c.cubierta).length}/${iso.length} con KPI activo</small></h2>
+    <section class="panel-i mj-sec" id="pr-s2"><h2><span class="n-paso mono">2</span> Calidad ISO/IEC 25010 que requiere KPI <small class="mono">${nIso}/${iso.length}</small></h2>
+      <div class="pr-mapa" role="img" aria-label="Cobertura por característica">${iso.map((c) => `<div class="pr-celda ${c.cubierta ? 'cub' : ''}"><b>${c.activos.length}</b><span>${c.car}</span></div>`).join('')}</div>
       <div class="pr-grid">${iso.map((c) => `<article class="pr-card ${c.cubierta ? 'cub' : ''}"><header><b>${c.car}</b><em class="mono">${c.cubierta ? c.activos.length + ' KPI' : 'sin KPI'}</em></header><p>${esc(c.requiere)}</p><div class="pr-subs">${c.subs.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
         <div class="pr-bloque"><small>En el dashboard</small><div class="pr-chips">${c.activos.length ? c.activos.map(chipKpi).join('') : '<span class="pr-vacio">Todavía ninguno</span>'}</div></div>
         <div class="pr-bloque"><small>Conviene agregar</small><div class="pr-chips">${c.propuestos.map((x) => prop(x, idx(x))).join('')}</div></div></article>`).join('')}</div></section>
-    <section class="panel-i mj-sec"><h2><span class="n-paso mono">3</span> Proceso de ingeniería de software que requiere KPI</h2>
-      <div class="pr-proc">${proc.map((e, i) => `<article class="pr-etapa"><span class="pr-n mono">${i + 1}</span><div class="pr-etapa-c"><b>${e.etapa}</b><small>${esc(e.pregunta)}</small></div>
+    <section class="panel-i mj-sec" id="pr-s3"><h2><span class="n-paso mono">3</span> Proceso de ingeniería de software que requiere KPI <small class="mono">${nProc}/${proc.length}</small></h2>
+      <div class="pr-linea">${proc.map((e, i) => `<article class="pr-et ${e.activos.length ? 'cub' : ''}"><header><span class="pr-n mono">${i + 1}</span><b>${e.etapa}</b></header><small>${esc(e.pregunta)}</small>
         <div class="pr-bloque"><small>En el dashboard</small><div class="pr-chips">${e.activos.length ? e.activos.map(chipKpi).join('') : '<span class="pr-vacio">Todavía ninguno</span>'}</div></div>
         <div class="pr-bloque"><small>Conviene agregar</small><div class="pr-chips">${e.propuesto.map((x) => prop(x, idx(x))).join('')}</div></div></article>`).join('')}</div></section>`;
   }
@@ -309,7 +318,8 @@ export async function montar(el) {
     el.querySelectorAll('[data-lista]').forEach((c) => c.addEventListener('change', () => mut((m) => { const [f, j] = c.dataset.lista.split(':'); ((m.ciclo.lista[m.ciclo.metodo] ||= {})[f] ||= [])[+j] = c.checked; })));
     // Práctica
     el.querySelectorAll('[data-tarea]').forEach((c) => c.addEventListener('change', () => mut((m) => { m.practica.checks[c.dataset.tarea] = c.checked; })));
-    el.querySelectorAll('[data-herr]').forEach((r) => r.addEventListener('change', () => mut((m) => { m.practica.herramienta = r.dataset.herr; })));
+    el.querySelectorAll('[data-herr]').forEach((r) => (r.onclick = () => mut((m) => { m.practica.herramienta = r.dataset.herr; })));
+    el.querySelectorAll('[data-ancla]').forEach((a) => (a.onclick = (ev) => { if (ev.target.closest('.pr-t-ok')) return; ev.preventDefault(); el.querySelector('#' + a.dataset.ancla)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
     el.querySelectorAll('[data-prop]').forEach((b) => (b.onclick = () => {
       const x = propuestosTodos()[+b.dataset.prop]; if (!x) return;
       const v = window.prompt(`Valor actual de «${x.nombre}»${x.unidad ? ' (' + x.unidad + ')' : ''}. Déjalo vacío si todavía no lo mides.`, '');

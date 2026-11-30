@@ -152,3 +152,32 @@
 .pr-prop { padding: 3px 10px; border-radius: 20px; border: 1px dashed #7d8cff; background: #f2f4ff; color: #2a3590; font: 600 11.5px var(--fuente-ui); cursor: pointer; text-align: left; } .pr-prop:hover:not([disabled]) { background: #e3e8ff; } .pr-prop.ya { border-style: solid; border-color: #2fa57c; background: #effaf5; color: #1f8a63; cursor: default; }
 .pr-proc { display: grid; gap: 8px; } .pr-etapa { display: grid; grid-template-columns: 30px minmax(160px, 1fr) minmax(0, 1.4fr) minmax(0, 1.2fr); gap: 14px; align-items: start; padding: 12px 14px; border-radius: 12px; background: #fff; border: 1px solid var(--papel-borde); } .pr-n { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: #232427; color: #fff; font-size: 12px; } .pr-etapa-c small { display: block; color: var(--tinta-2); font-size: 12px; line-height: 1.4; margin-top: 2px; }
 @media (max-width: 1100px) { .pr-grid, .pr-pasos { grid-template-columns: 1fr; } .pr-etapa { grid-template-columns: 30px 1fr; } .pr-etapa .pr-bloque { grid-column: 2; } }
+
+/* ===== Dashboard KPI v2 ===== */
+.pr-hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 20px; align-items: stretch; padding: 24px; border-radius: 22px; background: linear-gradient(135deg, #1d1e23, #26283a); color: #ecebe6; box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.07); position: relative; overflow: hidden; }
+.pr-hero::before { content: ''; position: absolute; width: 380px; height: 380px; right: -120px; top: -160px; border-radius: 50%; background: radial-gradient(circle, rgba(125,140,255,.35), transparent 65%); pointer-events: none; }
+.pr-hero-t { position: relative; display: grid; gap: 8px; align-content: center; } .pr-hero-t .marca-k { color: #7bf0b4; } .pr-hero-t h2 { margin: 0; font-size: 28px; line-height: 1.1; letter-spacing: -.02em; color: #fff; border: 0; padding: 0; } .pr-hero-t p { margin: 0; color: #b9b8c2; font-size: 13.5px; line-height: 1.55; }
+.pr-hero-t .btn:not(.primario) { background: rgba(255,255,255,.1); color: #fff; border-color: rgba(255,255,255,.2); }
+.pr-hero-c { position: relative; display: grid; gap: 10px; }
+.pr-t { display: grid; grid-template-columns: 26px 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 16px; border-radius: 16px; background: rgba(255,255,255,.07); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1); color: inherit; text-decoration: none; transition: transform .15s, background .15s; }
+.pr-t:hover { transform: translateX(4px); background: rgba(255,255,255,.12); } .pr-t.ok { box-shadow: inset 0 0 0 1px #2fa57c, 0 0 18px rgba(47,165,124,.25); }
+.pr-t-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #f0a33a; color: #232427; font-size: 12px; font-weight: 700; }
+.pr-t-anillo { width: 64px; } .pr-t-anillo svg { display: block; } .pr-t-anillo text { fill: #fff !important; }
+.pr-t-c b { display: block; font-size: 15px; } .pr-t-c small { display: block; color: #b9b8c2; font-size: 12px; margin: 1px 0 4px; } .pr-t-c em { font-style: normal; font-size: 11px; color: #7bf0b4; }
+.pr-t-ok { display: flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 20px; background: rgba(255,255,255,.1); font-size: 11.5px; cursor: pointer; white-space: nowrap; }
+.pr-podio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.pr-pod { position: relative; display: grid; gap: 4px; text-align: left; padding: 14px 16px 12px; border-radius: 16px; background: #fff; border: 1px solid var(--papel-borde); color: var(--tinta); cursor: pointer; transition: transform .15s, box-shadow .15s; min-width: 0; }
+.pr-pod:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,.12); } .pr-pod.sel { border-color: #f0a33a; box-shadow: 0 0 0 2px #f0a33a, 0 8px 18px rgba(240,163,58,.25); background: #fffaf0; }
+.pr-pos { position: absolute; right: 12px; top: 10px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #232427; color: #fff; font-size: 12px; } .pr-pod:first-child .pr-pos { background: #f0a33a; color: #232427; }
+.pr-pod b { font-size: 14.5px; padding-right: 32px; } .pr-pod small { color: var(--tinta-2); font-size: 12px; } .pr-pod em { font-style: normal; font-size: 12px; color: var(--tinta-2); }
+.pr-pbar { height: 8px; border-radius: 6px; background: rgba(0,0,0,.08); overflow: hidden; margin-top: 6px; } .pr-pbar i { display: block; height: 100%; background: linear-gradient(90deg, #2fa57c, #7d8cff); border-radius: 6px; }
+.pr-tabla tbody tr { cursor: pointer; transition: background .15s; } .pr-tabla tbody tr:hover { background: rgba(0,0,0,.035); }
+.pr-nota { display: grid; gap: 4px; padding: 12px 16px; border-radius: 12px; background: #fff7e6; box-shadow: inset 3px 0 0 #f0a33a; font-size: 13px; line-height: 1.55; margin-top: 4px; } .pr-nota b { font-size: 14px; }
+.pr-mapa { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+.pr-celda { display: grid; gap: 4px; justify-items: center; text-align: center; padding: 10px 6px; border-radius: 12px; background: #fbeceb; border: 1px dashed #d4513f; } .pr-celda b { font: 700 22px var(--fuente-mono); color: #b2332f; } .pr-celda span { font-size: 10.5px; line-height: 1.25; color: var(--tinta-2); }
+.pr-celda.cub { background: #e6f6ee; border: 1px solid #2fa57c; } .pr-celda.cub b { color: #1f8a63; }
+.pr-linea { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; position: relative; }
+.pr-et { display: grid; gap: 8px; align-content: start; padding: 14px; border-radius: 14px; background: #fff; border: 1px solid var(--papel-borde); border-left: 4px solid #d4513f; min-width: 0; } .pr-et.cub { border-left-color: #2fa57c; }
+.pr-et header { display: flex; align-items: center; gap: 10px; } .pr-et header b { font-size: 15px; } .pr-et > small { color: var(--tinta-2); font-size: 12.5px; line-height: 1.4; }
+.pr-t-ok input, .pr-pasos input { accent-color: #2fa57c; }
+@media (max-width: 1100px) { .pr-hero, .pr-podio, .pr-linea { grid-template-columns: 1fr; } .pr-mapa { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pr-t { grid-template-columns: 24px 56px 1fr; } .pr-t-ok { grid-column: 1 / -1; justify-self: start; } }
