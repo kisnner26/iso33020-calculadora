@@ -9,6 +9,7 @@ import {
   borradorCiclo, avanceCiclo, borradorSqa, construirMarkdownMejora, ctxClickUp, dpmoDeClickUp, FRECUENCIAS, SQA_PASOS, riesgosDe, actividadesDe, frecuenciaDe, puertasSqa, completitudSqa, rachaCi, tasaAcumulada, lineaBase, compararBase,
 } from '../mejora.js';
 import { AVISO } from '../exportar.js';
+import { CRITERIOS_HERR, HERRAMIENTAS, puntaje, pasosConfiguracion, coberturaIso, coberturaProceso, propuestosTodos, TAREAS_PRACTICA, construirMarkdownPractica } from '../practica.js';
 import { spark, anillo } from '../ui/graficos.js';
 import { animarNumeros } from '../ui/animar.js';
 import { toast } from '../ui/toast.js';
@@ -16,7 +17,7 @@ import { descargar } from '../ui/descarga.js';
 import { ir } from '../main.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const SECCIONES = [['kpis', 'Monitoreo de KPI'], ['dpmo', 'DPMO · Six Sigma'], ['ciclo', 'Ciclo PDCA / DMAIC'], ['sqa', 'Plan SQA']];
+const SECCIONES = [['kpis', 'Monitoreo de KPI'], ['dpmo', 'DPMO · Six Sigma'], ['ciclo', 'Ciclo PDCA / DMAIC'], ['sqa', 'Plan SQA'], ['practica', 'Práctica: dashboard']];
 const ET = { ok: 'EN META', alerta: 'ALERTA', mal: 'FUERA', sin: 'SIN DATOS' };
 const COL = { ok: '#2fa57c', alerta: '#f0a33a', mal: '#d4513f', sin: '#8b8b92' };
 let seccion = 'kpis';
@@ -29,6 +30,7 @@ const asegurar = (s) => {
   m.dpmo ||= { caso: 'form', defectos: 42, unidades: 500, oportunidades: 6 };
   m.ciclo ||= { metodo: 'PDCA', caso: 'form' }; m.ciclo.texto ||= { PDCA: {}, DMAIC: {} }; m.ciclo.lista ||= { PDCA: {}, DMAIC: {} };
   m.ciclo.texto.PDCA ||= {}; m.ciclo.texto.DMAIC ||= {}; m.ciclo.lista.PDCA ||= {}; m.ciclo.lista.DMAIC ||= {};
+  m.practica ||= {}; m.practica.herramienta ||= 'propia'; m.practica.checks ||= {};
   m.sqa = { ...SQA_INICIAL(), ...(m.sqa || {}) }; m.sqa.roles = { calidad: '', desarrollo: '', pruebas: '', ...(m.sqa.roles || {}) };
   m.sqa.extra ||= []; m.sqa.frec ||= {}; m.sqa.resp ||= {}; m.sqa.kpis ||= []; if (!Array.isArray(m.sqa.riesgos)) m.sqa.riesgos = riesgosDe(m.sqa);
   return m;
@@ -224,11 +226,41 @@ export async function montar(el) {
         <aside class="mj-papel" aria-label="Vista previa del documento"><div class="mj-papel-in" id="mj-papel">${papelSqa(q)}</div></aside></div></section>`;
   }
 
+  /* ---------- 5. Práctica: dashboard de KPI ---------- */
+  const chipKpi = (k) => `<span class="pr-chip" style="--c:${COL[k.estado]}" title="${esc(k.formula)}"><i></i>${esc(k.nombre)} <b class="mono">${fmt(k.valor, k.unidad)}</b></span>`;
+  const yaEnDashboard = (m, nombre) => (m.propios || []).some((p) => p.nombre === nombre);
+  function seccionPractica(m) {
+    const pr = m.practica, elegida = HERRAMIENTAS.find((h) => h.id === pr.herramienta) || HERRAMIENTAS[0];
+    const pasos = pasosConfiguracion({ github: github.datos, clickup: clickup.datos, kpis, historial: m.historial });
+    const iso = coberturaIso(kpis), proc = coberturaProceso(kpis), hechas = TAREAS_PRACTICA.filter((t) => pr.checks[t.id]).length;
+    const celdaP = (h, c) => { const v = h.p[c.id]; return `<td><span class="pr-p" data-v="${v}">${v}</span></td>`; };
+    const prop = (x, n) => `<button type="button" class="pr-prop ${yaEnDashboard(m, x.nombre) ? 'ya' : ''}" data-prop="${n}" ${yaEnDashboard(m, x.nombre) ? 'disabled' : ''} title="${esc(x.formula)}">${yaEnDashboard(m, x.nombre) ? '✓' : '+'} ${esc(x.nombre)}</button>`;
+    const todos = propuestosTodos();
+    const idx = (x) => todos.findIndex((y) => y.nombre === x.nombre);
+    return `<section class="panel-i mj-sec"><h2>Práctica: dashboard de KPI del proceso de desarrollo <small class="mono">${hechas}/3 tareas</small></h2>
+      <p class="mj-p">Este dashboard es la herramienta de la práctica: aquí está la investigación, la configuración, los aspectos de ISO/IEC 25010 y los del proceso de ingeniería de software que necesitan KPI. Los KPI en uso salen de la pestaña de monitoreo.</p>
+      <div class="pr-tareas">${TAREAS_PRACTICA.map((t, i) => `<label class="${pr.checks[t.id] ? 'ok' : ''}"><input type="checkbox" data-tarea="${t.id}" ${pr.checks[t.id] ? 'checked' : ''}><span class="mono">${i + 1}</span>${esc(t.texto)}</label>`).join('')}</div>
+      <div class="mj-acciones"><button type="button" class="btn primario" id="pr-bajar">Descargar la práctica .md</button><button type="button" class="btn" data-seccion="kpis">Ver el dashboard en vivo</button></div></section>
+    <section class="panel-i mj-sec"><h2><span class="n-paso mono">1</span> Herramienta investigada y configurada</h2>
+      <div class="pr-tabla-w"><table class="pr-tabla"><thead><tr><th>Herramienta</th>${CRITERIOS_HERR.map((c) => `<th>${c.nombre}</th>`).join('')}<th>Total</th></tr></thead><tbody>${[...HERRAMIENTAS].sort((a, b) => puntaje(b) - puntaje(a)).map((h) => `<tr class="${h.id === pr.herramienta ? 'sel' : ''}"><th><label><input type="radio" name="herr" data-herr="${h.id}" ${h.id === pr.herramienta ? 'checked' : ''}> <span><b>${esc(h.nombre)}</b><small>${esc(h.tipo)}</small></span></label></th>${CRITERIOS_HERR.map((c) => celdaP(h, c)).join('')}<td class="mono pr-tot">${puntaje(h)}/${CRITERIOS_HERR.length * 5}</td></tr>`).join('')}</tbody></table></div>
+      <p class="pr-nota"><b>${esc(elegida.nombre)}.</b> ${esc(elegida.nota)} <em>Puntajes de 1 a 5 según la documentación de cada herramienta; elige una para ver su resumen.</em></p>
+      <h3 class="pr-sub">Configuración realizada</h3>
+      <div class="pr-pasos">${pasos.map((x) => `<div class="pr-paso ${x.ok ? 'ok' : ''}"><i aria-hidden="true">${x.ok ? '✓' : '·'}</i><div><b>${esc(x.t)}</b><small>${esc(x.d)}</small></div></div>`).join('')}</div></section>
+    <section class="panel-i mj-sec"><h2><span class="n-paso mono">2</span> Calidad ISO/IEC 25010 que requiere KPI <small class="mono">${iso.filter((c) => c.cubierta).length}/${iso.length} con KPI activo</small></h2>
+      <div class="pr-grid">${iso.map((c) => `<article class="pr-card ${c.cubierta ? 'cub' : ''}"><header><b>${c.car}</b><em class="mono">${c.cubierta ? c.activos.length + ' KPI' : 'sin KPI'}</em></header><p>${esc(c.requiere)}</p><div class="pr-subs">${c.subs.map((x) => `<span>${esc(x)}</span>`).join('')}</div>
+        <div class="pr-bloque"><small>En el dashboard</small><div class="pr-chips">${c.activos.length ? c.activos.map(chipKpi).join('') : '<span class="pr-vacio">Todavía ninguno</span>'}</div></div>
+        <div class="pr-bloque"><small>Conviene agregar</small><div class="pr-chips">${c.propuestos.map((x) => prop(x, idx(x))).join('')}</div></div></article>`).join('')}</div></section>
+    <section class="panel-i mj-sec"><h2><span class="n-paso mono">3</span> Proceso de ingeniería de software que requiere KPI</h2>
+      <div class="pr-proc">${proc.map((e, i) => `<article class="pr-etapa"><span class="pr-n mono">${i + 1}</span><div class="pr-etapa-c"><b>${e.etapa}</b><small>${esc(e.pregunta)}</small></div>
+        <div class="pr-bloque"><small>En el dashboard</small><div class="pr-chips">${e.activos.length ? e.activos.map(chipKpi).join('') : '<span class="pr-vacio">Todavía ninguno</span>'}</div></div>
+        <div class="pr-bloque"><small>Conviene agregar</small><div class="pr-chips">${e.propuesto.map((x) => prop(x, idx(x))).join('')}</div></div></article>`).join('')}</div></section>`;
+  }
+
   /* ---------- Pintado ---------- */
   function pintar() {
     kpis = kpisActuales();
     const m = asegurar(JSON.parse(JSON.stringify(store.get())));
-    const cuerpo = seccion === 'kpis' ? seccionKpis(m) : seccion === 'dpmo' ? seccionDpmo(m) : seccion === 'ciclo' ? seccionCiclo(m) : seccionSqa(m);
+    const cuerpo = seccion === 'kpis' ? seccionKpis(m) : seccion === 'dpmo' ? seccionDpmo(m) : seccion === 'ciclo' ? seccionCiclo(m) : seccion === 'practica' ? seccionPractica(m) : seccionSqa(m);
     el.innerHTML = `<div class="hoja mj"><header class="tab-cab"><div><span class="marca-k">Unidad IV · Mejora continua</span><h1>Mejora continua y monitoreo</h1></div><p>KPI de calidad, DPMO, ciclos PDCA/DMAIC y plan SQA con tus datos reales.</p></header>
       ${resumen()}
       <nav class="mj-tabs vista-sel" role="tablist" aria-label="Secciones de mejora continua">${SECCIONES.map(([k, n], i) => `<button type="button" role="tab" class="btn" data-seccion="${k}" aria-selected="${seccion === k}" aria-pressed="${seccion === k}"><span class="mono">${i + 1}</span> ${n}</button>`).join('')}<span class="mj-espacio"></span><button type="button" class="btn" id="mj-informe">Descargar informe .md</button><button type="button" class="btn" data-ir="informe">Ver informe</button></nav>
@@ -275,6 +307,17 @@ export async function montar(el) {
     el.querySelector('#mj-borrador')?.addEventListener('click', () => { mut((m) => { m.ciclo.texto[m.ciclo.metodo] = borradorCiclo(m.ciclo.metodo, m.ciclo.caso === 'libre' ? 'form' : m.ciclo.caso, kpis); }, true); toast('Borrador cargado: edítalo con tu caso'); });
     el.querySelectorAll('[data-fase]').forEach((t) => t.addEventListener('input', () => mut((m) => { m.ciclo.texto[m.ciclo.metodo][t.dataset.fase] = t.value; })));
     el.querySelectorAll('[data-lista]').forEach((c) => c.addEventListener('change', () => mut((m) => { const [f, j] = c.dataset.lista.split(':'); ((m.ciclo.lista[m.ciclo.metodo] ||= {})[f] ||= [])[+j] = c.checked; })));
+    // Práctica
+    el.querySelectorAll('[data-tarea]').forEach((c) => c.addEventListener('change', () => mut((m) => { m.practica.checks[c.dataset.tarea] = c.checked; })));
+    el.querySelectorAll('[data-herr]').forEach((r) => r.addEventListener('change', () => mut((m) => { m.practica.herramienta = r.dataset.herr; })));
+    el.querySelectorAll('[data-prop]').forEach((b) => (b.onclick = () => {
+      const x = propuestosTodos()[+b.dataset.prop]; if (!x) return;
+      const v = window.prompt(`Valor actual de «${x.nombre}»${x.unidad ? ' (' + x.unidad + ')' : ''}. Déjalo vacío si todavía no lo mides.`, '');
+      if (v === null) return;
+      mut((m) => { m.propios.push({ id: 'p' + Date.now().toString(36), nombre: x.nombre, car: x.car, valor: v.trim() === '' ? null : +v, meta: x.meta, unidad: x.unidad, mejor: x.mejor, formula: x.formula }); }, true);
+      toast('KPI agregado al dashboard');
+    }));
+    el.querySelector('#pr-bajar')?.addEventListener('click', () => { descargar('practica-dashboard-kpi.md', construirMarkdownPractica(store.get(), kpis, { github: github.datos, clickup: clickup.datos }, AVISO), 'text/markdown'); toast('Práctica descargada'); });
     // SQA
     const refrescarPapel = () => { const p = el.querySelector('#mj-papel'); if (p) p.innerHTML = papelSqa(asegurar(JSON.parse(JSON.stringify(store.get()))).sqa); };
     const qActual = () => asegurar(JSON.parse(JSON.stringify(store.get()))).sqa;

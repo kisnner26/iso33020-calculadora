@@ -110,3 +110,22 @@ test('SQA: completitud, puertas de calidad, riesgos y borrador', () => {
   assert.deepEqual(riesgosDe({ riesgos: 'texto antiguo largo' }), [{ t: 'texto antiguo largo', m: '', n: 'medio' }]);
   assert.deepEqual(riesgosDe({}), []);
 });
+
+test('práctica: herramientas, ISO 25010 y proceso cubiertos con KPI reales', async () => {
+  const P = await import('../js/practica.js');
+  const k = medirKpis({ g: G, c: ctxClickUp({ resumen: C, listas: {} }), e: { nivel: 2 } });
+  assert.equal(P.HERRAMIENTAS[0].id, 'propia');
+  assert.ok(P.puntaje(P.HERRAMIENTAS[0]) > P.puntaje(P.HERRAMIENTAS[1]));
+  const iso = P.coberturaIso(k);
+  assert.equal(iso.length, 8);
+  assert.ok(iso.every((c) => c.subs.length >= 2 && c.propuestos.length >= 1));
+  assert.ok(iso.filter((c) => c.cubierta).length === 4);
+  const proc = P.coberturaProceso(k);
+  assert.equal(proc.length, 7);
+  assert.ok(proc.find((x) => x.etapa === 'Pruebas').activos.length >= 2);
+  assert.ok(P.propuestosTodos().length >= 15);
+  const pasos = P.pasosConfiguracion({ github: G, clickup: { resumen: C }, kpis: k, historial: [{ f: 'x' }] });
+  assert.ok(pasos.every((p) => p.ok));
+  const md = P.construirMarkdownPractica({ pareja: { a: 'A', b: 'B' }, fecha: '2026-11-30', mejora: { practica: { herramienta: 'grafana', checks: { t1: true } } } }, k, { github: G, clickup: { resumen: C } }, 'aviso');
+  for (const t of ['## 1. Herramienta', 'Grafana', '## 2. Aspectos de calidad', 'Fiabilidad', '## 3. Aspectos del proceso', 'Integración y entrega', '- [x] Investigar', '- [ ] Identificar aspectos de calidad']) assert.ok(md.includes(t), t);
+});
