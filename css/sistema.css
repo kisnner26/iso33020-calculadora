@@ -88,3 +88,13 @@
 dialog.ajustes { width: 580px; } dialog.ajustes .acciones:not(.izq) { position: sticky; bottom: -22px; background: var(--papel); padding: 12px 0 2px; margin-top: 8px; border-top: 1px dashed var(--papel-borde); }
 .swatches { gap: 6px; } .swatch { width: 66px; }
 .hoja.asist .hero-a { flex: none; }
+
+/* Clase de desbordamientos: los menús flotantes salen de las tarjetas y nunca quedan tapados ni cortados */
+.sugs.flotante { position: fixed; z-index: 400; margin: 0; right: auto; overflow: auto; overscroll-behavior: contain; }
+.pos-menu, .popover, .paleta-fondo, dialog { z-index: 500; }
+.tip { z-index: 600; }
+/* Textos largos no rompen las tarjetas */
+.tarjeta, .bloque, .panel-i, .ficha-res, .pregunta, .brecha, .fila-br { min-width: 0; }
+.tarjeta *, .bloque *, .ficha-res *, .pregunta * { overflow-wrap: anywhere; }
+.bloque input, .bloque select { max-width: 100%; min-width: 0; }
+.vista { overflow-x: hidden; }

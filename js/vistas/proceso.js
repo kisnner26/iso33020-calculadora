@@ -79,9 +79,20 @@ export async function montar(el) {
         ? `<div class="cab">${gente.length} personas del proyecto</div>` + visibles.map((p, i) => `<button type="button" role="option" data-i="${i}" class="${i === sel ? 'sel' : ''}">${p.avatar ? `<img src="${esc(p.avatar)}&s=48" alt="">` : `<span class="av">${esc(p.nombre.slice(0, 2).toUpperCase())}</span>`}<span>${esc(p.nombre)}</span><small>${esc(p.origen)}${p.extra ? ' · ' + esc(p.extra) : ''}</small></button>`).join('')
         : `<div class="cab">${gente.length ? 'Sin coincidencias; puedes escribir el nombre' : 'Cargando personas… puedes escribir el nombre'}</div>`)
         + (sinCu ? '<button type="button" class="conectar-cu" data-conectar>Conectar ClickUp para ver a todo el equipo</button>' : '');
-      lista.hidden = false; inp.setAttribute('aria-expanded', 'true');
+      abrirFlotante();
     };
+    const raiz = document.getElementById('ventana');
+    /** La lista flota sobre todo (fuera de las tarjetas) y se coloca arriba o abajo según el espacio libre. */
+    const colocar = () => {
+      const r = inp.getBoundingClientRect(), abajo = innerHeight - r.bottom - 16, arriba = r.top - 16, sobre = abajo < 220 && arriba > abajo;
+      lista.style.left = `${Math.max(8, r.left)}px`; lista.style.width = `${Math.min(r.width, innerWidth - 16)}px`;
+      lista.style.maxHeight = `${Math.max(140, Math.min(340, sobre ? arriba : abajo))}px`;
+      if (sobre) { lista.style.top = 'auto'; lista.style.bottom = `${innerHeight - r.top + 8}px`; } else { lista.style.bottom = 'auto'; lista.style.top = `${r.bottom + 8}px`; }
+    };
+    const abrirFlotante = () => { if (lista.parentElement !== raiz) raiz.append(lista); lista.classList.add('flotante'); lista.hidden = false; inp.setAttribute('aria-expanded', 'true'); colocar(); };
     const cerrar = () => { lista.hidden = true; inp.setAttribute('aria-expanded', 'false'); };
+    addEventListener('resize', () => { if (!lista.hidden) colocar(); });
+    el.addEventListener('scroll', () => { if (!lista.hidden) colocar(); }, true);
     const elegir = (p) => { inp.value = p.nombre; store.mutar((s) => { s.pareja[k] = p.nombre; }, { historia: false }); cerrar(); toast(`${p.nombre} añadido`); };
     inp.addEventListener('focus', async () => { if (!gente.length) gente = await personas(); pintar(); });
     inp.addEventListener('click', pintar);
@@ -114,5 +125,5 @@ export async function montar(el) {
   pintar();
   const baja = store.suscribir(pintar);
   addEventListener('vivo', pintar);
-  return () => { baja(); removeEventListener('vivo', pintar); removeEventListener('vivo', alVivo); };
+  return () => { baja(); removeEventListener('vivo', pintar); removeEventListener('vivo', alVivo); document.querySelectorAll('.sugs.flotante').forEach((x) => x.remove()); };
 }
