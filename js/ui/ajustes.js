@@ -23,7 +23,7 @@ function seccionEscritorio() {
   return `<p class="esc-intro">Instala la calculadora como un programa más: abre en su propia ventana, funciona con el mismo diseño y las mismas funciones, e incluye el puente del asistente sin pasos extra.</p>
     <div class="esc-lista">${orden.map((i, n) => `<a class="esc-card ${i.so === so && n === 0 ? 'rec' : ''}" href="${REPO_APP}${i.archivo}" rel="noopener"><span class="esc-ic mono">${i.so === 'mac' ? '' : '⊞'}</span><span><b>${i.nombre}</b><small>${i.nota}${i.so === so && n === 0 ? ' · recomendado para tu equipo' : ''}</small></span><em class="btn primario">Descargar</em></a>`).join('')}</div>
     <div class="esc-ayuda"><b>Primera vez que lo abres</b>
-      <p><span class="mono">macOS</span> Abre el .dmg, arrastra la app a Aplicaciones. Como no está firmada por Apple, la primera vez pulsa clic derecho sobre la app y elige Abrir.</p>
+      <p><span class="mono">macOS</span> Abre el .dmg y arrastra la app a Aplicaciones. Como no está firmada por Apple, macOS puede decir que está dañada: en la Terminal ejecuta <code>xattr -cr "/Applications/Calculadora ISO 33020.app"</code> y ábrela de nuevo.</p>
       <p><span class="mono">Windows</span> Si aparece SmartScreen, pulsa Más información y luego Ejecutar de todos modos.</p></div>
     <p class="esc-nota">Las descargas se publican desde <a href="https://github.com/kisnner26/iso33020-calculadora/releases/latest" target="_blank" rel="noopener">GitHub Releases</a> y se recompilan solas cuando cambia la aplicación.</p>`;
 }
