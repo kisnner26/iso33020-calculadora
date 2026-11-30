@@ -15,6 +15,7 @@ export const inicial = () => ({
   acciones: {},
   cmmi: { manual: {}, juicios: {}, alcance: {} },
   historia: [],
+  mejora: { metas: {}, propios: [], historial: [], dpmo: { caso: 'form', defectos: 42, unidades: 500, oportunidades: 6 }, ciclo: { metodo: 'PDCA', caso: 'form', texto: { PDCA: {}, DMAIC: {} }, lista: { PDCA: {}, DMAIC: {} } }, sqa: {} },
   ajustes: { sonido: false },
   seleccion: '1.1',
 });

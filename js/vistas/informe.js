@@ -11,9 +11,28 @@ import { equivalenteCmmi } from '../modelo.js';
 import { toast } from '../ui/toast.js';
 import { descargar } from '../ui/descarga.js';
 import { crearEnlace } from '../compartir.js';
+import { github } from '../github.js';
+import { clickup } from '../clickup.js';
+import { medirKpis, resumenKpis, fmt, dpmo as calcDpmo, nivelSigma, CICLOS, avanceCiclo } from '../mejora.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const ESTADO_RES = { cumplido: 'Cumplido', parcial: 'Parcial', no: 'No cumplido' };
+
+/** Sección «Mejora continua» del documento: KPI medidos, DPMO y ciclo de mejora. */
+function mejoraDoc(e, n) {
+  const m = e.mejora || {};
+  const kpis = medirKpis({ g: github.datos, c: clickup.datos?.resumen, e: { nivel: nivelAlcanzado(e.ratings).nivel } }, m.metas || {}, m.propios || []);
+  const r = resumenKpis(kpis), medidos = kpis.filter((k) => k.estado !== 'sin');
+  if (!medidos.length && !m.dpmo && !m.ciclo?.metodo) return '';
+  const ET = { ok: 'En meta', alerta: 'Alerta', mal: 'Fuera de meta' };
+  const v = m.dpmo ? calcDpmo(m.dpmo.defectos, m.dpmo.unidades, m.dpmo.oportunidades) : null, sg = nivelSigma(v);
+  const c = m.ciclo, av = c?.metodo && CICLOS[c.metodo] ? avanceCiclo(c.metodo, c) : null;
+  return `<h2>${n}. Mejora continua y monitoreo</h2>
+    ${medidos.length ? `<p>KPI de calidad (ISO/IEC 25010): ${r.ok} en meta, ${r.alerta} en alerta, ${r.mal} fuera de meta; salud general ${r.salud} %.</p>
+    <table class="tabla-a"><thead><tr><th>KPI</th><th>Característica</th><th>Valor</th><th>Meta</th><th>Estado</th></tr></thead><tbody>${medidos.map((k) => `<tr><td>${esc(k.nombre)}</td><td>${esc(k.car)}</td><td class="mono">${fmt(k.valor, k.unidad)}</td><td class="mono">${k.mejor === 'menor' ? '≤' : '≥'} ${fmt(k.meta, k.unidad)}</td><td>${ET[k.estado]}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${v !== null ? `<p>DPMO (${esc(m.dpmo.caso || 'libre')}): ${m.dpmo.defectos} × 1.000.000 / (${m.dpmo.unidades} × ${m.dpmo.oportunidades}) = <b>${Math.round(v).toLocaleString('es')}</b>, nivel sigma ≈ <b>${Number.isFinite(sg) ? sg.toFixed(2) : '–'}</b>.</p>` : ''}
+    ${av !== null ? `<p>Ciclo de mejora ${c.metodo}: lista de cotejo al ${av} %.</p>${CICLOS[c.metodo].fases.filter((f) => (c.texto?.[c.metodo]?.[f.id] || '').trim()).map((f) => `<p><b>${f.id} · ${f.nombre}.</b> ${esc(c.texto[c.metodo][f.id])}</p>`).join('')}` : ''}`;
+}
 
 function documento(e) {
   const { nivel, razon } = nivelAlcanzado(e.ratings);
@@ -40,6 +59,7 @@ function documento(e) {
     ${bs.length ? `<table class="tabla-a"><thead><tr><th>PA</th><th>De a F</th><th>Acción</th><th>Responsable</th><th>Esf.</th><th>Impacto</th></tr></thead><tbody>
     ${bs.map((b) => { const a = accionDe(b.id, e.acciones[b.id]); return `<tr><td class="mono">${b.id}</td><td class="mono">${b.actual || '–'}</td><td>${esc(a.accion)}</td><td>${a.rol}</td><td class="mono">${a.esfuerzo}</td><td>${a.impacto}</td></tr>`; }).join('')}</tbody></table>` : '<p>Todos los atributos están en F.</p>'}
     ${Object.keys(e.cmmi?.juicios || {}).length ? `<h2>5. Referencia CMMI</h2><p>Nivel declarado: <b>${nivelDeclarado(e.cmmi.juicios)}</b> (${esc(equivalenteCmmi(nivelDeclarado(e.cmmi.juicios)).nombre)}). Equivalencia aproximada, no una evaluación de conformidad.</p><table class="tabla-a"><thead><tr><th>Nivel</th><th>Valoración</th><th>Justificación</th></tr></thead><tbody>${NIVELES_CMMI.map((n) => `<tr><td>${n.nivel} ${n.nombre}</td><td>${e.cmmi.juicios[n.nivel]?.est || 'sin valorar'}</td><td>${esc(e.cmmi.juicios[n.nivel]?.just || '')}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${mejoraDoc(e, Object.keys(e.cmmi?.juicios || {}).length ? 6 : 5)}
     <p class="aviso-p fin">${AVISO}</p></section>`;
 }
 

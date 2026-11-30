@@ -8,6 +8,7 @@ export const iconos = {
   informe: base('<path d="M6 2.8h8.5l4 4v13a1.4 1.4 0 0 1-1.4 1.4H6a1.4 1.4 0 0 1-1.4-1.4V4.2A1.4 1.4 0 0 1 6 2.8z"/><path d="M14.2 3v4h4M8 16.5v-3M11.5 16.5v-5.5M15 16.5v-2"/>'),
   asistente: base('<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 4v-4H6.5A2.5 2.5 0 0 1 4 13.5z"/><path d="M8.5 9.3h.01M12 9.3h.01M15.5 9.3h.01" stroke-width="2.4"/>'),
   cmmi: base('<path d="M3.5 20.5h17"/><rect x="4" y="15" width="3.4" height="5.5" rx=".8"/><rect x="8.9" y="11.5" width="3.4" height="9" rx=".8"/><rect x="13.8" y="8" width="3.4" height="12.5" rx=".8"/><path d="M18.5 3.5l.8 1.6 1.7.3-1.2 1.2.3 1.7-1.6-.8-1.6.8.3-1.700-1.200-1.200 1.700-.300z" />'),
+  mejora: base('<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4.5h-4.5"/><path d="M8.6 12.4l2.3 2.3 4.5-4.8"/>'),
   piloto: base('<path d="M13 2.5 5.5 13.2H11L10 21.5l8-11.2h-5.6z"/>'),
   paleta: base('<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 20.5 20.5"/>'),
   tema: base('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'),

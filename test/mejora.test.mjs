@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { dpmo, nivelSigma, rendimiento, estadoKpi, cumplimiento, medirKpis, resumenKpis, tendencia, registrarMedicion, serieDe, borradorCiclo, avanceCiclo, construirMarkdownMejora, CICLOS, KPIS } from '../js/mejora.js';
+
+test('dpmo: defectos por millón de oportunidades', () => {
+  assert.equal(dpmo(42, 500, 6), 14000);
+  assert.equal(dpmo(0, 100, 1), 0);
+  assert.equal(dpmo(1, 0, 1), null);
+  assert.equal(dpmo('x', 10, 1), null);
+});
+test('nivel sigma coincide con la tabla clásica (con desplazamiento de 1,5)', () => {
+  const casos = [[691462, 1], [308538, 2], [66807, 3], [6210, 4], [233, 5], [3.4, 6]];
+  for (const [d, s] of casos) assert.ok(Math.abs(nivelSigma(d) - s) < 0.02, `${d} → ${nivelSigma(d)}`);
+  assert.equal(nivelSigma(null), null);
+  assert.equal(nivelSigma(0), 6);
+  assert.ok(Math.abs(rendimiento(14000) - 98.6) < 1e-9);
+});
+test('estadoKpi y cumplimiento respetan el sentido de la meta', () => {
+  assert.equal(estadoKpi(90, 85, 'mayor'), 'ok');
+  assert.equal(estadoKpi(72, 85, 'mayor'), 'alerta');
+  assert.equal(estadoKpi(30, 85, 'mayor'), 'mal');
+  assert.equal(estadoKpi(250, 300, 'menor'), 'ok');
+  assert.equal(estadoKpi(350, 300, 'menor'), 'alerta');
+  assert.equal(estadoKpi(900, 300, 'menor'), 'mal');
+  assert.equal(estadoKpi(null, 85, 'mayor'), 'sin');
+  assert.equal(cumplimiento(50, 100, 'mayor'), 50);
+  assert.equal(cumplimiento(600, 300, 'menor'), 50);
+  assert.equal(cumplimiento(300, 100, 'mayor'), 100);
+});
+const G = { ci: { tasa: 32, durMedia: 260 }, pr: { testingOkPct: 100, revisionPct: 80, medianaHoras: 10 }, bugs: 3, repo: { pruebas: 4 } };
+const C = { total: 100, cerradas: 60, abiertas: 40, vencidas_abiertas: 10, relacionadas_con_pruebas: 25 };
+test('medirKpis combina GitHub, ClickUp, nivel y KPI propios', () => {
+  const k = medirKpis({ g: G, c: C, e: { nivel: 2 } }, { 'ci-exito': 30 }, [{ id: 'x1', nombre: 'Cobertura', valor: 70, meta: 80, mejor: 'mayor', unidad: '%' }]);
+  const por = (id) => k.find((x) => x.id === id);
+  assert.equal(por('ci-exito').estado, 'ok');           // meta editada a 30
+  assert.equal(por('ci-dur').estado, 'ok');
+  assert.equal(por('tareas-cierre').valor, 60);
+  assert.equal(por('tareas-vencidas').valor, 25);
+  assert.equal(por('x1').estado, 'alerta');
+  assert.equal(por('nivel-iso').valor, 2);
+  assert.equal(k.length, KPIS.length + 1);
+  const r = resumenKpis(k);
+  assert.equal(r.ok + r.alerta + r.mal + r.sin, k.length);
+  assert.ok(r.salud >= 0 && r.salud <= 100);
+});
+test('sin datos todo queda en gris y no revienta', () => {
+  const k = medirKpis({ g: null, c: null, e: null });
+  assert.ok(k.every((x) => x.estado === 'sin'));
+  assert.equal(resumenKpis(k).salud, null);
+});
+test('historial: una medición por día y tendencia', () => {
+  const k = medirKpis({ g: G, c: C, e: { nivel: 2 } });
+  let h = registrarMedicion([], k, '2026-11-29');
+  h = registrarMedicion(h, k, '2026-11-29');
+  assert.equal(h.length, 1);
+  const k2 = medirKpis({ g: { ...G, ci: { tasa: 50, durMedia: 200 } }, c: C, e: { nivel: 2 } });
+  h = registrarMedicion(h, k2, '2026-11-30');
+  assert.deepEqual(serieDe(h, 'ci-exito'), [32, 50]);
+  assert.equal(tendencia(serieDe(h, 'ci-exito'), 'mayor'), 'mejora');
+  assert.equal(tendencia(serieDe(h, 'ci-dur'), 'menor'), 'mejora');
+  assert.equal(tendencia([5], 'mayor'), null);
+  assert.equal(registrarMedicion([], medirKpis({}), '2026-11-30').length, 0);
+});
+test('ciclos: borradores completos y avance', () => {
+  for (const m of Object.keys(CICLOS)) for (const caso of ['form', 'login', 'ci']) {
+    const b = borradorCiclo(m, caso, medirKpis({ g: G, c: C, e: { nivel: 1 } }));
+    for (const f of CICLOS[m].fases) assert.ok(b[f.id]?.length > 20, `${m}/${caso}/${f.id}`);
+  }
+  assert.equal(avanceCiclo('PDCA', {}), 0);
+  const b = borradorCiclo('PDCA', 'form');
+  assert.ok(avanceCiclo('PDCA', { texto: { PDCA: b } }) > 0);
+  const lista = Object.fromEntries(CICLOS.PDCA.fases.map((f) => [f.id, f.lista.map(() => true)]));
+  assert.equal(avanceCiclo('PDCA', { texto: { PDCA: b }, lista: { PDCA: lista } }), 100);
+});
+test('markdown de mejora incluye KPI, DPMO, ciclo y SQA', () => {
+  const k = medirKpis({ g: G, c: C, e: { nivel: 2 } });
+  const e = { pareja: { a: 'A', b: 'B' }, fecha: '2026-11-30', mejora: { dpmo: { caso: 'x', defectos: 42, unidades: 500, oportunidades: 6 }, ciclo: { metodo: 'PDCA', texto: { PDCA: borradorCiclo('PDCA', 'form') } }, sqa: { objetivo: 'obj', estandares: ['25010'], actividades: ['ci'], roles: {} } } };
+  const md = construirMarkdownMejora(e, k, 'aviso');
+  for (const t of ['## 1. KPI', '14.000', 'Nivel sigma', '## 3. Ciclo de mejora PDCA', '## 4. Plan de aseguramiento', 'ISO/IEC 25010', 'aviso']) assert.ok(md.includes(t), t);
+});
