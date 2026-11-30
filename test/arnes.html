@@ -9,7 +9,7 @@ try {
   localStorage.clear();
   localStorage.setItem('iso33020:v1', JSON.stringify({ version: 1, pareja: { a: 'ana', b: 'luis' }, fecha: '2026-11-29', ratings: {}, justificaciones: {}, evidencias: {}, resultados: {}, acciones: {}, cmmi: { manual: {}, juicios: {}, alcance: {} }, historia: [], ajustes: { sonido: false }, seleccion: '1.1' }));
   sessionStorage.setItem('iso33020:lcd', '1'); sessionStorage.setItem('iso33020:arranque', '1');
-  const fr = document.getElementById('app'); fr.src = '/index.html#/proceso';
+  const fr = document.getElementById('app'); fr.src = '/index.html?sin-red=1#/proceso';
   await new Promise((r) => (fr.onload = r));
   const w = fr.contentWindow, d = fr.contentDocument;
   w.addEventListener('error', (e) => R.errores.push(String(e.message)));

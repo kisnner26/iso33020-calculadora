@@ -6,6 +6,7 @@ import { armarDatos } from './github-calc.js';
 const BASE = `https://api.github.com/repos/${PROCESO.repo}`;
 const INTERVALO = 60_000;
 
+const SIN_RED = new URLSearchParams(location.search).has('sin-red'); // pruebas automáticas: solo la copia local
 const estado = { estado: 'cargando', ultima: null, restante: null, limite: null, reinicio: null, pausaHasta: 0, error: null };
 let datos = null;
 let ctl = new AbortController();
@@ -67,6 +68,7 @@ async function cargarSnapshot() {
 }
 
 async function ciclo() {
+  if (SIN_RED) { if (!datos) await cargarSnapshot(); estado.estado = 'cache'; avisar(); return; }
   if (Date.now() < estado.pausaHasta) { if (!datos) await cargarSnapshot(); estado.estado = datos ? 'cache' : 'pausa'; avisar(); return; }
   estado.estado = datos ? estado.estado : 'cargando';
   try {
@@ -86,7 +88,7 @@ async function ciclo() {
 }
 
 /** Lectura puntual de una ruta de la API (con ETag), para otros módulos. */
-export async function leer(ruta) { try { return (await get(ruta)).cuerpo; } catch { return null; } }
+export async function leer(ruta) { if (SIN_RED) return null; try { return (await get(ruta)).cuerpo; } catch { return null; } }
 
 export const github = {
   estado, get datos() { return datos; },

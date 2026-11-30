@@ -121,3 +121,53 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .rec-cuerpo b { font-size: 20px; letter-spacing: -.01em; } .rec-cuerpo p { margin: 4px 0 0; font-size: 14.5px; color: #cfcdd6; line-height: 1.5; }
 .rec-bot { display: flex; gap: 8px; } .recorrido .btn { background: #2a2b31; color: #ecebe6; border-color: #000; } .recorrido .btn.primario { background: var(--shift); color: #3a2200; } .recorrido .btn.oscuro { background: var(--shift); color: #3a2200; } .recorrido .btn:disabled { opacity: .4; }
 @media (max-width: 900px) { .rec-cuerpo { grid-template-columns: 1fr; } }
+
+/* ===== Cabeceras como instrumento: chasis crema con visor LCD, teclas y lámparas (sustituye el degradado de cristal) ===== */
+.hero-p, .hero-a { background: linear-gradient(180deg, var(--papel-top), var(--papel)); color: var(--tinta); border-radius: 30px; padding: 22px 26px; gap: 22px; box-shadow: var(--sombra-chasis); }
+.hero-p .glow, .hero-a .glow { display: none; }
+/* tornillos y rejilla de altavoz */
+.hero-p::before, .hero-a::before { content: ''; position: absolute; inset: 10px; border-radius: 22px; pointer-events: none; background:
+  radial-gradient(circle at 8px 8px, #b9b6ab 2.5px, transparent 3px) top left / 100% 100% no-repeat,
+  radial-gradient(circle at calc(100% - 8px) 8px, #b9b6ab 2.5px, transparent 3px) top right / 100% 100% no-repeat,
+  radial-gradient(circle at 8px calc(100% - 8px), #b9b6ab 2.5px, transparent 3px) bottom left / 100% 100% no-repeat,
+  radial-gradient(circle at calc(100% - 8px) calc(100% - 8px), #b9b6ab 2.5px, transparent 3px) bottom right / 100% 100% no-repeat; }
+.hero-p { grid-template-columns: minmax(420px, 1.25fr) minmax(0, 1fr); } .hero-a { grid-template-columns: auto minmax(360px, 1.2fr) minmax(0, 1fr); }
+
+/* Visor con el título */
+.hero-txt { position: relative; padding: 16px 22px 18px; border-radius: 16px; background: linear-gradient(160deg, var(--lcd-claro), var(--lcd-fondo) 55%, var(--lcd-oscuro)); color: var(--lcd-tinta); box-shadow: inset 0 3px 10px rgba(30,40,20,.4), 0 0 0 4px #232427, 0 0 0 6px #4a4b50, 0 1px 0 7px rgba(255,255,255,.7); overflow: hidden; }
+.hero-txt::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(37,48,122,.14) 1px, transparent 1.2px); background-size: 6px 6px; pointer-events: none; }
+.hero-txt::after { content: ''; position: absolute; inset: 0; background: linear-gradient(115deg, rgba(255,255,255,.3), rgba(255,255,255,0) 40%); pointer-events: none; }
+.hero-txt > * { position: relative; }
+.hero-txt .marca-k { color: var(--lcd-tinta); opacity: .75; display: inline-block; background: var(--lcd-tinta); color: var(--lcd-fondo); padding: 1px 8px; border-radius: 3px; font-size: 10px; letter-spacing: .12em; opacity: 1; }
+.hero-txt h1 { margin: 12px 0 6px; font-family: var(--fuente-mono); font-size: 46px; font-weight: 700; letter-spacing: -.04em; text-transform: uppercase; line-height: 1; background: none; -webkit-background-clip: initial; background-clip: initial; color: var(--lcd-tinta); animation: none; text-shadow: 1px 1px 0 rgba(255,255,255,.35); }
+.hero-txt h1::after { content: ''; display: inline-block; width: .5em; height: .9em; margin-left: 8px; background: var(--lcd-tinta); vertical-align: -.08em; animation: parpadeo 1s steps(2) infinite; }
+.hero-txt p { color: var(--lcd-tinta); opacity: .85; font-family: var(--fuente-mono); font-size: 12.5px; max-width: 52ch; }
+
+/* Indicadores del Proceso: celdas LCD con etiqueta grabada */
+.hero-kpis { grid-template-columns: repeat(5, 1fr); gap: 10px; align-self: center; }
+.hk { padding: 0; background: none; box-shadow: none; backdrop-filter: none; overflow: visible; display: grid; gap: 6px; }
+.hk small { order: -1; color: var(--tinta-2); text-align: center; letter-spacing: .1em; font-size: 9px; }
+.hk b { text-align: center; padding: 10px 4px 8px; border-radius: 10px; font-size: 30px; background: linear-gradient(160deg, var(--lcd-claro), var(--lcd-fondo) 55%, var(--lcd-oscuro)); color: var(--lcd-tinta); text-shadow: none; box-shadow: inset 0 3px 8px rgba(30,40,20,.38), 0 0 0 3px #232427, 0 1px 0 4px rgba(255,255,255,.7); position: relative; overflow: hidden; }
+.hk b::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(37,48,122,.13) 1px, transparent 1.2px); background-size: 6px 6px; pointer-events: none; }
+.hk i { left: 50%; right: auto; bottom: -2px; width: 8px; height: 8px; margin-left: -4px; border-radius: 50%; box-shadow: 0 0 8px var(--c); }
+.hk { margin: 0 3px 8px; }
+
+/* Botón del piloto: tecla verde como el "=" */
+.btn-piloto { margin-top: 16px; background: linear-gradient(180deg, #3dbb90, var(--verde)); color: #fff; border: 1px solid #1f7d5d; border-bottom-width: 5px; box-shadow: 0 8px 18px rgba(31,125,93,.35); border-radius: 14px; }
+.btn-piloto:hover { box-shadow: 0 12px 24px rgba(31,125,93,.5); } .btn-piloto svg { stroke: #fff; }
+.hero-txt .btn-piloto { color: #fff; }
+
+/* Asistente: lámpara indicadora real en lugar de esfera difusa */
+.orbe { width: 92px; height: 92px; }
+.orbe::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: linear-gradient(145deg, #f4f2ec, #b9b6ab); box-shadow: 0 6px 12px rgba(0,0,0,.3), inset 0 2px 0 #fff, inset 0 -3px 6px rgba(0,0,0,.2); }
+.orbe::after { content: ''; position: absolute; inset: 14px; border-radius: 50%; background: #1b1c1f; box-shadow: inset 0 3px 8px rgba(0,0,0,.7); }
+.orbe b { width: 52px; height: 52px; font-size: 16px; z-index: 2; box-shadow: 0 0 18px color-mix(in srgb, var(--col) 80%, transparent), inset 0 -5px 10px rgba(0,0,0,.3), inset 0 4px 6px rgba(255,255,255,.45); }
+.orbe i { inset: -6px; border-width: 2px; }
+.orbe.grande { width: 150px; height: 150px; } .orbe.grande b { width: 84px; height: 84px; }
+/* Placas grabadas con los datos del asistente */
+.hero-chips { gap: 10px; align-self: center; }
+.hchip { background: linear-gradient(180deg, #2c2d32, #1b1c1f); box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 -3px 0 var(--c) inset, 0 4px 10px rgba(0,0,0,.35); border-radius: 10px; padding: 9px 14px 11px; position: relative; }
+.hchip::before, .hchip::after { content: ''; position: absolute; top: 6px; width: 4px; height: 4px; border-radius: 50%; background: #55565c; } .hchip::before { right: 8px; } .hchip::after { right: 16px; display: none; }
+.hchip small { color: #8e8d86; } .hchip b { font-size: 14px; }
+.hero-a .hero-txt h1 { font-size: 40px; }
+@media (max-width: 1100px) { .hero-p, .hero-a { grid-template-columns: 1fr; } .hero-kpis { grid-template-columns: repeat(3, 1fr); } }
