@@ -294,7 +294,7 @@ async function servirSitio(ruta, res) {
   const hit = cacheSitio.get(rel);
   let cuerpo = hit && Date.now() - hit.t < 60_000 ? hit : null;
   if (!cuerpo) {
-    const r = await fetch(SITIO + rel, { cache: 'no-store' }).catch(() => null);
+    const r = await fetch(SITIO + rel + (rel.includes('?') ? '&' : '?') + 'b=' + Math.floor(Date.now() / 30_000), { cache: 'no-store', headers: { 'Cache-Control': 'no-cache' } }).catch(() => null);
     if (!r?.ok) { res.writeHead(r?.status === 404 ? 404 : 502, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('No se pudo cargar ' + rel); }
     cuerpo = { t: Date.now(), buf: Buffer.from(await r.arrayBuffer()) }; cacheSitio.set(rel, cuerpo);
   }
