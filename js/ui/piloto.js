@@ -12,6 +12,9 @@ import { personas } from '../personas.js';
 import { iconos } from './iconos.js';
 import { ir } from '../main.js';
 import { toast } from './toast.js';
+import { sieteSegmentos } from './lcd.js';
+import { clic } from './sonido.js';
+import { ATRIBUTOS } from '../modelo.js';
 import { registrarHito } from '../hitos.js';
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, document.documentElement.dataset.anim === 'ninguna' ? 0 : ms));
@@ -24,6 +27,11 @@ export function abrirPiloto() {
   if (document.getElementById('piloto')) return;
   let mutaciones = 0, cancelar = false;
   const aplicar = (fn) => { store.mutar(fn); mutaciones++; };
+  const sonido = () => !!store.get().ajustes.sonido;
+  const animado = () => document.documentElement.dataset.anim === 'completa' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const dormir = (ms) => new Promise((r) => setTimeout(r, animado() ? ms : 0));
+  let teclas = {}; // letra aplicada por atributo, para el teclado animado
+  let atributosAplicados = [];
 
   const PASOS = [
     { t: 'Datos en vivo', d: 'Lee GitHub y ClickUp', async run() {
@@ -44,6 +52,7 @@ export function abrirPiloto() {
     } },
     { t: 'Atributos ISO 33020', d: 'Letra, justificación y evidencia', async run() {
       const e = store.get(), prop = autoPropuesta().filter((p) => p.letra && !e.ratings[p.id]);
+      atributosAplicados = prop.map((p) => ({ id: p.id, letra: p.letra }));
       if (prop.length) aplicar((s) => { for (const p of prop) { s.ratings[p.id] = p.letra; if (!(s.justificaciones[p.id] || '').trim()) s.justificaciones[p.id] = p.justificacion; const l = (s.evidencias[p.id] ||= []); for (const ev of p.evidencias) if (!l.some((x) => x.texto === ev.texto)) l.push({ ...ev, fecha: new Date().toISOString() }); } });
       return { ok: true, detalle: `${prop.length} atributos calificados (borrador)`, revisar: prop.length ? ['Lee y ajusta las justificaciones: son un borrador armado con los datos'] : [] };
     } },
@@ -69,35 +78,103 @@ export function abrirPiloto() {
     { t: 'Informes', d: 'Deja ISO y CMMI listos', async run() { return { ok: true, detalle: 'Informe ISO e Informe CMMI actualizados con lo resuelto' }; } },
   ];
 
+
   const d = document.createElement('dialog'); d.id = 'piloto'; d.className = 'piloto-d';
   document.getElementById('ventana').append(d);
   const estado = PASOS.map(() => ({ s: 'pendiente', detalle: '', revisar: [] }));
-  const pintar = (fin) => {
-    const hechos = estado.filter((x) => x.s === 'hecho' || x.s === 'revisar').length, pct = Math.round((100 * hechos) / PASOS.length);
-    const rev = estado.flatMap((x, i) => x.revisar.map((t) => ({ t, ir: x.ir, paso: PASOS[i].t })));
-    d.innerHTML = `<div class="pil"><aside class="pil-lado"><div class="pil-marca"><span class="orbe" data-e="${fin ? 'vivo' : 'pensando'}"><i></i><i></i><b>${iconos.piloto.replace(/width="22" height="22"/, 'width="26" height="26"')}</b></span><div><b>Piloto automático</b><small class="mono">${fin ? 'LISTO' : 'TRABAJANDO'}</small></div></div>
-      <ol class="pil-pasos">${PASOS.map((p, i) => `<li class="${estado[i].s}"><span class="pil-ic" aria-hidden="true">${estado[i].s === 'hecho' ? '✓' : estado[i].s === 'revisar' ? '!' : estado[i].s === 'corriendo' ? '' : i + 1}</span><div><b>${p.t}</b><small>${estado[i].detalle ? esc(estado[i].detalle) : p.d}</small></div></li>`).join('')}</ol></aside>
-      <section class="pil-cuerpo"><div class="pil-lcd" aria-live="polite"><small class="mono">${fin ? 'RESULTADO' : `PASO ${Math.min(hechos + 1, PASOS.length)} / ${PASOS.length}`}</small><b class="mono">${pct}<em>%</em></b><i style="width:${pct}%"></i></div>
-        ${fin ? `<h2>${rev.length ? 'Borrador listo, falta tu revisión' : 'Todo resuelto'}</h2><p class="pil-nota">Lo rellené con tus datos reales. Es un borrador: léelo antes de entregarlo. Puedes deshacerlo.</p>
-          ${rev.length ? `<ul class="pil-rev">${rev.map((r) => `<li><span>${esc(r.t)}</span>${r.ir ? `<button type="button" class="btn" data-ir="${r.ir}">Ir</button>` : ''}</li>`).join('')}</ul>` : ''}
-          <div class="pil-acc"><button type="button" class="btn primario" data-ir="calculadora">Revisar en la calculadora</button><button type="button" class="btn" data-ir="informe">Ver informe ISO</button><button type="button" class="btn" data-ir="cmmi">Ver CMMI</button><button type="button" class="btn" id="pil-deshacer">Deshacer lo hecho</button><button type="button" class="btn" id="pil-cerrar">Cerrar</button></div>`
-        : `<h2>${esc(PASOS[Math.min(hechos, PASOS.length - 1)].t)}</h2><p class="pil-nota">${esc(PASOS[Math.min(hechos, PASOS.length - 1)].d)}…</p>
-          <div class="pil-cinta" aria-live="polite"><div class="cinta-cab mono"><span>CINTA DE CÁLCULO</span><span>${new Date().toLocaleDateString('es')}</span></div>${estado.map((x, i) => (x.s === 'pendiente' ? '' : `<div class="cinta-l ${x.s}"><span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${PASOS[i].t}</b><em>${x.s === 'corriendo' ? 'trabajando…' : esc(x.detalle)}</em></div>`)).join('')}<div class="cinta-borde" aria-hidden="true"></div></div>
-          <div class="pil-acc"><button type="button" class="btn" id="pil-cancelar">Detener</button></div>`}</section></div>`;
-    d.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { d.close(); ir(b.dataset.ir); }));
-    d.querySelector('#pil-cerrar')?.addEventListener('click', () => d.close());
-    d.querySelector('#pil-cancelar')?.addEventListener('click', () => { cancelar = true; });
-    d.querySelector('#pil-deshacer')?.addEventListener('click', () => { for (let i = 0; i < mutaciones; i++) store.deshacer(); mutaciones = 0; toast('Deshecho'); d.close(); });
-  };
+  const q = (sel) => d.querySelector(sel);
   d.addEventListener('close', () => { try { if (vozOk) speechSynthesis.cancel(); } catch { /* sin voz */ } d.remove(); });
+
+  /* ---------- Intro: encendido de la calculadora, cuenta atrás y cascada de teclas ---------- */
+  async function intro() {
+    d.innerHTML = `<div class="pil-intro" data-e="a"><div class="intro-anillos" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="intro-lcd"><small class="mono" id="in-t">PILOTO AUTOMÁTICO</small><div class="intro-dig" id="in-d" aria-hidden="true">${sieteSegmentos('8888', { alto: 96, ancho: 54, sep: 12 })}</div><p class="mono" id="in-m">ENCENDIENDO…</p></div>
+      <div class="intro-teclas" aria-hidden="true">${ATRIBUTOS.map((a, i) => `<span style="--i:${i}" class="mono">${a.id}</span>`).join('')}</div>
+      <button type="button" class="btn intro-saltar" id="in-saltar">Saltar</button><div class="intro-flash" aria-hidden="true"></div></div>`;
+    let saltar = !animado(); q('#in-saltar').onclick = () => { saltar = true; };
+    const esp = (ms) => (saltar ? Promise.resolve() : dormir(ms));
+    const dig = (t, o = {}) => { q('#in-d').innerHTML = sieteSegmentos(t, { alto: 96, ancho: 54, sep: 12, ...o }); };
+    const msg = (t) => { q('#in-m').textContent = t; };
+    // 1) parpadeo de segmentos
+    for (const t of ['8888', '    ', '8888', '  8 ', '8888']) { if (saltar) break; dig(t); clic(sonido()); await esp(110); }
+    // 2) cascada de teclas mientras se escribe el mensaje
+    const ks = [...d.querySelectorAll('.intro-teclas span')];
+    msg('LEYENDO DATOS…'); hablar('Piloto automático.');
+    for (let i = 0; i < ks.length && !saltar; i++) { ks[i].classList.add('on'); clic(sonido()); await esp(65); }
+    // 3) cuenta atrás con onda de choque
+    for (const n of [3, 2, 1]) {
+      if (saltar) break; dig(' ' + n + ' '); msg(['CALCULANDO…', 'LISTO…', '¡VA!'][3 - n]);
+      const raiz = q('.pil-intro'); raiz.classList.remove('onda'); void raiz.offsetWidth; raiz.classList.add('onda'); clic(sonido()); await esp(520);
+    }
+    // 4) destello y paso al panel de trabajo
+    q('.pil-intro').classList.add('salida'); await esp(420);
+  }
+
+  /* ---------- Panel de trabajo: se construye una vez y se actualiza por partes ---------- */
+  function base() {
+    const ratings = store.get().ratings; teclas = { ...Object.fromEntries(Object.entries(ratings).map(([k, v]) => [k, v])) };
+    d.innerHTML = `<div class="pil entra" data-fase="run"><aside class="pil-lado"><div class="pil-marca"><span class="orbe" data-e="pensando" id="pil-orbe"><i></i><i></i><b>${iconos.piloto.replace(/width="22" height="22"/, 'width="26" height="26"')}</b></span><div><b>Piloto automático</b><small class="mono" id="pil-est">TRABAJANDO</small></div></div>
+      <ol class="pil-pasos">${PASOS.map((p, i) => `<li data-i="${i}" class="pendiente" style="--i:${i}"><span class="pil-ic" aria-hidden="true">${i + 1}</span><div><b>${p.t}</b><small>${p.d}</small></div></li>`).join('')}</ol></aside>
+      <section class="pil-cuerpo"><div class="pil-lcd" aria-live="polite"><small class="mono" id="pil-k">PASO 1 / ${PASOS.length}</small><span class="pil-dig" id="pil-dig"></span><i id="pil-bar"></i></div>
+        <h2 id="pil-t">${PASOS[0].t}</h2><p class="pil-nota" id="pil-n">${PASOS[0].d}…</p>
+        <div class="pil-medio"><div class="pil-cinta"><div class="cinta-cab mono"><span>CINTA DE CÁLCULO</span><span>${new Date().toLocaleDateString('es')}</span></div><div id="cinta-l" aria-live="polite"></div><div class="cinta-borde" aria-hidden="true"></div></div>
+          <div class="pil-teclado" aria-label="Atributos calificados"><div class="tec-cab mono">TECLADO ISO</div><div class="tec-grid">${ATRIBUTOS.map((a) => `<span class="tec" data-id="${a.id}" data-l="${teclas[a.id] || ''}"><small class="mono">${a.id}</small><b>${teclas[a.id] || ''}</b></span>`).join('')}</div><div class="tec-nivel mono" id="tec-nivel">NIVEL –</div></div></div>
+        <div class="pil-acc" id="pil-acc"><button type="button" class="btn" id="pil-cancelar">Detener</button></div></section></div>`;
+    q('#pil-cancelar').onclick = () => { cancelar = true; };
+    digitos(0);
+  }
+  function digitos(pct) { const e = q('#pil-dig'); if (e) { e.innerHTML = sieteSegmentos(String(pct).padStart(3, ' '), { alto: 64, ancho: 36, sep: 9 }) + '<em class="mono">%</em>'; e.classList.remove('rueda'); void e.offsetWidth; e.classList.add('rueda'); } }
+  function progreso() { const hechos = estado.filter((x) => x.s === 'hecho' || x.s === 'revisar').length, pct = Math.round((100 * hechos) / PASOS.length); digitos(pct); const b = q('#pil-bar'); if (b) b.style.width = pct + '%'; return { hechos, pct }; }
+  function pasoActual(i) { q('#pil-k').textContent = `PASO ${Math.min(i + 1, PASOS.length)} / ${PASOS.length}`; q('#pil-t').textContent = PASOS[i].t; q('#pil-n').textContent = PASOS[i].d + '…'; }
+  function marcar(i, s, detalle) {
+    const li = q(`.pil-pasos li[data-i="${i}"]`); li.className = s; if (detalle) li.querySelector('small').textContent = detalle;
+    const ic = li.querySelector('.pil-ic'); ic.textContent = s === 'hecho' ? '✓' : s === 'revisar' ? '!' : s === 'corriendo' ? '' : String(i + 1);
+    if (s === 'corriendo') li.scrollIntoView?.({ block: 'nearest' });
+  }
+  /** Línea de la cinta: se «imprime» letra a letra y el papel sube. */
+  function linea(i, texto, clase) {
+    const c = q('#cinta-l'), l = document.createElement('div'); l.className = 'cinta-l nueva ' + clase; l.innerHTML = `<span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${PASOS[i].t}</b><em></em>`; c.append(l);
+    const em = l.querySelector('em'); const cuerpo = c.parentElement;
+    const escribir = async () => { if (!animado()) { em.textContent = texto; } else { for (let k = 1; k <= texto.length; k += 3) { em.textContent = texto.slice(0, k); cuerpo.scrollTop = cuerpo.scrollHeight; await dormir(12); } em.textContent = texto; } cuerpo.scrollTop = cuerpo.scrollHeight; };
+    return escribir();
+  }
+  async function animarTeclas() {
+    for (const { id, letra } of atributosAplicados) {
+      const t = q(`.tec[data-id="${id}"]`); if (!t) continue; t.dataset.l = letra; t.querySelector('b').textContent = letra; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); clic(sonido()); await dormir(110);
+    }
+  }
+  function confeti() {
+    if (!animado()) return; const caja = document.createElement('div'); caja.className = 'confeti'; caja.setAttribute('aria-hidden', 'true');
+    const col = ['#f0a33a', '#2fa57c', '#7d8cff', '#e8577e', '#35c4c4', '#fff'];
+    for (let i = 0; i < 44; i++) { const p = document.createElement('i'), ang = Math.random() * Math.PI * 2, dist = 140 + Math.random() * 260; p.style.cssText = `--dx:${Math.cos(ang) * dist}px;--dy:${Math.sin(ang) * dist - 80}px;--r:${Math.random() * 720 - 360}deg;background:${col[i % col.length]};animation-delay:${Math.random() * 120}ms`; caja.append(p); }
+    q('.pil')?.append(caja); setTimeout(() => caja.remove(), 1800);
+  }
+  function final() {
+    q('.pil').dataset.fase = 'fin';
+    const rev = estado.flatMap((x, i) => x.revisar.map((t) => ({ t, ir: x.ir, paso: PASOS[i].t })));
+    q('#pil-est').textContent = 'LISTO'; q('#pil-orbe').dataset.e = 'vivo'; q('#pil-k').textContent = 'RESULTADO'; digitos(100); q('#pil-bar').style.width = '100%';
+    q('#pil-t').textContent = rev.length ? 'Borrador listo, falta tu revisión' : 'Todo resuelto';
+    q('#pil-n').textContent = 'Lo rellené con tus datos reales. Es un borrador: léelo antes de entregarlo. Puedes deshacerlo.';
+    const nivel = nivelAlcanzado(store.get().ratings).nivel; q('#tec-nivel').textContent = `NIVEL ${nivel}`; q('#tec-nivel').classList.add('listo');
+    q('#pil-acc').innerHTML = `${rev.length ? `<ul class="pil-rev">${rev.map((r) => `<li><span>${esc(r.t)}</span>${r.ir ? `<button type="button" class="btn" data-ir="${r.ir}">Ir</button>` : ''}</li>`).join('')}</ul>` : ''}
+      <div class="pil-botones"><button type="button" class="btn primario" data-ir="calculadora">Revisar en la calculadora</button><button type="button" class="btn" data-ir="informe">Ver informe ISO</button><button type="button" class="btn" data-ir="cmmi">Ver CMMI</button><button type="button" class="btn" id="pil-deshacer">Deshacer lo hecho</button><button type="button" class="btn" id="pil-cerrar">Cerrar</button></div>`;
+    d.querySelectorAll('[data-ir]').forEach((b) => (b.onclick = () => { d.close(); ir(b.dataset.ir); }));
+    q('#pil-cerrar').onclick = () => d.close();
+    q('#pil-deshacer').onclick = () => { for (let i = 0; i < mutaciones; i++) store.deshacer(); mutaciones = 0; toast('Deshecho'); d.close(); };
+    confeti(); const s = d.querySelector('.pil-lcd'); s?.classList.add('destello');
+  }
   async function iniciar() {
     hablar('Empiezo a resolver la actividad paso por paso.');
     for (let i = 0; i < PASOS.length && !cancelar; i++) {
-      estado[i].s = 'corriendo'; pintar(false); hablar(`${PASOS[i].t}. ${PASOS[i].d}.`); await pausa(650);
+      pasoActual(i); marcar(i, 'corriendo'); hablar(`${PASOS[i].t}. ${PASOS[i].d}.`); await dormir(520);
       let r; try { r = await PASOS[i].run(); } catch (err) { r = { ok: false, detalle: 'Error: ' + err.message, revisar: ['Falló este paso'] }; }
-      estado[i] = { s: r.revisar?.length ? 'revisar' : 'hecho', detalle: r.detalle || '', revisar: r.revisar || [], ir: r.ir }; pintar(false); hablar(r.detalle || ''); await pausa(380);
+      estado[i] = { s: r.revisar?.length ? 'revisar' : 'hecho', detalle: r.detalle || '', revisar: r.revisar || [], ir: r.ir };
+      marcar(i, estado[i].s, r.detalle); await linea(i, r.detalle || '', estado[i].s); progreso(); hablar(r.detalle || '');
+      if (PASOS[i].t === 'Atributos ISO 33020') await animarTeclas();
+      if (PASOS[i].t === 'Nivel de capacidad' && r.nivel !== undefined) { q('#tec-nivel').textContent = `NIVEL ${r.nivel}`; }
+      await dormir(260);
     }
-    registrarHito('piloto'); pintar(true);
+    registrarHito('piloto'); final();
     const rev = estado.reduce((n, x) => n + x.revisar.length, 0);
     hablar(rev ? `Terminé. Es un borrador y tienes ${rev} puntos por revisar.` : 'Terminé. Todo quedó resuelto.');
     if (cancelar) toast('Piloto detenido; lo hecho hasta aquí se conserva');
@@ -112,9 +189,9 @@ export function abrirPiloto() {
       <ul class="pil-prev">${filas.map(([t, x]) => `<li><b>${t}</b><span>${esc(x)}</span></li>`).join('')}</ul>
       ${vozOk ? `<label class="pil-voz"><input type="checkbox" id="pil-voz" ${localStorage.getItem('iso33020:piloto-voz') === '1' ? 'checked' : ''}> Narrar con voz mientras trabajo</label>` : ''}
       <div class="pil-acc"><button type="button" class="btn primario" id="pil-ir">Empezar</button><button type="button" class="btn" id="pil-no">Cancelar</button></div></section></div>`;
-    d.querySelector('#pil-voz')?.addEventListener('change', (ev) => localStorage.setItem('iso33020:piloto-voz', ev.target.checked ? '1' : '0'));
-    d.querySelector('#pil-no').onclick = () => d.close();
-    d.querySelector('#pil-ir').onclick = () => { pintar(false); iniciar(); };
+    q('#pil-voz')?.addEventListener('change', (ev) => localStorage.setItem('iso33020:piloto-voz', ev.target.checked ? '1' : '0'));
+    q('#pil-no').onclick = () => d.close();
+    q('#pil-ir').onclick = async () => { await intro(); base(); iniciar(); };
   }
   d.showModal(); previa();
 }
