@@ -324,3 +324,11 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .tec.pop { animation: tecla-pop2 .45s cubic-bezier(.2,.9,.3,1.5); } @keyframes tecla-pop2 { 0% { transform: translateY(3px); filter: brightness(1.5); } 60% { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--shift), 0 0 18px var(--shift); } 100% { transform: none; } }
 .tec.gira b { animation: none; }
 .tec-nivel { overflow: hidden; text-overflow: clip; }
+
+/* v5: causa raíz del desborde: el texto del rótulo (nowrap) ensanchaba toda la columna */
+.pil { grid-template-columns: 330px minmax(0, 1fr); }
+.pil-cuerpo, .pil-medio, .pil-ticker, .pil-lcd, .pil-cinta { min-width: 0; max-width: 100%; }
+.pil-cuerpo { overflow: hidden; }
+.pil-ticker b { min-width: 0; flex: 1; }
+.pil-medio { width: 100%; box-sizing: border-box; }
+@media (max-width: 860px) { .pil-teclado { width: 100%; max-width: none; min-width: 0; } .pil-medio { grid-template-columns: minmax(0, 1fr); height: auto; } .pil-medio .pil-cinta { height: 220px; } .pil-teclado { height: 300px; } }
