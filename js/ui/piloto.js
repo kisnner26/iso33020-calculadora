@@ -136,9 +136,21 @@ export function abrirPiloto() {
     // El porcentaje sube poco a poco hacia el siguiente hito
     const meta = Math.round((100 * (i + 1)) / PASOS.length) - 2; clearInterval(rueda);
     rueda = setInterval(() => { if (pctMostrado < meta) { pctMostrado++; digitos(pctMostrado, true); const b = q('#pil-bar'); if (b) b.style.width = pctMostrado + '%'; } }, animado() ? 55 : 9999);
+    onda(true);
     if (PASOS[i].t === 'Atributos ISO 33020') ruleta(true);
   }
-  function pararCalculo() { clearInterval(reloj); clearInterval(rueda); q('.pil-lcd')?.classList.remove('calculando'); ruleta(false); }
+  function pararCalculo() { clearInterval(reloj); clearInterval(rueda); onda(false); q('.pil-lcd')?.classList.remove('calculando'); ruleta(false); }
+  /** Onda: un haz recorre el teclado en serpiente mientras la cinta calcula (mismo pulso que el rótulo). */
+  let oc = null;
+  const SERP = [0, 1, 2, 5, 4, 3, 6, 7, 8];
+  function onda(on) {
+    clearInterval(oc); const tl = q('.pil-teclado'), ts = [...d.querySelectorAll('.tec')];
+    ts.forEach((t) => t.classList.remove('haz', 'haz2')); tl?.classList.toggle('calc', !!on && animado());
+    if (!on || !animado()) return;
+    let n = 0; oc = setInterval(() => { ts.forEach((t) => t.classList.remove('haz', 'haz2')); ts[SERP[n % 9]]?.classList.add('haz'); ts[SERP[(n + 8) % 9]]?.classList.add('haz2'); n++; const lv = q('#tec-nivel'); if (lv && !lv.classList.contains('listo')) lv.textContent = 'CALC ' + '|/-\\'[n % 4]; }, 110);
+  }
+  /** Pulso: cada línea impresa en la cinta hace latir el teclado. */
+  function pulso() { const tl = q('.pil-teclado'); if (!tl) return; tl.classList.remove('late'); void tl.offsetWidth; tl.classList.add('late'); }
   /** Ruleta del teclado: las teclas sin letra giran N/P/L/F antes de recibir la suya. */
   let giro = null;
   function ruleta(on) {
@@ -157,14 +169,15 @@ export function abrirPiloto() {
   }
   /** Línea de la cinta: se «imprime» letra a letra y el papel sube. */
   function linea(i, texto, clase) {
-    const c = q('#cinta-l'), l = document.createElement('div'); l.className = 'cinta-l nueva ' + clase; l.innerHTML = `<span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${PASOS[i].t}</b><em></em>`; c.append(l);
+    pulso(); const c = q('#cinta-l'), l = document.createElement('div'); l.className = 'cinta-l nueva ' + clase; l.innerHTML = `<span class="mono">${String(i + 1).padStart(2, '0')}</span><b>${PASOS[i].t}</b><em></em>`; c.append(l);
     const em = l.querySelector('em'); const cuerpo = c.parentElement;
     const escribir = async () => { if (!animado()) { em.textContent = texto; } else { for (let k = 1; k <= texto.length; k += 3) { em.textContent = texto.slice(0, k); cuerpo.scrollTop = cuerpo.scrollHeight; await dormir(12); } em.textContent = texto; } cuerpo.scrollTop = cuerpo.scrollHeight; };
     return escribir();
   }
   async function animarTeclas() {
+    let hechas = 0; const lv = q('#tec-nivel');
     for (const { id, letra } of atributosAplicados) {
-      const t = q(`.tec[data-id="${id}"]`); if (!t) continue; t.dataset.l = letra; t.querySelector('b').textContent = letra; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); clic(sonido()); await dormir(110);
+      const t = q(`.tec[data-id="${id}"]`); if (!t) continue; t.dataset.l = letra; t.querySelector('b').textContent = letra; t.classList.remove('pop'); void t.offsetWidth; t.classList.add('pop'); clic(sonido()); hechas++; if (lv) lv.textContent = `${hechas}/${atributosAplicados.length} LISTAS`; pulso(); await dormir(110);
     }
   }
   function confeti() {

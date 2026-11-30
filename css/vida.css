@@ -298,3 +298,19 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .hk b { font-size: clamp(16px, 21cqw, 34px); padding: 8px 8% 7px; gap: 4%; }
 .hk b i { width: clamp(18px, 22cqw, 30px); height: clamp(18px, 22cqw, 30px); }
 .hk b i svg { width: 62%; height: 62%; }
+
+/* piloto: tamaño fijo y teclado sincronizado con la cinta */
+.pil-medio { height: 300px; min-height: 0; grid-template-columns: 1fr 250px; align-items: stretch; }
+.pil-medio .pil-cinta { height: 100%; max-height: none; overflow: hidden; }
+.pil-teclado { height: 100%; grid-template-rows: auto 1fr auto; align-content: stretch; position: relative; overflow: hidden; }
+.tec-grid { grid-template-rows: repeat(3, 1fr); min-height: 0; }
+.tec { height: auto; min-height: 0; }
+.tec-nivel { white-space: nowrap; }
+.pil-teclado.calc { box-shadow: var(--sombra-chasis), 0 0 0 2px color-mix(in srgb, var(--shift) 60%, transparent), 0 0 26px color-mix(in srgb, var(--shift) 35%, transparent); }
+.pil-teclado.calc::before { content: ''; position: absolute; left: 0; right: 0; height: 36px; top: -40px; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--shift) 28%, transparent), transparent); animation: barrido-t 1.6s linear infinite; pointer-events: none; z-index: 3; }
+@keyframes barrido-t { to { top: 105%; } }
+.pil-teclado.late { animation: late-t .5s ease-out; } @keyframes late-t { 30% { transform: scale(1.025); } }
+.tec { transition: transform .12s, box-shadow .12s, background .2s, filter .12s; }
+.tec.haz { transform: translateY(2px) scale(.94); filter: brightness(1.12); box-shadow: 0 0 0 2px var(--shift), 0 0 16px var(--shift); z-index: 2; }
+.tec.haz2 { transform: translateY(1px) scale(.97); box-shadow: 0 0 0 1px color-mix(in srgb, var(--shift) 60%, transparent); }
+.tec.gira b { animation: flip-l .14s linear infinite; } @keyframes flip-l { 50% { transform: scaleY(.55); opacity: .6; } }
