@@ -292,3 +292,9 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 .hk b { padding: 9px 8px 7px; gap: 4px; font-size: clamp(20px, 2vw, 28px); }
 .hk b i { width: 24px; height: 24px; border-radius: 7px; } .hk b i svg { width: 15px; height: 15px; }
 .hk-v { white-space: nowrap; letter-spacing: -.02em; }
+
+/* v3: todo proporcional al ancho del visor (no se recorta a ningún tamaño) */
+.hk { container-type: inline-size; min-width: 0; }
+.hk b { font-size: clamp(16px, 21cqw, 34px); padding: 8px 8% 7px; gap: 4%; }
+.hk b i { width: clamp(18px, 22cqw, 30px); height: clamp(18px, 22cqw, 30px); }
+.hk b i svg { width: 62%; height: 62%; }
