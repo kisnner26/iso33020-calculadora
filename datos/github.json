@@ -1,69 +1,14 @@
 {
- "generado": "2026-11-30T23:12:01.823Z",
+ "generado": "2026-12-01T11:54:17.107Z",
  "fuente": "GitHub Nell16/sistema-evaluaciones, datos públicos agregados",
  "datos": {
   "ci": {
    "total": 30,
-   "validos": 23,
-   "tasa": 34.78260869565217,
-   "exitosos": 8,
-   "durMedia": 101,
+   "validos": 22,
+   "tasa": 45.45454545454545,
+   "exitosos": 10,
+   "durMedia": 97.36363636363636,
    "serie": [
-    {
-     "ok": true,
-     "dur": 97,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46118456336"
-    },
-    {
-     "ok": true,
-     "dur": 86,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46118629759"
-    },
-    {
-     "ok": false,
-     "dur": 97,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46164478535"
-    },
-    {
-     "ok": false,
-     "dur": 111,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167223970"
-    },
-    {
-     "ok": false,
-     "dur": 99,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167227819"
-    },
-    {
-     "ok": false,
-     "dur": 85,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167231867"
-    },
-    {
-     "ok": false,
-     "dur": 109,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167234130"
-    },
-    {
-     "ok": false,
-     "dur": 120,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167238250"
-    },
-    {
-     "ok": false,
-     "dur": 113,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167242878"
-    },
-    {
-     "ok": false,
-     "dur": 115,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167243763"
-    },
-    {
-     "ok": true,
-     "dur": 115,
-     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46167248371"
-    },
     {
      "ok": false,
      "dur": 83,
@@ -123,16 +68,66 @@
      "ok": true,
      "dur": 99,
      "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46533769067"
+    },
+    {
+     "ok": true,
+     "dur": 98,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46533776806"
+    },
+    {
+     "ok": false,
+     "dur": 96,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46540196006"
+    },
+    {
+     "ok": true,
+     "dur": 98,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46540416925"
+    },
+    {
+     "ok": false,
+     "dur": 90,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46546947043"
+    },
+    {
+     "ok": true,
+     "dur": 107,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46551394936"
+    },
+    {
+     "ok": false,
+     "dur": 99,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46552185418"
+    },
+    {
+     "ok": true,
+     "dur": 103,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46552980184"
+    },
+    {
+     "ok": false,
+     "dur": 90,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46553108473"
+    },
+    {
+     "ok": true,
+     "dur": 103,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46553364415"
+    },
+    {
+     "ok": false,
+     "dur": 82,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46553983963"
     }
    ],
    "ultimo": {
-    "fecha": "2026-11-30T23:11:58Z",
-    "conclusion": "in_progress",
-    "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46533776806"
+    "fecha": "2026-12-01T01:32:35Z",
+    "conclusion": "failure",
+    "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46553983963"
    }
   },
   "pr": {
-   "abiertos": 37,
+   "abiertos": 39,
    "fusionados": 5,
    "fusionados30d": 5,
    "medianaHoras": 2.1616666666666666,
@@ -167,10 +162,10 @@
    "testingOk": "skipped",
    "nombres": [
     "ci-ok",
-    "testing-ok",
     "reglas",
-    "backend-build",
+    "testing-ok",
     "frontend-build",
+    "backend-build",
     "servidor"
    ]
   },
@@ -188,7 +183,7 @@
    "areas": {
     "req": 2,
     "dis": 12,
-    "pru": 399,
+    "pru": 400,
     "ges": 9
    },
    "truncado": false
@@ -251,6 +246,11 @@
     "n": 2
    },
    {
+    "login": "KevFitto",
+    "avatar": "https://avatars.githubusercontent.com/u/144470099?v=4",
+    "n": 2
+   },
+   {
     "login": "BbyRodri",
     "avatar": "https://avatars.githubusercontent.com/u/167352533?v=4",
     "n": 1
@@ -263,11 +263,6 @@
    {
     "login": "ElAiwan",
     "avatar": "https://avatars.githubusercontent.com/u/178820557?v=4",
-    "n": 1
-   },
-   {
-    "login": "KevFitto",
-    "avatar": "https://avatars.githubusercontent.com/u/144470099?v=4",
     "n": 1
    },
    {
