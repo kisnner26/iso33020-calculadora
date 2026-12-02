@@ -7,9 +7,12 @@ import { aplicarApariencia, leerApariencia, guardarApariencia } from '../js/apar
 import { toast } from '../js/ui/toast.js';
 
 const vistas = [
-  { id: 'herramienta', nombre: 'Herramienta', icono: 'evidencia', fn: 'montarHerramienta' },
+  { id: 'aspecto', nombre: 'Aspecto', icono: 'proceso', fn: 'montarAspecto' },
+  { id: 'kpis', nombre: 'KPI y medición', icono: 'brechas', fn: 'montarKpis' },
+  { id: 'dashboard', nombre: 'Dashboard', icono: 'evidencia', fn: 'montarDashboard' },
+  { id: 'herramienta', nombre: 'Herramienta', icono: 'calculadora', fn: 'montarHerramienta' },
   { id: 'calidad', nombre: 'ISO 25010', icono: 'mejora', fn: 'montarCalidad' },
-  { id: 'proceso', nombre: 'Proceso', icono: 'proceso', fn: 'montarProceso' },
+  { id: 'proceso', nombre: 'Proceso', icono: 'informe', fn: 'montarProceso' },
 ];
 const POSICIONES = [['left', 'posIzq', 'Izquierda'], ['top', 'posArr', 'Arriba'], ['bottom', 'posAbj', 'Abajo'], ['right', 'posDer', 'Derecha']];
 const CLAVE_DOCK = 'iso33020:dash-dock';
@@ -72,7 +75,7 @@ async function enrutar() {
 
 addEventListener('keydown', (e) => {
   if (!(e.metaKey || e.ctrlKey)) return;
-  if (/^[1-3]$/.test(e.key)) { e.preventDefault(); location.hash = '#/' + vistas[+e.key - 1].id; }
+  if (/^[1-6]$/.test(e.key)) { e.preventDefault(); location.hash = '#/' + vistas[+e.key - 1].id; }
   else if (e.key === '\\') { e.preventDefault(); alternarLateral(); }
 });
 

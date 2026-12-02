@@ -74,7 +74,7 @@ async function ciclo() {
   try {
     const [runs, pulls, checks, arbol, bugs, contribs] = await Promise.all([
       get('/actions/workflows/ci.yml/runs?per_page=30'), get('/pulls?state=all&per_page=50'),
-      get('/commits/main/check-runs'), get('/git/trees/main?recursive=1'), get('/issues?labels=bug&state=all&per_page=100'), get('/contributors?per_page=50'),
+      get('/commits/main/check-runs'), get('/git/trees/main?recursive=1'), get('/issues?labels=bug&state=open&per_page=100'), get('/contributors?per_page=50'),
     ]);
     datos = await armarDatos({ runs: runs.cuerpo, pulls: pulls.cuerpo, checks: checks.cuerpo, arbol: arbol.cuerpo, bugs: bugs.cuerpo, contribs: contribs.cuerpo }, (n) => reviewsDe(n).catch((e) => { if (e.limite) throw e; return null; }));
     const todoCache = [runs, pulls, checks, arbol, bugs, contribs].every((x) => x.desdeCache);

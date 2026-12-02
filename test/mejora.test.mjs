@@ -129,3 +129,16 @@ test('práctica: herramientas, ISO 25010 y proceso cubiertos con KPI reales', as
   const md = P.construirMarkdownPractica({ pareja: { a: 'A', b: 'B' }, fecha: '2026-11-30', mejora: { practica: { herramienta: 'grafana', checks: { t1: true } } } }, k, { github: G, clickup: { resumen: C } }, 'aviso');
   for (const t of ['## 1. Herramienta', 'Grafana', '## 2. Aspectos de calidad', 'Fiabilidad', '## 3. Aspectos del proceso', 'Integración y entrega', '- [x] Investigar', '- [ ] Identificar aspectos de calidad']) assert.ok(md.includes(t), t);
 });
+
+test('documentación: cada KPI tiene definición, dato, procedimiento, frecuencia e interpretación', async () => {
+  const D = await import('../js/documentacion.js');
+  for (const k of KPIS) {
+    const d = D.DOC_KPI[k.id];
+    assert.ok(d, `falta documentación de ${k.id}`);
+    for (const c of ['def', 'dato', 'proc', 'frec', 'alto', 'bajo', 'porMeta']) assert.ok(d[c]?.length > 15, `${k.id}.${c}`);
+  }
+  assert.ok(D.ASPECTO.incluye.length >= 4 && D.ASPECTO.excluye.length >= 2 && D.ASPECTO.importancia.length >= 2);
+  const k = medirKpis({ g: G, c: ctxClickUp({ resumen: C, listas: {} }), e: { nivel: 2 } })[0];
+  assert.match(D.criterioSemaforo(k).ok, /≥/);
+  assert.ok(D.VISUALIZACIONES.length >= 8 && D.RELACIONES.length >= 5);
+});

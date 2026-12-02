@@ -15,7 +15,7 @@ const api = async (ruta) => {
 
 const [runs, pulls, checks, arbol, bugs, contribs] = await Promise.all([
   api('/actions/workflows/ci.yml/runs?per_page=30'), api('/pulls?state=all&per_page=50'),
-  api('/commits/main/check-runs'), api('/git/trees/main?recursive=1'), api('/issues?labels=bug&state=all&per_page=100'), api('/contributors?per_page=50'),
+  api('/commits/main/check-runs'), api('/git/trees/main?recursive=1'), api('/issues?labels=bug&state=open&per_page=100'), api('/contributors?per_page=50'),
 ]);
 const revisiones = async (n) => {
   const r = (await api(`/pulls/${n}/reviews?per_page=30`)) || [];
