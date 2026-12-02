@@ -348,3 +348,10 @@ dialog.piloto-d::backdrop { background: rgba(0,0,0,.7); backdrop-filter: blur(4p
 
 /* acceso discreto al dashboard desde Ajustes */
 .aj-oculto { margin: 14px 0 0; text-align: right; font-size: 11px; } .aj-oculto a { color: var(--tinta-2, #6b6a63); opacity: .55; text-decoration: none; letter-spacing: .08em; transition: opacity .2s; } .aj-oculto a:hover, .aj-oculto a:focus-visible { opacity: 1; text-decoration: underline; }
+
+/* tarjeta destacada del dashboard en Ajustes */
+.aj-dash { display: grid; grid-template-columns: 46px 1fr auto; gap: 14px; align-items: center; margin-bottom: 14px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: #ecebe6; background: linear-gradient(135deg, #1d1e23, #26283a); box-shadow: inset 0 0 0 1px rgba(255,255,255,.1), 0 8px 18px rgba(0,0,0,.25); transition: transform .15s, box-shadow .15s; }
+.aj-dash:hover, .aj-dash:focus-visible { transform: translateY(-2px); box-shadow: inset 0 0 0 1px #f0a33a, 0 10px 22px rgba(0,0,0,.35); }
+.aj-dash-ic { width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center; background: #16201b; color: #4ee0a8; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+.aj-dash-t b { display: block; font-size: 15px; color: #fff; } .aj-dash-t small { display: block; margin-top: 2px; color: #b9b8c2; font-size: 12px; line-height: 1.4; }
+.aj-dash em { font-style: normal; pointer-events: none; }

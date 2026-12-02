@@ -1,4 +1,5 @@
 import { store } from '../store.js';
+import { iconos } from './iconos.js';
 import { token, github } from '../github.js';
 import { asistente, proveedor, fijarProveedor, emparejarLocal, urlEmparejar, olvidarToken, servidaPorPuente, reiniciarPuente } from '../puente.js';
 import { presentacion } from '../main.js';
@@ -78,14 +79,14 @@ export function abrirAjustes(tab) {
           <small>Solo lectura. Se usa desde tu navegador y no se publica en ningún sitio.</small></label></section>
       <section class="aj-sec" data-sec="escritorio">${seccionEscritorio()}</section>
       <section class="aj-sec" data-sec="general">
+        <a class="aj-dash" href="dashboard/"><span class="aj-dash-ic" aria-hidden="true">${iconos.evidencia}</span><span class="aj-dash-t"><b>Dashboard de KPI</b><small>Calidad del proceso de desarrollo con datos reales de GitHub y ClickUp</small></span><em class="btn primario">Abrir</em></a>
         <label class="aj-fila"><span>Aprobar solas las acciones del agente dentro de la calculadora (GitHub, ClickUp y comandos siempre piden tu aprobación)</span><input type="checkbox" id="aj-agauto"></label>
         <label class="aj-fila"><span>Pasar al siguiente atributo tras calificar</span><input type="checkbox" id="aj-avance"></label>
         <label class="aj-fila"><span>Sonido de clic en las teclas y en el cálculo</span><input type="checkbox" id="aj-sonido"></label>
         <div class="aj-fila"><span>Oculta la barra y agranda la calculadora para el proyector.</span><button type="button" class="btn" id="aj-pres">Modo presentación</button></div>
         <div class="ap-grupo"><h4>Respaldos automáticos</h4><div id="aj-resp" class="resp-lista"></div></div>
         <div class="aj-fila"><span>Recorre las pestañas con subtítulos para exponer en clase (flechas para avanzar).</span><button type="button" class="btn" id="aj-rec">Recorrido de presentación</button></div>
-        <div class="aj-fila"><span>Qué hace cada pestaña y cómo usarla, paso a paso.</span><button type="button" class="btn primario" id="aj-tuto">Abrir tutorial</button></div>
-        <p class="aj-oculto"><a href="dashboard/" data-tip="Dashboard de KPI de calidad">Dashboard</a></p></section>
+        <div class="aj-fila"><span>Qué hace cada pestaña y cómo usarla, paso a paso.</span><button type="button" class="btn primario" id="aj-tuto">Abrir tutorial</button></div></section>
       <div class="acciones"><button class="btn" id="aj-cerrar" type="button">Cerrar</button><button class="btn primario" id="aj-guardar" type="button">Guardar</button></div>`;
     document.getElementById('ventana').append(d);
     const mostrar = (k) => { tabActual = k; d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === k))); d.querySelectorAll('[data-sec]').forEach((s) => (s.hidden = s.dataset.sec !== k)); };
