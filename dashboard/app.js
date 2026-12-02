@@ -7,11 +7,9 @@ import { aplicarApariencia, leerApariencia, guardarApariencia } from '../js/apar
 import { toast } from '../js/ui/toast.js';
 
 const vistas = [
-  { id: 'panel', nombre: 'Panel', icono: 'evidencia', fn: 'montarPanel' },
-  { id: 'herramienta', nombre: 'Herramienta', icono: 'calculadora', fn: 'montarHerramienta' },
+  { id: 'herramienta', nombre: 'Herramienta', icono: 'evidencia', fn: 'montarHerramienta' },
   { id: 'calidad', nombre: 'ISO 25010', icono: 'mejora', fn: 'montarCalidad' },
   { id: 'proceso', nombre: 'Proceso', icono: 'proceso', fn: 'montarProceso' },
-  { id: 'informe', nombre: 'Informe', icono: 'informe', fn: 'montarInforme' },
 ];
 const POSICIONES = [['left', 'posIzq', 'Izquierda'], ['top', 'posArr', 'Arriba'], ['bottom', 'posAbj', 'Abajo'], ['right', 'posDer', 'Derecha']];
 const CLAVE_DOCK = 'iso33020:dash-dock';
@@ -37,7 +35,6 @@ function construir() {
         <div class="dock-marca"><span class="linea"></span><div><b>KPI</b><small class="dash-marca-sub">PROCESO DE SOFTWARE</small></div></div>
         <div class="dock-grupo items">
           ${vistas.map((v, i) => `<a class="dk" href="#/${v.id}" data-vista="${v.id}" data-tip="${v.nombre} (⌘${i + 1})" style="--i:${i}">${iconos[v.icono]}<span class="etq">${v.nombre}</span><kbd>⌘${i + 1}</kbd><i class="led"></i></a>`).join('')}
-          <a class="dk" href="../#/mejora" data-tip="Abrir la calculadora ISO/IEC 33020" style="--i:${vistas.length}">${iconos.calculadora}<span class="etq">Calculadora</span><kbd>↗</kbd><i class="led"></i></a>
         </div>
         <div class="dock-grupo herr">${herr('btn-max', 'pantalla', 'Pantalla completa', 5)}${herr('btn-tema', 'tema', 'Cambiar entre fondo oscuro y claro', 6)}</div>
       </div>
@@ -75,7 +72,7 @@ async function enrutar() {
 
 addEventListener('keydown', (e) => {
   if (!(e.metaKey || e.ctrlKey)) return;
-  if (/^[1-5]$/.test(e.key)) { e.preventDefault(); location.hash = '#/' + vistas[+e.key - 1].id; }
+  if (/^[1-3]$/.test(e.key)) { e.preventDefault(); location.hash = '#/' + vistas[+e.key - 1].id; }
   else if (e.key === '\\') { e.preventDefault(); alternarLateral(); }
 });
 
