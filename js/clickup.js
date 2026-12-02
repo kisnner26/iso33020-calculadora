@@ -10,7 +10,7 @@ const avisar = () => { oyentes.forEach((f) => f()); dispatchEvent(new CustomEven
 
 async function leer() {
   try {
-    const res = await fetch('datos/clickup.json', { cache: 'no-cache' });
+    const res = await fetch(new URL('../datos/clickup.json', import.meta.url), { cache: 'no-cache' });
     if (!res.ok) throw new Error(res.status === 404 ? 'aún no hay snapshot' : 'HTTP ' + res.status);
     datos = await res.json();
     estado.ultima = new Date(datos.generado).getTime();

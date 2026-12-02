@@ -38,13 +38,15 @@ jobs:
       - name: Preparar sitio
         run: |
           mkdir _sitio
-          cp -r index.html css js assets datos puente _sitio/
+          cp -r index.html css js assets datos puente dashboard _sitio/
           # Pages sirve con caché de 10 minutos: se versionan las rutas para que cada despliegue se vea al recargar
           V="${GITHUB_SHA::8}"
           printf '{"v":"%s"}' "$V" > _sitio/version.json
-          perl -pi -e "s#__BUILD__#$V#g" _sitio/index.html
+          perl -pi -e "s#__BUILD__#$V#g" _sitio/index.html _sitio/dashboard/index.html
           find _sitio/js -name '*.js' -exec perl -pi -e "s#(['\"])(\.{1,2}/[^'\"]+\.js)\1#\$1\$2?v=$V\$1#g" {} +
           perl -pi -e "s#(src|href)=\"((js|css)/[^\"]+\.(js|css))\"#\$1=\"\$2?v=$V\"#g" _sitio/index.html
+          find _sitio/dashboard -name '*.js' -exec perl -pi -e "s#(['\"])(\.{1,2}/[^'\"]+\.js)\1#\$1\$2?v=$V\$1#g" {} +
+          perl -pi -e "s#(src|href)=\"((\.\./(css)/)?[a-z]+\.(js|css))\"#\$1=\"\$2?v=$V\"#g" _sitio/dashboard/index.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

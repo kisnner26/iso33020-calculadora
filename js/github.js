@@ -58,7 +58,7 @@ async function reviewsDe(n) {
 /** Copia de respaldo generada por la Action (con el token del propio repositorio): se usa si la API pública no responde. */
 async function cargarSnapshot() {
   try {
-    const r = await fetch('datos/github.json', { cache: 'no-cache' });
+    const r = await fetch(new URL('../datos/github.json', import.meta.url), { cache: 'no-cache' });
     if (!r.ok) return false;
     const j = await r.json();
     if (!j?.datos) return false;
