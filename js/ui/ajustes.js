@@ -84,7 +84,8 @@ export function abrirAjustes(tab) {
         <div class="aj-fila"><span>Oculta la barra y agranda la calculadora para el proyector.</span><button type="button" class="btn" id="aj-pres">Modo presentación</button></div>
         <div class="ap-grupo"><h4>Respaldos automáticos</h4><div id="aj-resp" class="resp-lista"></div></div>
         <div class="aj-fila"><span>Recorre las pestañas con subtítulos para exponer en clase (flechas para avanzar).</span><button type="button" class="btn" id="aj-rec">Recorrido de presentación</button></div>
-        <div class="aj-fila"><span>Qué hace cada pestaña y cómo usarla, paso a paso.</span><button type="button" class="btn primario" id="aj-tuto">Abrir tutorial</button></div></section>
+        <div class="aj-fila"><span>Qué hace cada pestaña y cómo usarla, paso a paso.</span><button type="button" class="btn primario" id="aj-tuto">Abrir tutorial</button></div>
+        <p class="aj-oculto"><a href="dashboard/" data-tip="Dashboard de KPI de calidad">Dashboard</a></p></section>
       <div class="acciones"><button class="btn" id="aj-cerrar" type="button">Cerrar</button><button class="btn primario" id="aj-guardar" type="button">Guardar</button></div>`;
     document.getElementById('ventana').append(d);
     const mostrar = (k) => { tabActual = k; d.querySelectorAll('[data-tab]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === k))); d.querySelectorAll('[data-sec]').forEach((s) => (s.hidden = s.dataset.sec !== k)); };
