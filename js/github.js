@@ -12,6 +12,8 @@ let datos = null;
 let ctl = new AbortController();
 let temporizador = null;
 let enCurso = null;
+let detectarCopiaLocal = () => false;
+let cargarCopia = (url) => fetch(url, { cache: 'no-cache' });
 const oyentes = new Set();
 const avisar = () => { oyentes.forEach((f) => f()); dispatchEvent(new CustomEvent('vivo', { detail: { fuente: 'github' } })); };
 
@@ -56,19 +58,19 @@ async function reviewsDe(n) {
 }
 
 /** Copia de respaldo generada por la Action (con el token del propio repositorio): se usa si la API pública no responde. */
-async function cargarSnapshot() {
+async function cargarSnapshot({ inicial = false } = {}) {
   try {
-    const r = await fetch(new URL('../datos/github.json', import.meta.url), { cache: 'no-cache' });
+    const r = await cargarCopia(new URL('../datos/github.json', import.meta.url));
     if (!r.ok) return false;
     const j = await r.json();
-    if (!j?.datos) return false;
-    datos = j.datos; estado.ultima = new Date(j.generado).getTime(); estado.origen = 'snapshot';
+    if (!j?.datos || (inicial && estado.origen === 'api')) return false;
+    datos = j.datos; estado.ultima = new Date(j.generado).getTime(); estado.origen = 'snapshot'; estado.local = detectarCopiaLocal(r);
     return true;
   } catch { return false; }
 }
 
 async function ciclo() {
-  if (SIN_RED) { if (!datos) await cargarSnapshot(); estado.estado = 'cache'; avisar(); return; }
+  if (SIN_RED) { if (!datos) await cargarSnapshot(); estado.estado = datos ? 'cache' : 'error'; avisar(); return; }
   if (Date.now() < estado.pausaHasta) { if (!datos) await cargarSnapshot(); estado.estado = datos ? 'cache' : 'pausa'; avisar(); return; }
   estado.estado = datos ? estado.estado : 'cargando';
   try {
@@ -78,7 +80,7 @@ async function ciclo() {
     ]);
     datos = await armarDatos({ runs: runs.cuerpo, pulls: pulls.cuerpo, checks: checks.cuerpo, arbol: arbol.cuerpo, bugs: bugs.cuerpo, contribs: contribs.cuerpo }, (n) => reviewsDe(n).catch((e) => { if (e.limite) throw e; return null; }));
     const todoCache = [runs, pulls, checks, arbol, bugs, contribs].every((x) => x.desdeCache);
-    estado.estado = 'vivo'; estado.error = null; estado.ultima = Date.now(); estado.cacheado = todoCache; estado.origen = 'api';
+    estado.estado = 'vivo'; estado.error = null; estado.ultima = Date.now(); estado.cacheado = todoCache; estado.origen = 'api'; estado.local = false;
   } catch (e) {
     if (e.name === 'AbortError') return;
     if (!datos) await cargarSnapshot();
@@ -100,8 +102,10 @@ export const github = {
   },
   /** Aborta solicitudes en vuelo (al cambiar de vista) y las relanza enseguida. */
   cancelar() { ctl.abort(); ctl = new AbortController(); enCurso = null; },
-  iniciar() {
-    cargarSnapshot().then((ok) => { if (ok && !estado.origen?.startsWith('api')) { estado.estado = 'cache'; avisar(); } });
+  iniciar({ leerCopia = cargarCopia, esCopiaLocal = detectarCopiaLocal } = {}) {
+    cargarCopia = leerCopia;
+    detectarCopiaLocal = esCopiaLocal;
+    if (!SIN_RED) cargarSnapshot({ inicial: true }).then((ok) => { if (ok && !estado.origen?.startsWith('api')) { estado.estado = 'cache'; avisar(); } });
     this.refrescar();
     temporizador ||= setInterval(() => { if (document.visibilityState === 'visible') this.refrescar(); }, INTERVALO);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (estado.ultima || 0) > INTERVALO) this.refrescar(); });
