@@ -193,6 +193,9 @@
 }
 @media (max-width: 760px) {
   .app { --dash-margen: 20px; }
+  .app .estado { gap: 8px; padding-inline: 8px; }
+  .app .estado .aviso { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.1; }
+  .app .estado .build, .app .pildora .h { display: none; }
   .app:is([data-dock='left'], [data-dock='right']) {
     grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) 28px;
     grid-template-areas: 'dock' 'main' 'estado';
@@ -232,7 +235,7 @@
 @media (max-width: 460px) {
   .dash-tarjetas { grid-template-columns: minmax(0, 1fr); }
   .app .estado { gap: 6px; padding-inline: 5px; }
-  .app .estado .build, .app .estado .nivel, .app .pildora .h { display: none; }
+  .app .estado .nivel { display: none; }
 }
 @media print {
   .dash-tablero, .dash-detalle, .app .estado, .app .dock { display: none !important; }
