@@ -56,22 +56,23 @@ export const DOC_KPI = {
 export function criterioSemaforo(k) {
   const m = k.meta, u = k.unidad;
   if (m === null || m === undefined) return { ok: 'Sin meta definida.', alerta: '', mal: '' };
-  if (k.mejor === 'menor') return { ok: `≤ ${fmt(m, u)}`, alerta: `entre ${fmt(m, u)} y ${fmt(m * 1.2, u)}`, mal: `> ${fmt(m * 1.2, u)}` };
-  return { ok: `≥ ${fmt(m, u)}`, alerta: `entre ${fmt(m * 0.8, u)} y ${fmt(m, u)}`, mal: `< ${fmt(m * 0.8, u)}` };
+  if (k.mejor === 'menor') return { ok: `≤ ${fmt(m, u)}`, alerta: `> ${fmt(m, u)} y ≤ ${fmt(m * 1.2, u)}`, mal: `> ${fmt(m * 1.2, u)}` };
+  return { ok: `≥ ${fmt(m, u)}`, alerta: `≥ ${fmt(m * 0.8, u)} y < ${fmt(m, u)}`, mal: `< ${fmt(m * 0.8, u)}` };
 }
 
 /** Elementos del dashboard: qué representa cada visualización y cómo interpretarla. */
 export const VISUALIZACIONES = [
+  { nombre: 'Salud general', que: 'Promedio del cumplimiento calculable de los KPI, de 0 a 100 %.', leer: 'Los contadores del resumen distinguen qué indicadores cumplen, cuáles se acercan y cuáles necesitan atención.' },
   { nombre: 'Visor del valor', que: 'El número grande es el valor actual del KPI, con su unidad.', leer: 'Compáralo con la meta que aparece debajo.' },
-  { nombre: 'Semáforo', que: 'El punto de color y la etiqueta EN META, ALERTA o FUERA resumen el estado del KPI.', leer: 'Verde: cumple la meta. Ámbar: está a menos de 20 % de cumplirla. Rojo: está más lejos. Gris: sin datos.' },
+  { nombre: 'Semáforo', que: 'El punto de color y la etiqueta EN META, ALERTA o FUERA resumen el estado del KPI.', leer: 'Verde: cumple la meta. Ámbar: le falta hasta un 20 % para cumplirla. Rojo: está más lejos. Gris: falta el valor o la meta.' },
   { nombre: 'Meta editable', que: 'El umbral que el equipo se propone para ese KPI.', leer: 'Al cambiarla, el semáforo se recalcula al instante. El símbolo ≥ o ≤ indica si conviene un valor alto o bajo.' },
-  { nombre: 'Minigráfica', que: 'La evolución del KPI: para el CI, sus runs más recientes; para los demás, las mediciones diarias guardadas.', leer: 'Una línea que sube o baja según el sentido del KPI muestra si el proceso mejora; la flecha ▲ o ▼ compara con la medición anterior.' },
+  { nombre: 'Minigráfica', que: 'Las mediciones diarias guardadas en este navegador, dentro del rango seleccionado.', leer: 'El texto de tendencia compara las dos últimas mediciones disponibles. En los KPI porcentuales, la diferencia se expresa en puntos porcentuales (pp).' },
   { nombre: 'Barra de cumplimiento', que: 'Qué proporción de la meta se ha alcanzado, de 0 a 100 %.', leer: 'Una barra llena significa meta cumplida; una corta, mucha distancia por recorrer.' },
   { nombre: 'Franja del CI', que: 'Un bloque por cada uno de los últimos 28 runs de la integración continua, verde si pasó y rojo si falló.', leer: 'Una racha roja indica un problema reciente; al pasar el cursor se ve la duración y al pulsar se abre el run.' },
   { nombre: 'Barra de estados de ClickUp', que: 'Cómo se reparten las tareas entre los estados del tablero.', leer: 'Un tramo grande de «in review» o «blocked» señala cuellos de botella.' },
   { nombre: 'Tabla por lista', que: 'Total, abiertas y tiempo de cierre de cada lista de ClickUp.', leer: 'La lista Bugs aparece resaltada porque concentra los defectos.' },
   { nombre: 'Calidad por característica', que: 'Promedio de cumplimiento de los KPI de cada característica de ISO/IEC 25010.', leer: 'Una barra baja señala qué característica del producto está más en riesgo; una vacía indica que no hay KPI que la vigile.' },
-  { nombre: 'Qué mejorar primero', que: 'Los tres KPI fuera de meta con menor cumplimiento.', leer: 'Es la lista de prioridades para el siguiente ciclo de mejora.' },
+  { nombre: 'Qué mejorar primero', que: 'Hasta tres KPI que no alcanzan su meta, con prioridad para los que están fuera antes de los que están en alerta.', leer: 'Es la lista de prioridades para el siguiente ciclo de mejora.' },
 ];
 
 /** Relaciones entre los elementos del dashboard (indicador → característica → decisión). */
