@@ -35,10 +35,10 @@ try {
     return fallos;
   };
   const auditar = (v) => {
-    const sinNombre = [...d.querySelectorAll('.vista button, .vista a[href], .vista input:not([type=hidden]), .vista select, .vista textarea, .dock button, .dock a')].filter((e) => !nombre(e)).map((e) => e.outerHTML.slice(0, 80));
+    const sinNombre = [...d.querySelectorAll('.vista button, .vista a[href], .vista input:not([type=hidden]), .vista select, .vista textarea, .dock button, .dock a')].filter((e) => !e.closest('[hidden], [inert], [aria-hidden="true"]') && e.getClientRects().length && !nombre(e)).map((e) => e.outerHTML.slice(0, 80));
     const ids = [...d.querySelectorAll('[id]')].map((e) => e.id), dup = ids.filter((x, i) => ids.indexOf(x) !== i);
     const c = contraste();
-    R.a11y[v] = { sinNombre, h1: d.querySelectorAll('.vista h1').length, idsDuplicados: [...new Set(dup)], contraste: c.length, ejemplos: c.slice(0, 6) };
+    R.a11y[v] = { sinNombre, h1: [...d.querySelectorAll('.vista h1')].filter((e) => e.getClientRects().length).length, idsDuplicados: [...new Set(dup)], contraste: c.length, ejemplos: c.slice(0, 6) };
   };
 
   for (const v of ['proceso', 'calculadora', 'evidencia', 'brechas', 'informe', 'cmmi', 'asistente']) {

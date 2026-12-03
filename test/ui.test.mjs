@@ -3,11 +3,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
-import { spawnSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { readFileSync, existsSync, mkdtempSync } from 'node:fs';
 import { join, extname, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
+const ejecutar = promisify(execFile);
 const RAIZ = resolve(new URL('..', import.meta.url).pathname);
 const CHROME = [process.env.CHROME, '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find((c) => c && existsSync(c));
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
@@ -21,7 +23,7 @@ test('interfaz: pestañas, accesibilidad y flujos', { skip: !CHROME || process.e
   await new Promise((r) => srv.listen(0, '127.0.0.1', r));
   try {
     const url = `http://127.0.0.1:${srv.address().port}/test/arnes.html`;
-    const salida = spawnSync(CHROME, ['--headless=new', '--disable-gpu', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'iso-ui-'))}`, '--virtual-time-budget=150000', '--window-size=1500,1000', '--dump-dom', url], { encoding: 'utf8', maxBuffer: 50_000_000, timeout: 220_000 }).stdout || '';
+    const { stdout: salida } = await ejecutar(CHROME, ['--headless=new', '--disable-gpu', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'iso-ui-'))}`, '--virtual-time-budget=150000', '--window-size=1500,1000', '--dump-dom', url], { encoding: 'utf8', maxBuffer: 50_000_000, timeout: 220_000 });
     const m = salida.match(/<pre id="res">([\s\S]*?)<\/pre>/); assert.ok(m, 'el arnés no produjo resultados');
     const R = JSON.parse(m[1].replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
     const errores = R.errores.filter((e) => !/Failed to fetch|NetworkError|Load failed|ERR_/.test(e));
