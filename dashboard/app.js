@@ -55,7 +55,7 @@ function construir() {
       <div class="dock-in">
         <div class="dock-marca"><span class="linea"></span><div><b>KPI</b><small class="dash-marca-sub">PROCESO DE SOFTWARE</small></div></div>
         <div class="dock-grupo items">
-          ${vistas.map((v, i) => `<a class="dk" href="#/${v.id}" data-vista="${v.id}" aria-label="${v.nombre}" data-tip="${v.nombre} (⌘${i + 1})" style="--i:${i}">${iconos[v.icono]}<span class="etq">${v.nombre}</span><kbd>⌘${i + 1}</kbd><i class="led"></i></a>`).join('')}
+          ${vistas.map((v, i) => `<a class="dk" href="#/${v.id}" data-vista="${v.id}" aria-label="${v.nombre}" aria-keyshortcuts="Meta+${i + 1} Control+${i + 1}" data-tip="${v.nombre} (⌘${i + 1})" style="--i:${i}">${iconos[v.icono]}<span class="etq">${v.nombre}</span><kbd aria-hidden="true">⌘${i + 1}</kbd><i class="led"></i></a>`).join('')}
         </div>
         <div class="dock-grupo herr">${herr('btn-max', 'pantalla', 'Pantalla completa', 5)}${herr('btn-tema', 'tema', 'Cambiar entre fondo oscuro y claro', 6)}</div>
       </div>
