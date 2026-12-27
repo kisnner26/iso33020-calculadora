@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-27T16:29:30.883Z",
+ "generado": "2026-12-27T20:57:13.379Z",
  "fuente": "GitHub Nell16/sistema-evaluaciones, datos públicos agregados",
  "datos": {
   "ci": {
@@ -124,7 +124,7 @@
   "pr": {
    "abiertos": 39,
    "fusionados": 5,
-   "fusionados30d": 5,
+   "fusionados30d": 4,
    "medianaHoras": 2.1616666666666666,
    "muestra": 5,
    "revisionPct": 80,
