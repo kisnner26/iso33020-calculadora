@@ -1,13 +1,13 @@
 {
- "generado": "2026-12-30T23:56:50.125Z",
+ "generado": "2026-12-31T05:57:15.507Z",
  "fuente": "GitHub Nell16/sistema-evaluaciones, datos públicos agregados",
  "datos": {
   "ci": {
    "total": 30,
-   "validos": 27,
-   "tasa": 37.03703703703704,
+   "validos": 29,
+   "tasa": 34.48275862068966,
    "exitosos": 10,
-   "durMedia": 576122.7037037037,
+   "durMedia": 715163.3793103448,
    "serie": [
     {
      "ok": false,
@@ -113,6 +113,16 @@
      "ok": false,
      "dur": 90,
      "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46546947043"
+    },
+    {
+     "ok": false,
+     "dur": 2592276,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46550103590"
+    },
+    {
+     "ok": false,
+     "dur": 2592149,
+     "url": "https://github.com/Nell16/sistema-evaluaciones/actions/runs/46550369768"
     },
     {
      "ok": true,
